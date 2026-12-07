@@ -14,7 +14,7 @@ function Half({ v }: { v: number }) {
 export default function DominoTile({ tile, vertical, onClick, playable, selected, small }: {
   tile: Tile; vertical?: boolean; onClick?: () => void; playable?: boolean; selected?: boolean; small?: boolean;
 }) {
-  const w = small ? 40 : 56;
+  const w = small ? 44 : 62;
   const cls = `tile-domino rounded-md flex relative ${vertical ? 'flex-col' : 'flex-row'} ${onClick ? 'cursor-pointer transition hover:-translate-y-1' : ''} ${playable ? 'ring-2 ring-gold-400' : ''} ${selected ? 'ring-4 ring-gold-300 -translate-y-2' : ''}`;
   return (
     <div className={cls} style={{ width: vertical ? w / 2 : w, height: vertical ? w : w / 2 }} onClick={onClick}>
