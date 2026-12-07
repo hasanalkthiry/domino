@@ -219,4 +219,11 @@ describe('التركيبات الأربع عبر الخادم الحقيقي م�
     }
     expect(r.data.me).toBeNull();
   });
+  it('صفحتا الخصوصية والشروط تُخدمان بلا اسم المنصة القديمة', async () => {
+    for (const p of ['/privacy', '/terms']) {
+      const r = await fetch(base + p); const h = await r.text();
+      expect(r.status).toBe(200); expect(r.headers.get('content-type')).toContain('text/html');
+      expect(h).toContain('قروب الأصدقاء'); expect(h).not.toMatch(/bashir/i.source ? /باشير|Bashir Domino/ : /x/);
+    }
+  });
 });

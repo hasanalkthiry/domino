@@ -1,4 +1,5 @@
 // خادم «قروب الأصدقاء»: HTTP (مصادقة Google، لوحة الإدارة) + WebSocket عادي (اللعب، الأصدقاء، الدردشة)
+import { legalPage } from './legal.js';
 import { TARGET_SCORES } from '../../shared/types/index.js';
 import http from 'node:http';
 import crypto from 'node:crypto';
@@ -325,6 +326,7 @@ export async function startApp(db: Db, port = 0, opts: { verify?: (code: string)
     try {
       const url = new URL(req.url || '/', 'http://x');
       const p = url.pathname;
+      if (p === '/privacy' || p === '/terms') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' }); res.end(legalPage(p === '/privacy' ? 'privacy' : 'terms', config.publicUrl)); return; }
       if (p === '/health') return json(res, 200, { ok: true, rooms: manager.rooms.size, online: online.size });
       if (p === '/auth/flow' && req.method === 'POST') {
         if (!config.googleClientId) return json(res, 503, { error: 'تسجيل Google غير مهيأ على الخادم' });
