@@ -25,7 +25,7 @@ services:
       - key: LIVEKIT_API_SECRET
         sync: false
   - type: web
-    name: domino
+    name: bashir-domino
     runtime: static
     buildCommand: npm install && npm run build
     staticPublishPath: dist
