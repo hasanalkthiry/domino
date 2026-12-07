@@ -6,7 +6,8 @@ var stock_lbl: Label
 var stock_box: Control
 var badge_lbl: Label
 var round_lbl: Label
-var players_row: HFlowContainer
+var players_row: HBoxContainer
+var me_row: PanelContainer
 const BoardViewS := preload("res://scripts/board_view.gd")
 var board_flow: Control
 var board_scroll: ScrollContainer
@@ -47,11 +48,10 @@ func _setup(_a: Dictionary) -> void:
 	top_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(ex)
 	top.add_child(top_lbl)
-	top.add_child(cb)
 	v.add_child(top)
-	players_row = HFlowContainer.new()
-	players_row.add_theme_constant_override("h_separation", 10)
-	players_row.add_theme_constant_override("v_separation", 10)
+	players_row = HBoxContainer.new()
+	players_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	players_row.add_theme_constant_override("separation", 12)
 	v.add_child(players_row)
 	timer_lbl = UI.lbl("", 40, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
 	v.add_child(timer_lbl)
@@ -114,7 +114,9 @@ func _setup(_a: Dictionary) -> void:
 		qf.add_child(_chat_btn(t, "emoji"))
 	chat_panel.add_child(qf)
 	v.add_child(chat_panel)
-	hint = UI.lbl("", 38, UI.IVORY, HORIZONTAL_ALIGNMENT_CENTER, true)
+	me_row = PanelContainer.new()
+	v.add_child(me_row)
+	hint = UI.lbl("", 36, UI.IVORY, HORIZONTAL_ALIGNMENT_CENTER, true)
 	v.add_child(hint)
 	side_row = UI.hbox(12)
 	side_row.visible = false
@@ -200,42 +202,55 @@ func _render() -> void:
 	stock_box.visible = show_stock
 	stock_lbl.text = "  المخزون %d" % int(st.boneyardCount)
 	UI.clear(players_row)
+	UI.clear(me_row)
 	var mine := int(st.yourSeat)
 	for p in st.players:
 		var seat := int(p.seat)
 		var turn := seat == int(st.currentTurnSeat) and str(st.status) == "playing"
 		var same_team: bool = seat != mine and _team_of(seat) == _team_of(mine) and int(rules.get("playerCount", 2)) == 4
-		var c := PanelContainer.new()
-		c.custom_minimum_size = Vector2(490, 0)
-		c.add_theme_stylebox_override("panel", UI.box(Color(UI.GOLD, 0.18) if turn else Color(0, 0, 0, 0.45), 26, UI.GOLD_L if turn else (UI.GREEN if same_team else Color(UI.GOLD, 0.25)), 4 if turn else 2))
-		var h := UI.hbox(12)
-		c.add_child(h)
 		var nm := str(p.displayName) if seat != mine else "أنت"
+		var avc: Color = UI.GOLD_L if turn else (UI.GREEN if same_team else UI.GOLD)
 		var av := PanelContainer.new()
-		av.custom_minimum_size = Vector2(84, 84)
-		av.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		av.add_theme_stylebox_override("panel", UI.box(UI.FELT, 42, UI.GOLD_L if turn else UI.GOLD, 4))
-		var al := UI.lbl(nm.substr(0, 1), 38, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
-		av.add_child(al)
-		h.add_child(av)
-		var v := UI.vbox(0)
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var nl := UI.lbl(nm, 28, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, true)
+		av.custom_minimum_size = Vector2(96, 96)
+		av.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		av.add_theme_stylebox_override("panel", UI.box(UI.FELT, 48, avc, 6 if turn else 3))
+		av.add_child(UI.lbl(nm.substr(0, 1), 44, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true))
+		var cnt := "%d أحجار%s" % [int(p.tileCount), "" if p.connected else " · منقطع"]
+		if seat == mine:
+			var mh := UI.hbox(16)
+			me_row.add_theme_stylebox_override("panel", UI.box(Color(UI.GOLD, 0.16) if turn else Color(0, 0, 0, 0.35), 30, UI.GOLD_L if turn else Color(UI.GOLD, 0.25), 3))
+			var mv := UI.vbox(0)
+			mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			mv.add_child(UI.lbl(nm + ("  ·  دورك" if turn else ""), 34, UI.GOLD_L if turn else UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, true))
+			mv.add_child(UI.lbl("%d نقطة · %s" % [int(p.score), cnt], 26, UI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
+			mh.add_child(mv)
+			mh.add_child(av)
+			me_row.add_child(mh)
+			continue
+		var c := PanelContainer.new()
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		c.add_theme_stylebox_override("panel", UI.box(Color(UI.GOLD, 0.14) if turn else Color(0, 0, 0, 0.3), 26, avc if (turn or same_team) else Color(UI.GOLD, 0.2), 3 if turn else 2))
+		var cv := UI.vbox(2)
+		c.add_child(cv)
+		cv.add_child(av)
+		var nl := UI.lbl(nm, 28, UI.IVORY, HORIZONTAL_ALIGNMENT_CENTER, true)
 		nl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		nl.clip_text = true
-		v.add_child(nl)
-		v.add_child(UI.lbl("%d نقطة · %d أحجار%s" % [int(p.score), int(p.tileCount), "" if p.connected else " (منقطع)"], 24, UI.GOLD_L if p.connected else UI.RED, HORIZONTAL_ALIGNMENT_RIGHT))
-		if seat != mine:
-			var bk := HBoxContainer.new()
-			bk.layout_direction = Control.LAYOUT_DIRECTION_LTR
-			bk.add_theme_constant_override("separation", 3)
-			for _i in mini(int(p.tileCount), 9):
-				var tv := TileView.new().setup(0, 0, false, 14.0)
-				tv.back = true
-				tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				bk.add_child(tv)
-			v.add_child(bk)
-		h.add_child(v)
+		cv.add_child(nl)
+		var sl := UI.lbl("%d نقطة · %s" % [int(p.score), cnt], 22, UI.GOLD_L if p.connected else UI.RED, HORIZONTAL_ALIGNMENT_CENTER)
+		sl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		sl.clip_text = true
+		cv.add_child(sl)
+		var bk := HBoxContainer.new()
+		bk.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		bk.alignment = BoxContainer.ALIGNMENT_CENTER
+		bk.add_theme_constant_override("separation", 3)
+		for _i in mini(int(p.tileCount), 9):
+			var tv := TileView.new().setup(0, 0, false, 14.0)
+			tv.back = true
+			tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			bk.add_child(tv)
+		cv.add_child(bk)
 		players_row.add_child(c)
 	# اللوح
 	board_flow.set_board(st.board)
@@ -275,6 +290,10 @@ func _actions() -> void:
 	UI.clear(act_row)
 	UI.clear(side_row)
 	side_row.visible = false
+	var chb := UI.btn("دردشة", func(): chat_panel.visible = not chat_panel.visible, "secondary", 90)
+	chb.size_flags_horizontal = Control.SIZE_SHRINK_END
+	chb.custom_minimum_size = Vector2(210, 90)
+	act_row.add_child(chb)
 	if st.is_empty() or str(st.status) != "playing":
 		return
 	var my_turn := _my_turn()
