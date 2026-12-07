@@ -31,12 +31,21 @@ func _load() -> void:
 		c.add_child(h)
 		h.add_child(UI.lbl(str(rank), 44, UI.GOLD_L if rank <= 3 else UI.MUTED, HORIZONTAL_ALIGNMENT_CENTER, true))
 		h.get_child(0).custom_minimum_size = Vector2(80, 0)
+		(h.get_child(0) as Label).autowrap_mode = TextServer.AUTOWRAP_OFF
 		h.add_child(UI.avatar(str(p.displayName), 84))
 		var v := UI.vbox(2)
 		v.add_child(UI.lbl(str(p.displayName) + ("  (أنت)" if me else ""), 36, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, true))
 		v.add_child(UI.lbl("المستوى %d · %d مباراة" % [int(p.level), int(p.matchesPlayed)], 26, UI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(v)
-		h.add_child(UI.lbl("%d فوز" % int(p.wins), 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true))
+		var wl := UI.lbl("%d" % int(p.wins), 44, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
+		wl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var wc := UI.vbox(0)
+		wc.add_child(wl)
+		var wt := UI.lbl("فوز", 24, UI.MUTED)
+		wt.autowrap_mode = TextServer.AUTOWRAP_OFF
+		wc.add_child(wt)
+		h.add_child(wc)
 		body.add_child(c)
 	var me = r.data.get("me")
 	if me != null and int(me.rank) > 50:
