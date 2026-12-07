@@ -158,10 +158,10 @@ export class RoomManager {
     return null;
   }
 
-  findPublic(): { code: string; name: string; system: string; players: number; maxPlayers: number; isPrivate: boolean; status: string }[] {
+  findPublic(): { code: string; name: string; system: string; players: number; maxPlayers: number; targetScore: number; isPrivate: boolean; status: string }[] {
     return [...this.rooms.values()]
       .filter(r => !r.opts.isPrivate && r.status === 'lobby')
-      .map(r => ({ code: r.code, name: r.opts.name, system: r.opts.system, players: r.players.length, maxPlayers: r.opts.maxPlayers, isPrivate: false, status: r.status }));
+      .map(r => ({ code: r.code, name: r.opts.name, system: r.opts.system, players: r.players.length, maxPlayers: r.opts.maxPlayers, targetScore: r.opts.targetScore ?? 100, isPrivate: false, status: r.status }));
   }
 
   quickMatch(user: { id: string; username: string; displayName: string }, system: GameSystem = 'draw', maxPlayers: 2 | 4 = 2): Room {
