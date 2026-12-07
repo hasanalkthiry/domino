@@ -93,16 +93,18 @@ export function setupSockets(io: Server): RoomManager {
 
     socket.on('match:play', ({ code, tile, side, seq }: any, cb?: any) => {
       const room = manager.get(code || '');
-      const err = room?.engine?.play(user.id, tile, side, seq | 0) ?? 'لا مباراة';
-      cb?.({ error: err });
+      if (!room?.engine) return cb?.({ error: 'لا مباراة' });
+      cb?.({ error: room.engine.play(user.id, tile, side, seq | 0) });
     });
     socket.on('match:draw', ({ code, seq }: any, cb?: any) => {
       const room = manager.get(code || '');
-      cb?.({ error: room?.engine?.draw(user.id, seq | 0) ?? 'لا مباراة' });
+      if (!room?.engine) return cb?.({ error: 'لا مباراة' });
+      cb?.({ error: room.engine.draw(user.id, seq | 0) });
     });
     socket.on('match:pass', ({ code, seq }: any, cb?: any) => {
       const room = manager.get(code || '');
-      cb?.({ error: room?.engine?.pass(user.id, seq | 0) ?? 'لا مباراة' });
+      if (!room?.engine) return cb?.({ error: 'لا مباراة' });
+      cb?.({ error: room.engine.pass(user.id, seq | 0) });
     });
     socket.on('match:rematch', ({ code }: any) => manager.rematch(code || '', user.id));
 

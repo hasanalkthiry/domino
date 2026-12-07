@@ -17,6 +17,7 @@ import { setupSockets } from './sockets/index.js';
 import { z } from 'zod';
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: config.clientOrigin, credentials: true } });
 
