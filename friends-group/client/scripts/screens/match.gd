@@ -3,7 +3,8 @@ extends Screen
 var code := ""
 var top_lbl: Label
 var players_row: HFlowContainer
-var board_flow: HFlowContainer
+const BoardViewS := preload("res://scripts/board_view.gd")
+var board_flow: Control
 var board_scroll: ScrollContainer
 var hand_flow: HFlowContainer
 var hint: Label
@@ -57,12 +58,8 @@ func _setup(_a: Dictionary) -> void:
 	board_scroll = ScrollContainer.new()
 	board_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	bc.add_child(board_scroll)
-	board_flow = HFlowContainer.new()
-	board_flow.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	board_flow = BoardViewS.new()
 	board_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	board_flow.alignment = FlowContainer.ALIGNMENT_CENTER
-	board_flow.add_theme_constant_override("h_separation", 6)
-	board_flow.add_theme_constant_override("v_separation", 10)
 	board_scroll.add_child(board_flow)
 	chat_panel = UI.vbox(8)
 	chat_panel.visible = false
@@ -185,20 +182,7 @@ func _render() -> void:
 		h.add_child(v)
 		players_row.add_child(c)
 	# اللوح
-	UI.clear(board_flow)
-	var board: Array = st.board
-	if board.is_empty():
-		var el := UI.lbl("اللوح فارغ. أول حجر يفتح اللعب.", 36, UI.IVORY)
-		el.custom_minimum_size = Vector2(900, 80)
-		board_flow.add_child(el)
-	var tw := 62.0
-	for i in board.size():
-		var b: Dictionary = board[i]
-		var t: Array = b.tile
-		var dbl := int(t[0]) == int(t[1])
-		var tv := TileView.new().setup(int(t[0]), int(t[1]), not dbl, tw)
-		tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		board_flow.add_child(tv)
+	board_flow.set_board(st.board)
 	# اليد
 	UI.clear(hand_flow)
 	var my_turn := _my_turn()

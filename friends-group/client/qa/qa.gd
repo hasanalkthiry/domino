@@ -157,6 +157,8 @@ func play_combo(system: String, pc: int) -> void:
 					m._draw()
 				else:
 					m._pass()
+			if moves == 14:
+				await shot("25_match_late_" + tag)
 			if moves == 4 and not snapped:
 				snapped = true
 				await shot("23_match_mid_" + tag)
