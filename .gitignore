@@ -1,2 +1,8 @@
 .godot/
 build/
+dist/
+friends-group/client/.godot/
+friends-group/client/android/build/build/
+friends-group/client/android/build/.gradle/
+*.jks
+*.keystore
