@@ -6,3 +6,7 @@ friends-group/client/android/build/build/
 friends-group/client/android/build/.gradle/
 *.jks
 *.keystore
+friends-group/client/android/build/build/
+friends-group/client/android/build/libs/
+friends-group/client/android/build/.gradle/
+friends-group/client/android/build/local.properties
