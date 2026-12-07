@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  username        String    @unique
+  passwordHash    String
+  displayName     String
+  avatarUrl       String?
+  role            String    @default("USER")
+  bannedAt        DateTime?
+  banReason       String?
+  emailVerifiedAt DateTime?
+  privacyJson     String    @default("{}")
+  createdAt       DateTime  @default(now())
+  lastSeenAt      DateTime?
+  sessions        Session[]
+  stats           PlayerStats?
+  requestedFriends  Friendship[] @relation("requester")
+  addressedFriends  Friendship[] @relation("addressee")
+  matchPlayers    MatchPlayer[]
+  messagesSent    Message[] @relation("sender")
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  userAgent  String?
+  ip         String?
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  @@index([userId])
+}
+
+model Friendship {
+  id          String    @id @default(cuid())
+  requesterId String
+  requester   User      @relation("requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addresseeId String
+  addressee   User      @relation("addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status      String    @default("PENDING")
+  createdAt   DateTime  @default(now())
+  respondedAt DateTime?
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+  @@unique([blockerId, blockedId])
+}
+
+model Report {
+  id          String    @id @default(cuid())
+  reporterId  String
+  reportedId  String
+  reason      String
+  details     String?
+  status      String    @default("OPEN")
+  createdAt   DateTime  @default(now())
+  reviewedById String?
+  reviewedAt  DateTime?
+  @@index([status])
+}
+
+model Match {
+  id          String    @id @default(cuid())
+  roomCode    String
+  mode        String
+  rulesJson   String
+  playerCount Int
+  status      String    @default("ACTIVE")
+  startedAt   DateTime  @default(now())
+  endedAt     DateTime?
+  winnerId    String?
+  winReason   String?
+  players     MatchPlayer[]
+  rounds      Round[]
+  snapshot    MatchSnapshot?
+}
+
+model MatchPlayer {
+  id         String  @id @default(cuid())
+  matchId    String
+  match      Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  seat       Int
+  finalScore Int     @default(0)
+  pipsLeft   Int     @default(0)
+  result     String  @default("PENDING")
+  xpGained   Int     @default(0)
+  @@unique([matchId, userId])
+}
+
+model Round {
+  id        String    @id @default(cuid())
+  matchId   String
+  match     Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  roundNo   Int
+  winnerId  String?
+  scoresJson String   @default("{}")
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+  endReason String?
+}
+
+model MatchSnapshot {
+  matchId   String   @id
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  stateJson String
+  updatedAt DateTime @updatedAt
+}
+
+model PlayerStats {
+  userId        String   @id
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  xp            Int      @default(0)
+  level         Int      @default(1)
+  matchesPlayed Int      @default(0)
+  wins          Int      @default(0)
+  losses        Int      @default(0)
+  draws         Int      @default(0)
+  winStreak     Int      @default(0)
+  bestWinStreak Int      @default(0)
+  totalPoints   Int      @default(0)
+  updatedAt     DateTime @updatedAt
+}
+
+model PeriodScore {
+  id          String   @id @default(cuid())
+  userId      String
+  period      String   // weekly | monthly
+  periodStart DateTime
+  points      Int      @default(0)
+  @@unique([userId, period, periodStart])
+  @@index([period, periodStart, points])
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  scope       String   // ROOM | DM
+  roomCode    String?
+  senderId    String
+  sender      User     @relation("sender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId String?
+  body        String
+  kind        String   @default("TEXT")
+  createdAt   DateTime @default(now())
+  @@index([scope, roomCode, createdAt])
+  @@index([senderId, recipientId, createdAt])
+}
+
+model AdminEvent {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  targetType String?
+  targetId   String?
+  metaJson   String   @default("{}")
+  createdAt  DateTime @default(now())
+  @@index([createdAt])
+}
+
+model AppSetting {
+  key       String   @id
+  valueJson String
+  updatedAt DateTime @updatedAt
+}
+
+model PasswordReset {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+}
