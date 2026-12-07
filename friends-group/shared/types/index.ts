@@ -27,6 +27,8 @@ export interface RuleSet {
   onTimeout: 'auto-play' | 'pass';
   /** لعب جماعي (4 لاعبين = فريقان متقابلان) */
   teams: boolean;
+  /** تخطيط الفرق: الافتراضي مقاعد متقابلة، أو '1v3' (لاعب ضد ثلاثة) */
+  layout?: 'default' | '1v3';
   /** مهلة إعادة الاتصال بالثواني قبل اعتبار اللاعب منسحباً */
   disconnectGraceSeconds: number;
 }

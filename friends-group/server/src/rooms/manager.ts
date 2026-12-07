@@ -14,6 +14,8 @@ export interface RoomOptions {
   bots?: number;
   /** فرق 2 ضد 2 (يتطلب maxPlayers=4): المقاعد 0+2 ضد 1+3 */
   teams?: boolean;
+  /** '1v3': لاعب ضد ثلاثة (يتطلب 4 لاعبين) */
+  layout?: 'default' | '1v3';
 }
 export interface Room {
   code: string; hostId: string; status: 'lobby' | 'playing'; opts: RoomOptions;
@@ -42,7 +44,8 @@ export class RoomManager {
     base.playerCount = opts.maxPlayers as 2 | 4;
     base.turnSeconds = opts.turnSeconds;
     base.targetScore = opts.targetScore;
-    base.teams = !!opts.teams && opts.maxPlayers === 4;
+    base.layout = opts.layout === '1v3' && opts.maxPlayers === 4 ? '1v3' : 'default';
+    base.teams = (!!opts.teams || base.layout === '1v3') && opts.maxPlayers === 4;
     return base;
   }
 

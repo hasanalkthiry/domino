@@ -83,18 +83,23 @@ export interface RoundEndResult {
   points: number;
 }
 
+/** فريق المقعد: افتراضياً 0+2 ضد 1+3؛ وضع 1 ضد 3: المقعد 0 وحده ضد البقية */
+export function teamOf(seat: number, rules: RuleSet): number {
+  return rules.layout === '1v3' ? (seat === 0 ? 0 : 1) : seat % 2;
+}
+
 /** احتساب نهاية الجولة حسب القواعد */
 export function scoreRound(hands: Tile[][], dominoBy: number | null, rules: RuleSet): RoundEndResult {
   // فرق (2 ضد 2): المقاعد 0+2 ضد 1+3
   if (rules.teams && hands.length === 4) {
     const teamTotals = [0, 0];
-    hands.forEach((h, i) => { teamTotals[i % 2] += handPips(h); });
+    hands.forEach((h, i) => { teamTotals[teamOf(i, rules)] += handPips(h); });
     if (dominoBy !== null) {
       // دومينو: الفريق يسجل مجموع نقاط أيدي الفريق الخصم
-      return { reason: 'domino', winnerIndex: dominoBy, points: teamTotals[1 - (dominoBy % 2)] };
+      return { reason: 'domino', winnerIndex: dominoBy, points: teamTotals[1 - teamOf(dominoBy, rules)] };
     }
     // إقفال: الفريق صاحب أقل مجموع يفوز (عند التعادل فريق المقعد 0)
-    const winTeam = teamTotals[0] <= teamTotals[1] ? 0 : 1;
+    const winTeam = teamTotals[0] <= teamTotals[1] ? 0 : 1; // فهرس الفريق؛ المقعد 0 أو 1 ينتمي لكل فريق في كل التخطيطات
     const points = rules.blockedScoring === 'all-pips'
       ? teamTotals[1 - winTeam]
       : teamTotals[1 - winTeam] - teamTotals[winTeam];

@@ -1,6 +1,6 @@
 // محرك المباراة الموثوق — يملك الحالة كاملة، النقل (Socket.IO) مجرد بث
 import {
-  deal, legalMoves, canPlaceOn, orient, newEnd, scoreRound, matchWinner, handPips,
+  teamOf, deal, legalMoves, canPlaceOn, orient, newEnd, scoreRound, matchWinner, handPips,
 } from '../../../shared/game-rules/index.js';
 import type { Tile, RuleSet } from '../../../shared/types/index.js';
 import type { BoardPlacedTile, MatchStateForPlayer, PlayerPublic } from '../../../shared/types/index.js';
@@ -197,7 +197,7 @@ export class MatchEngine {
     const res = scoreRound(this.seats.map(s => s.hand), dominoBy, this.rules);
     this.scores[res.winnerIndex] += res.points;
     // في وضع الفرق: نقاط الفريق مشتركة بين الشريكين (مقعد 0+2 / 1+3)
-    if (this.isTeamMode()) this.scores[(res.winnerIndex + 2) % 4] = this.scores[res.winnerIndex];
+    if (this.isTeamMode()) this.seats.forEach((_, i) => { if (teamOf(i, this.rules) === teamOf(res.winnerIndex, this.rules)) this.scores[i] = this.scores[res.winnerIndex]; });
     const roundRec: RoundRecord = {
       roundNo: this.roundNo,
       winnerId: this.seats[res.winnerIndex].player.id,
@@ -225,7 +225,7 @@ export class MatchEngine {
     let best = -1, bestScore = -1;
     this.seats.forEach((s, i) => {
       if (i === seat) return;
-      if (teamMode && i % 2 === seat % 2) return;
+      if (teamMode && teamOf(i, this.rules) === teamOf(seat, this.rules)) return;
       if (this.scores[i] >= bestScore) { bestScore = this.scores[i]; best = i; }
     });
     this.finish(this.seats[best].player.id, `انسحاب ${this.seats[seat].player.displayName}`, seat);
@@ -241,7 +241,7 @@ export class MatchEngine {
     if (this.turnTimer) clearTimeout(this.turnTimer);
     const teamMode = this.isTeamMode();
     const winSeat = this.seats.findIndex(s => s.player.id === winnerId);
-    const isWin = (i: number, id: string) => teamMode ? (winSeat >= 0 && i % 2 === winSeat % 2) : id === winnerId;
+    const isWin = (i: number, id: string) => teamMode ? (winSeat >= 0 && teamOf(i, this.rules) === teamOf(winSeat, this.rules)) : id === winnerId;
     const result: MatchResult = {
       winnerId, winReason,
       players: this.seats.map((s, i) => ({

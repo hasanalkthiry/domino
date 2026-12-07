@@ -73,7 +73,7 @@ export async function startApp(db: Db, port = 0, opts: { verify?: (code: string)
     broadcastRoom: (code, e, d) => { const r = manager.get(code); if (r) roomMembers(r).forEach(id => push(id, e, d)); },
     async persistMatchStart(room) {
       const id = nanoid(14);
-      const layout = room.opts.maxPlayers === 2 ? '1v1' : room.opts.teams ? '2v2' : 'friends';
+      const layout = room.opts.maxPlayers === 2 ? '1v1' : room.opts.layout === '1v3' ? '1v3' : room.opts.teams ? '2v2' : 'friends';
       await db.query('INSERT INTO matches(id,room_code,mode,layout) VALUES ($1,$2,$3,$4)', [id, room.code, room.opts.mode, layout]);
       for (let i = 0; i < room.players.length; i++) {
         const p = room.players[i]; if ((p as any).isBot) continue;
@@ -131,7 +131,7 @@ export async function startApp(db: Db, port = 0, opts: { verify?: (code: string)
     maxPlayers: z.union([z.literal(2), z.literal(4)]).default(2), isPrivate: z.boolean().default(true),
     turnSeconds: z.number().int().min(0).max(120).default(30), targetScore: z.number().int().min(20).max(500).default(100),
     allowSpectators: z.boolean().default(false), autoStart: z.boolean().default(false),
-    bots: z.number().int().min(0).max(3).default(0), teams: z.boolean().default(false),
+    bots: z.number().int().min(0).max(3).default(0), teams: z.boolean().default(false), layout: z.enum(['default', '1v3']).default('default'),
   });
   const tileSchema = z.tuple([z.number().int().min(0).max(6), z.number().int().min(0).max(6)]);
   const asPlayer = (u: User) => ({ id: u.id, username: u.playerTag, displayName: u.displayName });
@@ -192,7 +192,7 @@ export async function startApp(db: Db, port = 0, opts: { verify?: (code: string)
       case 'room:create': {
         if (roomOf(u.id)) throw new Error('أنت بالفعل في غرفة');
         const o = roomOpts.parse(m.opts ?? {}) as RoomOptions;
-        if (o.teams && o.maxPlayers !== 4) throw new Error('الفرق تحتاج 4 لاعبين');
+        if ((o.teams || o.layout === '1v3') && o.maxPlayers !== 4) throw new Error('الفرق تحتاج 4 لاعبين');
         const room = manager.create(asPlayer(u), o);
         return { lobby: manager.lobbyState(room, config.publicUrl) };
       }

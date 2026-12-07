@@ -174,3 +174,19 @@ describe('الأصدقاء، الحظر، الدردشة، الإبلاغ، ال
     [a, b, adm].forEach(c => c.close());
   }, 30000);
 });
+
+describe('وضع 1 ضد 3 (لاعب ضد ثلاثة): لاعب بشري ضد 3 بوتات من الخادم', () => {
+  it('المقعد 0 ضد البقية: تُقسَّم النتائج على فريقين فقط', async () => {
+    const h = await new Client('solo').login();
+    const cr = await h.call('room:create', { opts: { name: '1v3', mode: 'classic', maxPlayers: 4, layout: '1v3', bots: 3, isPrivate: true, turnSeconds: 0, targetScore: 25 } });
+    expect(cr.ok).toBe(true); const code = cr.data.lobby.code;
+    expect((await h.call('room:start', { code })).ok).toBe(true);
+    await h.waitFor(() => !!h.state); expect(h.state.rules.layout).toBe('1v3'); expect(h.state.rules.teams).toBe(true);
+    const stop = autoplay(h, code);
+    await h.waitFor(() => h.events.some(e => e.e === 'match:ended'), 100000); stop();
+    const end = h.events.find(e => e.e === 'match:ended').d;
+    const res = end.players.map((p: any) => p.result);
+    if (res[0] === 'WIN') expect(res.slice(1)).toEqual(['LOSS', 'LOSS', 'LOSS']); else expect(res).toEqual(['LOSS', 'WIN', 'WIN', 'WIN']);
+    h.close();
+  }, 130000);
+});
