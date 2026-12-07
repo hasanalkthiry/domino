@@ -63,10 +63,10 @@ func nav_test() -> void:
 	main.reset_to("home")
 	await get_tree().create_timer(0.5).timeout
 	await shot("40_home_nav")
-	for k in ["friends", "profile", "settings", "home"]:
+	for k in ["friends", "leaderboard", "profile", "settings", "home"]:
 		var nav: Node = null
 		for b in find_btns(cur()):
-			if b.text == {"home": "الرئيسية", "friends": "الأصدقاء", "profile": "حسابي", "settings": "الإعدادات"}[k]:
+			if b.text == {"home": "الرئيسية", "friends": "الأصدقاء", "leaderboard": "المتصدرون", "profile": "حسابي", "settings": "الإعدادات"}[k]:
 				nav = b
 		ok(nav != null, "nav button " + k + " exists")
 		if nav != null:

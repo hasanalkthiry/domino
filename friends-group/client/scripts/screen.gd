@@ -63,14 +63,14 @@ func _nav() -> PanelContainer:
 	p.add_theme_stylebox_override("panel", UI.box(Color(0.07, 0.067, 0.05, 0.95), 40, Color(UI.GOLD, 0.5), 2))
 	var h := UI.hbox(6)
 	p.add_child(h)
-	for it in [["home", "الرئيسية"], ["friends", "الأصدقاء"], ["profile", "حسابي"], ["settings", "الإعدادات"]]:
+	for it in [["home", "الرئيسية"], ["friends", "الأصدقاء"], ["leaderboard", "المتصدرون"], ["profile", "حسابي"], ["settings", "الإعدادات"]]:
 		var key: String = it[0]
 		var b := Button.new()
 		b.text = it[1]
 		b.flat = true
 		b.custom_minimum_size = Vector2(0, 100)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 32)
+		b.add_theme_font_size_override("font_size", 28)
 		var on := key == nav_key
 		b.add_theme_color_override("font_color", UI.GOLD_L if on else UI.MUTED)
 		b.add_theme_color_override("font_hover_color", UI.GOLD_L)

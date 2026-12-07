@@ -162,6 +162,18 @@ export async function startApp(db: Db, port = 0, opts: { verify?: (code: string)
            WHERE mp.user_id=$1 AND m.ended_at IS NOT NULL ORDER BY m.ended_at DESC LIMIT 50`, [u.id])).rows;
         return { matches: rows };
       }
+      case 'leaderboard': {
+        // D-16: ترتيب حقيقي. الأكثر فوزاً، ثم الأعلى نسبة فوز، ثم الأكثر نقاطاً. المحظورون ومن لم يلعب خارج الترتيب.
+        const rows = (await db.query(
+          `SELECT u.id, u.display_name, u.avatar_url, s.level, s.matches_played, s.wins, s.total_points
+           FROM player_stats s JOIN users u ON u.id=s.user_id
+           WHERE u.banned=FALSE AND s.matches_played>=1
+           ORDER BY s.wins DESC, (s.wins::float/s.matches_played) DESC, s.total_points DESC, u.created_at ASC LIMIT 100`)).rows;
+        const list = rows.map((r: any, i: number) => ({ rank: i + 1, userId: r.id, displayName: r.display_name, avatarUrl: r.avatar_url, level: r.level, matchesPlayed: r.matches_played, wins: r.wins, totalPoints: r.total_points, isMe: r.id === u.id }));
+        const top = list.slice(0, 50);
+        const me = list.find((x: any) => x.isMe) ?? null;
+        return { players: top, me };
+      }
       case 'friends': return { friends: await friendsList(u.id) };
       case 'friend:add': {
         const tag = z.string().regex(/^\d{6}$/).parse(m.playerTag);

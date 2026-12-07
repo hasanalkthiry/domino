@@ -205,4 +205,18 @@ describe('التركيبات الأربع عبر الخادم الحقيقي م�
       h.close();
     }, 130000);
   }
+  it('المتصدرون: ترتيب حقيقي مرتب، بلا بريد، ولاعب جديد بلا ترتيب', async () => {
+    const x = await new Client('lb_new').login();
+    const r = await x.call('leaderboard');
+    expect(r.ok).toBe(true);
+    const ps: any[] = r.data.players;
+    expect(Array.isArray(ps)).toBe(true);
+    for (let i = 0; i < ps.length; i++) {
+      expect(ps[i].rank).toBe(i + 1);
+      expect(ps[i]).not.toHaveProperty('email');
+      expect(ps[i].matchesPlayed).toBeGreaterThanOrEqual(1);
+      if (i > 0) expect(ps[i - 1].wins).toBeGreaterThanOrEqual(ps[i].wins);
+    }
+    expect(r.data.me).toBeNull();
+  });
 });

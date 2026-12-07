@@ -2,7 +2,7 @@ extends Control
 ## الجذر: مكدّس الشاشات + الإشعارات + أحداث الخادم العامة (دعوات، صداقة، بدء مباراة).
 const SCREENS := {
 	"splash": "res://scripts/screens/splash.gd", "login": "res://scripts/screens/login.gd",
-	"home": "res://scripts/screens/home.gd", "profile": "res://scripts/screens/profile.gd",
+	"home": "res://scripts/screens/home.gd", "leaderboard": "res://scripts/screens/leaderboard.gd", "profile": "res://scripts/screens/profile.gd",
 	"stats": "res://scripts/screens/stats.gd", "history": "res://scripts/screens/history.gd",
 	"friends": "res://scripts/screens/friends.gd", "dm": "res://scripts/screens/dm.gd",
 	"create": "res://scripts/screens/create_room.gd", "join": "res://scripts/screens/join_room.gd",
