@@ -107,7 +107,12 @@ func reconnect_test() -> void:
 	ok(not main.conn_banner.visible, "reconnect test: banner hidden")
 	ok(main.current_name() == "match", "reconnect test: still on match screen")
 	var st2: Dictionary = Net.match_state
-	ok(not st2.is_empty() and str(st2.yourHand) == str(hand_before) or int(st2.yourHand.size()) >= hand_before.size() - 1, "reconnect test: hand restored")
+	var hb: Array = hand_before.map(func(t): return str(t))
+	var ha: Array = (st2.yourHand as Array).map(func(t): return str(t))
+	var board_txt := str(st2.board)
+	var gained := ha.filter(func(t): return not hb.has(t))
+	var lost_unplayed := hb.filter(func(t): return not ha.has(t) and board_txt.find(t) < 0)
+	ok(not st2.is_empty() and gained.is_empty() and lost_unplayed.is_empty() and ha.size() <= hb.size(), "reconnect test: hand restored (no tile gained, none lost unless played onto the board) before=%d after=%d" % [hb.size(), ha.size()])
 	ok((st2.board as Array).size() >= board_before, "reconnect test: board restored")
 	ok(int(st2.currentTurnSeat) >= 0 and seat_before >= 0, "reconnect test: turn state present")
 	await Net.req("room:leave", {"code": str(Net.lobby.get("code", ""))})
