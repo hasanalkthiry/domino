@@ -28,10 +28,20 @@ var msg_time := 0.0
 var btns: Array = []        # {rect, label, id, enabled, kind}
 var hand_rects: Array = []
 var end_rects := {}
+var muted := false
+var snd := {}
+var players: Array = []
+var prev := {"board": 0, "yard": 0, "turn": -1, "status": "", "round": 0}
 var names := ["أنت", "سعد", "فهد", "ناصر"]
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_build_sounds()
+	for i in 4:
+		var pl := AudioStreamPlayer.new()
+		pl.bus = "Master"
+		add_child(pl)
+		players.append(pl)
 	_auto_args()
 
 var demo := false
@@ -95,6 +105,7 @@ func _process(d: float) -> void:
 		elif game.rules.turn_seconds > 0:
 			turn_left -= d
 			if turn_left <= 0.0: _timeout()
+	_track_sounds()
 	queue_redraw()
 
 func _timeout() -> void:
@@ -155,6 +166,7 @@ func _button(id: String) -> void:
 		"classic": start_game(DominoGame.CLASSIC)
 		"yemeni": start_game(DominoGame.YEMENI)
 		"menu": scene = "menu"
+		"mute": muted = not muted
 		"draw":
 			if game.draw(0): _after_my_move_draw()
 		"pass":
@@ -312,6 +324,7 @@ func _draw_play() -> void:
 	box(Rect2(0, 0, W, 54), Color("17150f"), 0, 0)
 	draw_line(Vector2(0, 54), Vector2(W, 54), C_LINE, 1)
 	button(Rect2(14, 8, 96, 38), "القائمة", "menu", true, false)
+	button(Rect2(W - 482, 8, 84, 38), "الصوت" if not muted else "صامت", "mute", true, false)
 	var mode_name := "كلاسيكي" if game.rules.mode == "classic" else "يمني"
 	ctext("دومينو بشير · " + mode_name, Vector2(W / 2.0, 27), 22, C_GOLD_L, true)
 	var us := int(game.scores[0]); var them := int(game.scores[1])
@@ -321,7 +334,7 @@ func _draw_play() -> void:
 	txt("%s %d" % [lbl_us, us], Vector2(W - 380, 34), 18, C_GOLD_L, true)
 	txt("/ %d" % game.rules.target, Vector2(W - 270, 34), 16, C_MUTE)
 	txt("%s %d" % [lbl_th, them], Vector2(W - 205, 34), 18, C_TEXT, true)
-	txt("جولة %d" % game.round_no, Vector2(130, 34), 17, C_MUTE)
+	txt("جولة %d" % game.round_no, Vector2(124, 34), 17, C_MUTE)
 	# الطاولة
 	var tr := Rect2(60, 150, W - 120, 372)
 	_draw_table(tr)
@@ -559,3 +572,91 @@ func _draw_overlay() -> void:
 		button(Rect2(c.x + 10, panel.end.y - 62, 220, 48), "القائمة", "menu", true, false)
 	else:
 		button(Rect2(c.x - 110, panel.end.y - 62, 220, 48), "الجولة التالية", "next")
+
+
+# ───────────────────────── الصوت (مولّد برمجياً) ─────────────────────────
+const RATE := 22050
+
+func _wav(f: PackedFloat32Array) -> AudioStreamWAV:
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.stereo = false
+	var b := PackedByteArray()
+	b.resize(f.size() * 2)
+	for i in f.size():
+		b.encode_s16(i * 2, int(clampf(f[i], -1.0, 1.0) * 32000.0))
+	w.data = b
+	return w
+
+func _tone(f: PackedFloat32Array, start: float, dur: float, hz: float, vol: float, decay: float) -> void:
+	var i0 := int(start * RATE)
+	for i in int(dur * RATE):
+		if i0 + i >= f.size(): break
+		var tt := float(i) / RATE
+		f[i0 + i] += sin(TAU * hz * tt) * exp(-tt * decay) * vol
+
+func _noise(f: PackedFloat32Array, start: float, dur: float, vol: float, decay: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var i0 := int(start * RATE)
+	var lp := 0.0
+	for i in int(dur * RATE):
+		if i0 + i >= f.size(): break
+		var tt := float(i) / RATE
+		lp = lp * 0.55 + rng.randf_range(-1.0, 1.0) * 0.45
+		f[i0 + i] += lp * exp(-tt * decay) * vol
+
+func _buf(sec: float) -> PackedFloat32Array:
+	var f := PackedFloat32Array()
+	f.resize(int(sec * RATE))
+	return f
+
+func _build_sounds() -> void:
+	var f := _buf(0.18)
+	_noise(f, 0.0, 0.1, 0.7, 70.0); _tone(f, 0.0, 0.15, 170.0, 0.55, 38.0); _tone(f, 0.0, 0.08, 420.0, 0.15, 60.0)
+	snd["place"] = _wav(f)
+	f = _buf(0.2)
+	_noise(f, 0.0, 0.12, 0.35, 40.0); _noise(f, 0.07, 0.1, 0.3, 45.0)
+	snd["draw"] = _wav(f)
+	f = _buf(0.22)
+	_tone(f, 0.0, 0.2, 110.0, 0.5, 14.0)
+	snd["pass"] = _wav(f)
+	f = _buf(0.2)
+	_tone(f, 0.0, 0.18, 880.0, 0.25, 22.0); _tone(f, 0.0, 0.18, 1320.0, 0.1, 26.0)
+	snd["turn"] = _wav(f)
+	f = _buf(0.9)
+	var notes := [523.25, 659.25, 783.99, 1046.5]
+	for i in 4: _tone(f, i * 0.12, 0.5, notes[i], 0.3, 6.0)
+	snd["win"] = _wav(f)
+	f = _buf(0.8)
+	var ln := [392.0, 329.63, 261.63]
+	for i in 3: _tone(f, i * 0.16, 0.4, ln[i], 0.3, 7.0)
+	snd["lose"] = _wav(f)
+	f = _buf(0.35)
+	_tone(f, 0.0, 0.3, 660.0, 0.25, 9.0); _tone(f, 0.08, 0.25, 990.0, 0.2, 10.0)
+	snd["round"] = _wav(f)
+
+func sfx(n: String) -> void:
+	if muted or not snd.has(n) or players.is_empty(): return
+	for pl in players:
+		if not pl.playing:
+			pl.stream = snd[n]; pl.play(); return
+	players[0].stream = snd[n]; players[0].play()
+
+func _track_sounds() -> void:
+	if scene != "play": return
+	if game.round_no != prev.round:
+		prev.round = game.round_no; prev.board = game.board.size(); prev.yard = game.boneyard.size()
+		prev.turn = game.turn; prev.status = game.status
+		return
+	if game.board.size() > prev.board: sfx("place")
+	elif game.boneyard.size() < prev.yard: sfx("draw")
+	elif game.turn != prev.turn and game.status == "playing" and game.board.size() == prev.board: sfx("pass")
+	if game.status != prev.status:
+		if game.status == "finished":
+			var won := (game.match_winner % 2 == 0) if game.rules.teams else game.match_winner == 0
+			sfx("win" if won else "lose")
+		elif game.status == "round_end": sfx("round")
+	elif game.turn == 0 and prev.turn != 0 and game.status == "playing": sfx("turn")
+	prev.board = game.board.size(); prev.yard = game.boneyard.size(); prev.turn = game.turn; prev.status = game.status
