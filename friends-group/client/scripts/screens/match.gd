@@ -2,7 +2,7 @@ extends Screen
 ## شاشة المباراة: كل الحالة تأتي من الخادم (match:state)، والعميل يرسل النيّة فقط.
 var code := ""
 var top_lbl: Label
-var players_row: HBoxContainer
+var players_row: HFlowContainer
 var board_flow: HFlowContainer
 var board_scroll: ScrollContainer
 var hand_flow: HFlowContainer
@@ -32,24 +32,26 @@ func _setup(_a: Dictionary) -> void:
 	var v := UI.vbox(14)
 	m.add_child(v)
 	var top := UI.hbox(12)
-	var ex := UI.btn("خروج", _exit, "danger", 80)
+	var ex := UI.btn("خروج", _exit, "secondary", 80)
 	ex.size_flags_horizontal = Control.SIZE_SHRINK_END
-	ex.custom_minimum_size = Vector2(190, 80)
+	ex.custom_minimum_size = Vector2(170, 80)
 	var cb := UI.btn("دردشة", func(): chat_panel.visible = not chat_panel.visible, "secondary", 80)
 	cb.size_flags_horizontal = Control.SIZE_SHRINK_END
-	cb.custom_minimum_size = Vector2(210, 80)
+	cb.custom_minimum_size = Vector2(190, 80)
 	top_lbl = UI.lbl("", 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
 	top_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(ex)
 	top.add_child(top_lbl)
 	top.add_child(cb)
 	v.add_child(top)
-	players_row = UI.hbox(10)
+	players_row = HFlowContainer.new()
+	players_row.add_theme_constant_override("h_separation", 10)
+	players_row.add_theme_constant_override("v_separation", 10)
 	v.add_child(players_row)
 	timer_lbl = UI.lbl("", 40, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
 	v.add_child(timer_lbl)
 	var bc := PanelContainer.new()
-	bc.add_theme_stylebox_override("panel", UI.box(Color(0.05, 0.2, 0.13, 0.75), 36, Color(UI.GOLD, 0.5), 3))
+	bc.add_theme_stylebox_override("panel", UI.box(UI.FELT_D, 40, Color("6b4423"), 16))
 	bc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(bc)
 	board_scroll = ScrollContainer.new()
@@ -58,6 +60,7 @@ func _setup(_a: Dictionary) -> void:
 	board_flow = HFlowContainer.new()
 	board_flow.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	board_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board_flow.alignment = FlowContainer.ALIGNMENT_CENTER
 	board_flow.add_theme_constant_override("h_separation", 6)
 	board_flow.add_theme_constant_override("v_separation", 10)
 	board_scroll.add_child(board_flow)
@@ -80,7 +83,7 @@ func _setup(_a: Dictionary) -> void:
 	act_row = UI.hbox(12)
 	v.add_child(act_row)
 	var hs := ScrollContainer.new()
-	hs.custom_minimum_size = Vector2(0, 290)
+	hs.custom_minimum_size = Vector2(0, 340)
 	hs.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(hs)
 	hand_flow = HFlowContainer.new()
@@ -147,20 +150,39 @@ func _render() -> void:
 	var mine := int(st.yourSeat)
 	for p in st.players:
 		var seat := int(p.seat)
-		var c := PanelContainer.new()
-		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var turn := seat == int(st.currentTurnSeat) and str(st.status) == "playing"
 		var same_team: bool = seat != mine and _team_of(seat) == _team_of(mine) and int(rules.get("playerCount", 2)) == 4
-		c.add_theme_stylebox_override("panel", UI.box(Color(UI.GOLD, 0.25) if turn else Color(0, 0, 0, 0.5), 22, UI.GOLD_L if turn else (UI.GREEN if same_team else Color(1, 1, 1, 0.15)), 4 if turn else 2))
-		var v := UI.vbox(0)
-		c.add_child(v)
+		var c := PanelContainer.new()
+		c.custom_minimum_size = Vector2(490, 0)
+		c.add_theme_stylebox_override("panel", UI.box(Color(UI.GOLD, 0.18) if turn else Color(0, 0, 0, 0.45), 26, UI.GOLD_L if turn else (UI.GREEN if same_team else Color(UI.GOLD, 0.25)), 4 if turn else 2))
+		var h := UI.hbox(12)
+		c.add_child(h)
 		var nm := str(p.displayName) if seat != mine else "أنت"
-		var nl := UI.lbl(nm, 28, UI.IVORY, HORIZONTAL_ALIGNMENT_CENTER, true)
+		var av := PanelContainer.new()
+		av.custom_minimum_size = Vector2(84, 84)
+		av.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		av.add_theme_stylebox_override("panel", UI.box(UI.FELT, 42, UI.GOLD_L if turn else UI.GOLD, 4))
+		var al := UI.lbl(nm.substr(0, 1), 38, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
+		av.add_child(al)
+		h.add_child(av)
+		var v := UI.vbox(0)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var nl := UI.lbl(nm, 28, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, true)
 		nl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		nl.clip_text = true
 		v.add_child(nl)
-		v.add_child(UI.lbl("%d نقطة" % int(p.score), 30, UI.GOLD_L))
-		v.add_child(UI.lbl("%d أحجار%s" % [int(p.tileCount), "" if p.connected else " (منقطع)"], 24, UI.MUTED if p.connected else UI.RED))
+		v.add_child(UI.lbl("%d نقطة · %d أحجار%s" % [int(p.score), int(p.tileCount), "" if p.connected else " (منقطع)"], 24, UI.GOLD_L if p.connected else UI.RED, HORIZONTAL_ALIGNMENT_RIGHT))
+		if seat != mine:
+			var bk := HBoxContainer.new()
+			bk.layout_direction = Control.LAYOUT_DIRECTION_LTR
+			bk.add_theme_constant_override("separation", 3)
+			for _i in mini(int(p.tileCount), 9):
+				var tv := TileView.new().setup(0, 0, false, 14.0)
+				tv.back = true
+				tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				bk.add_child(tv)
+			v.add_child(bk)
+		h.add_child(v)
 		players_row.add_child(c)
 	# اللوح
 	UI.clear(board_flow)
@@ -169,7 +191,7 @@ func _render() -> void:
 		var el := UI.lbl("اللوح فارغ. أول حجر يفتح اللعب.", 36, UI.IVORY)
 		el.custom_minimum_size = Vector2(900, 80)
 		board_flow.add_child(el)
-	var tw := 54.0
+	var tw := 62.0
 	for i in board.size():
 		var b: Dictionary = board[i]
 		var t: Array = b.tile
@@ -185,7 +207,7 @@ func _render() -> void:
 		selected = -1
 	for i in hand.size():
 		var t: Array = hand[i]
-		var tv := TileView.new().setup(int(t[0]), int(t[1]), false, 84.0)
+		var tv := TileView.new().setup(int(t[0]), int(t[1]), false, 104.0)
 		var ok := my_turn and not _fits(t).is_empty()
 		tv.dimmed = my_turn and not ok
 		tv.glow = ok

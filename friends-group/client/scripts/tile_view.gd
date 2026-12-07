@@ -8,6 +8,7 @@ var horizontal := false
 var selected := false
 var dimmed := false
 var glow := false
+var back := false
 const PIPS := {
 	0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
 }
@@ -28,6 +29,13 @@ func _draw() -> void:
 	if selected:
 		r = Rect2(Vector2(0, -14) if not horizontal else Vector2(0, -14), size)
 	var bg := StyleBoxFlat.new()
+	if back:
+		bg.bg_color = Color("5a3a1c")
+		bg.set_corner_radius_all(int(minf(size.x, size.y) * 0.18))
+		bg.border_color = UI.GOLD
+		bg.set_border_width_all(2)
+		draw_style_box(bg, r)
+		return
 	bg.bg_color = UI.IVORY if not dimmed else Color("8c846f")
 	bg.set_corner_radius_all(int(minf(size.x, size.y) * 0.18))
 	bg.border_color = UI.GOLD_L if (selected or glow) else Color("1a1408")
