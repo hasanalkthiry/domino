@@ -54,6 +54,7 @@ export default function Layout() {
       <footer className="text-center text-xs text-slate-500 pb-4 space-y-1">
         <p>Bashir Domino — لعبة اجتماعية ترفيهية، بلا أموال حقيقية</p>
         <p>الأيقونات من <a href="https://www.flaticon.com" target="_blank" rel="noreferrer" className="underline hover:text-slate-300">Flaticon</a></p>
+        <p><a href="/privacy" className="underline hover:text-slate-300">سياسة الخصوصية</a> · <a href="/terms" className="underline hover:text-slate-300">شروط الاستخدام</a></p>
       </footer>
     </div>
   );

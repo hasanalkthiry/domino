@@ -5,6 +5,8 @@ import Layout from './components/Layout';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 import Rooms from './pages/Rooms';
 import RoomLobby from './pages/RoomLobby';
 import GamePage from './pages/GamePage';
@@ -31,6 +33,8 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="/rooms" element={<Protected><Rooms /></Protected>} />
         <Route path="/room/:code" element={<Protected><RoomLobby /></Protected>} />
         <Route path="/game/:code" element={<Protected><GamePage /></Protected>} />
