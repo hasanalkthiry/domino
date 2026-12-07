@@ -15,10 +15,10 @@ func _setup(a: Dictionary) -> void:
 	add.add_child(tag_edit)
 	var ab := UI.btn("إضافة", _add, "primary", 100)
 	ab.size_flags_horizontal = Control.SIZE_SHRINK_END
-	ab.custom_minimum_size = Vector2(240, 100)
+	ab.custom_minimum_size = Vector2(220, 100)
 	add.add_child(ab)
-	body.add_child(add)
-	list = UI.vbox(18)
+	body.add_child(_panel(add, 12))
+	list = UI.vbox(14)
 	body.add_child(list)
 	_load()
 
@@ -47,9 +47,33 @@ func _load() -> void:
 	if fs.is_empty():
 		list.add_child(UI.lbl("لا أصدقاء بعد. أضف صديقاً بمعرّفه.", 38, UI.MUTED))
 		return
-	fs.sort_custom(func(x, y): return _rank(x) < _rank(y))
+	var groups := [["طلبات الصداقة", []], ["متصل الآن", []], ["غير متصل", []]]
 	for f in fs:
-		list.add_child(_card(f))
+		var st := str(f.status)
+		if st == "incoming":
+			groups[0][1].append(f)
+		elif st == "friend" and f.online:
+			groups[1][1].append(f)
+		else:
+			groups[2][1].append(f)
+	for g in groups:
+		var items: Array = g[1]
+		if items.is_empty():
+			continue
+		var hd := UI.lbl("%s (%d)" % [g[0], items.size()], 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_RIGHT, true)
+		list.add_child(hd)
+		for f in items:
+			list.add_child(_card(f))
+
+func _panel(inner: Control, pad := 16) -> Control:
+	var c := PanelContainer.new()
+	c.add_theme_stylebox_override("panel", UI.box(Color(0.12, 0.10, 0.07, 0.95), 28, Color(0.84, 0.63, 0.24, 0.3), 2))
+	var m := MarginContainer.new()
+	for k in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + k, pad)
+	m.add_child(inner)
+	c.add_child(m)
+	return c
 
 func _small(text: String, cb: Callable, kind := "secondary") -> Button:
 	var b := UI.btn(text, cb, kind, 80)
@@ -59,12 +83,12 @@ func _small(text: String, cb: Callable, kind := "secondary") -> Button:
 func _card(f: Dictionary) -> Control:
 	var uid := str(f.id)
 	var nm := str(f.displayName)
-	var c := UI.card()
-	var v := UI.vbox(12)
-	c.add_child(v)
+	var v := UI.vbox(10)
+	var c := _panel(v, 16)
 	var top := UI.hbox(16)
-	top.add_child(UI.avatar(nm, 96))
+	top.add_child(UI.avatar(nm, 88))
 	var info := UI.vbox(2)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(UI.lbl(nm, 40, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, true))
 	var st := str(f.status)
 	var line := "#%s" % str(f.playerTag)
