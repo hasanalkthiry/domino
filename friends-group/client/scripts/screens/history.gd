@@ -15,11 +15,29 @@ func _setup(_a: Dictionary) -> void:
 	for m in ms:
 		var res := str(m.get("result", ""))
 		var win := res == "WIN"
+		var col: Color = UI.GREEN if win else UI.RED
 		var mode := "Block" if str(m.mode) == "block" else "Classic Draw"
 		var lay := " · فريقان" if str(m.get("layout", "")) == "2v2" else " · لاعبان"
 		var when := str(m.ended_at).substr(0, 16).replace("T", " ")
+		var c := PanelContainer.new()
+		c.add_theme_stylebox_override("panel", UI.box(UI.PANEL, 28, Color(col, 0.55), 2))
+		var hb := UI.hbox(18)
+		c.add_child(hb)
+		var badge := PanelContainer.new()
+		badge.add_theme_stylebox_override("panel", UI.box(Color(col, 0.18), 22, col, 2))
+		var bv := UI.vbox(0)
+		var t1 := UI.lbl("فوز" if win else ("انسحاب" if res == "QUIT" else "خسارة"), 36, col, HORIZONTAL_ALIGNMENT_CENTER, true)
+		t1.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var t2 := UI.lbl("%d نقطة" % int(m.get("final_score", 0)), 26, UI.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+		t2.autowrap_mode = TextServer.AUTOWRAP_OFF
+		bv.add_child(t1)
+		bv.add_child(t2)
+		badge.add_child(bv)
+		badge.custom_minimum_size = Vector2(200, 0)
 		var rc := UI.vbox(4)
 		rc.add_child(UI.lbl("%s%s" % [mode, lay], 38, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, true))
 		rc.add_child(UI.lbl(when, 28, UI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
 		rc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		body.add_child(row_card([UI.lbl("%s\n%d نقطة" % ["فوز" if win else ("انسحاب" if res == "QUIT" else "خسارة"), int(m.get("final_score", 0))], 36, UI.GREEN if win else UI.RED, HORIZONTAL_ALIGNMENT_LEFT, true), rc]))
+		hb.add_child(rc)
+		hb.add_child(badge)
+		body.add_child(c)
