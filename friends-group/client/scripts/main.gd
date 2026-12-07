@@ -14,6 +14,8 @@ var stack: Array = []  # [{name, node}]
 var layer: Control
 var toast_box: VBoxContainer
 var dialog: ConfirmationDialog
+var conn_banner: PanelContainer
+var ever_online := false
 
 func _ready() -> void:
 	theme = UI.make_theme()
@@ -35,6 +37,22 @@ func _ready() -> void:
 	dialog.exclusive = true
 	add_child(dialog)
 	get_tree().set_auto_accept_quit(false)
+	conn_banner = PanelContainer.new()
+	conn_banner.add_theme_stylebox_override("panel", UI.box(Color("3a1610"), 20, UI.RED, 3))
+	conn_banner.add_child(UI.lbl("انقطع الاتصال، جارٍ إعادة الاتصال… مباراتك محفوظة", 32, UI.IVORY, HORIZONTAL_ALIGNMENT_CENTER, true))
+	conn_banner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	conn_banner.offset_top = -170
+	conn_banner.offset_bottom = -70
+	conn_banner.offset_left = 40
+	conn_banner.offset_right = -40
+	conn_banner.z_index = 120
+	conn_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	conn_banner.visible = false
+	add_child(conn_banner)
+	Net.online_changed.connect(func(v: bool):
+		if v:
+			ever_online = true
+		conn_banner.visible = ever_online and not v and Net.want_connection)
 	Net.evt.connect(_on_evt)
 	go("splash", {}, true)
 

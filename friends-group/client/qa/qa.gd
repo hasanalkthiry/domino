@@ -53,9 +53,39 @@ func run() -> void:
 		main.back()
 	for combo in [["draw", 2], ["block", 2], ["draw", 4], ["block", 4]]:
 		await play_combo(combo[0], combo[1])
+	await reconnect_test()
 	main.go("history")
 	await get_tree().create_timer(0.8).timeout
 	await shot("14_history")
+
+func reconnect_test() -> void:
+	main.reset_to("home")
+	await get_tree().create_timer(0.4).timeout
+	var r = await Net.req("room:create", {"opts": {"name": "rc", "system": "block", "maxPlayers": 2, "isPrivate": true, "turnSeconds": 0, "targetScore": 20, "bots": 1}})
+	ok(r.ok, "reconnect test: create room")
+	Net.lobby = r.data.lobby
+	main.go("lobby")
+	await get_tree().create_timer(0.3).timeout
+	cur()._start()
+	ok(await wait_until(func(): return main.current_name() == "match", 10), "reconnect test: match started")
+	await get_tree().create_timer(0.5).timeout
+	var hand_before: Array = (Net.match_state.yourHand as Array).duplicate(true)
+	var board_before: int = (Net.match_state.board as Array).size()
+	var seat_before: int = int(Net.match_state.currentTurnSeat)
+	Net._ws.close()
+	ok(await wait_until(func(): return not Net.online, 5), "reconnect test: offline detected")
+	await get_tree().create_timer(0.3).timeout
+	ok(main.conn_banner.visible, "reconnect test: banner shown while offline")
+	await shot("30_offline_banner")
+	ok(await wait_until(func(): return Net.online, 20), "reconnect test: back online")
+	await get_tree().create_timer(1.0).timeout
+	ok(not main.conn_banner.visible, "reconnect test: banner hidden")
+	ok(main.current_name() == "match", "reconnect test: still on match screen")
+	var st2: Dictionary = Net.match_state
+	ok(not st2.is_empty() and str(st2.yourHand) == str(hand_before) or int(st2.yourHand.size()) >= hand_before.size() - 1, "reconnect test: hand restored")
+	ok((st2.board as Array).size() >= board_before, "reconnect test: board restored")
+	ok(int(st2.currentTurnSeat) >= 0 and seat_before >= 0, "reconnect test: turn state present")
+	await Net.req("room:leave", {"code": str(Net.lobby.get("code", ""))})
 
 func play_combo(system: String, pc: int) -> void:
 	var tag := "%s_%d" % [system, pc]
