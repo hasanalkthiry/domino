@@ -172,4 +172,15 @@ func play_combo(system: String, pc: int) -> void:
 	await get_tree().create_timer(0.5).timeout
 	await shot("24_result_" + tag)
 	ok(Net.last_result.has("players") and Net.last_result.players.size() == pc, "result has %d players (%s)" % [pc, tag])
+	var wins := 0
+	var losses := 0
+	for p in Net.last_result.players:
+		if str(p.result) == "WIN": wins += 1
+		elif str(p.result) == "LOSS": losses += 1
+	ok(wins == pc / 2 and losses == pc / 2, "result: %d WIN + %d LOSS (%s) got %d/%d" % [pc / 2, pc / 2, tag, wins, losses])
+	ok(str(Net.last_result.get("winReason", "")) != "", "result has winReason (%s): %s" % [tag, str(Net.last_result.get("winReason", ""))])
+	var me_res := ""
+	for p in Net.last_result.players:
+		if str(p.id) == str(Net.user.id): me_res = str(p.result)
+	ok(me_res in ["WIN", "LOSS"], "my outcome shown as win/loss (%s): %s" % [tag, me_res])
 	await Net.req("room:leave", {"code": str(Net.lobby.get("code", ""))})
