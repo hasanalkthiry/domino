@@ -22,7 +22,7 @@ export default function Leaderboard() {
       <div className="card !p-2">
         {rows.map((r, i) => (
           <div key={r.username} className={`flex items-center gap-3 rounded-xl px-4 py-2.5 ${i < 3 ? 'bg-gold-400/10' : ''}`}>
-            <span className={`w-8 font-extrabold ${i === 0 ? 'text-gold-400' : 'text-slate-400'}`}>#{i + 1}</span>
+            <span className={`w-8 font-extrabold ${i === 0 ? 'text-gold-400' : 'text-slate-400'}`}>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}</span>
             <span className="flex-1 font-bold">{r.displayName} <span className="text-slate-500 text-xs">@{r.username}</span></span>
             <span className="text-xs text-slate-400">مستوى {r.level}</span>
             <span className="text-gold-400 font-bold text-sm">{tab === 'global' ? `${r.xp} XP` : `${r.points ?? 0} نقطة`}</span>

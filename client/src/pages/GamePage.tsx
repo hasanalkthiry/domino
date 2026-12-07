@@ -7,6 +7,7 @@ import GameBoard from '../components/GameBoard';
 import { canPlace, canPlaceOn } from '@shared/game-rules';
 import type { MatchStateForPlayer, Tile } from '@shared/types';
 import { useVoice } from '../hooks/useVoice';
+import { sfx, isMuted, setMuted } from '../services/sounds';
 
 const QUICK = ['السلام عليكم', 'أحسنت!', 'الحمد لله', 'سرعة!', 'غود لاك', '😂', '👏', '🔥'];
 
@@ -23,6 +24,8 @@ export default function GamePage() {
   const [msg, setMsg] = useState('');
   const voice = useVoice(code);
   const moveSeq = useRef(0);
+  const [muted, setMutedState] = useState(isMuted());
+  const prev = useRef<{ board: number; turn: number; status: string }>({ board: 0, turn: -1, status: '' });
 
   useEffect(() => {
     const s = getSocket();
@@ -30,9 +33,20 @@ export default function GamePage() {
       if (res?.error) { nav('/rooms'); return; }
       setState(res.state);
     });
-    const onState = (st: MatchStateForPlayer) => { setState(st); setPending(null); };
+    const onState = (st: MatchStateForPlayer) => {
+      const p = prev.current;
+      if (st.board.length > p.board) sfx.place();
+      if (st.status === 'playing' && st.currentTurnSeat === st.yourSeat && p.turn !== st.currentTurnSeat && p.status !== '') sfx.turn();
+      if (st.status === 'finished' && p.status === 'playing') {
+        const me = st.players.find(pl => pl.seat === st.yourSeat);
+        const top = Math.max(...st.players.map(pl => pl.score));
+        if (me && me.score >= top) sfx.win(); else sfx.lose();
+      }
+      prev.current = { board: st.board.length, turn: st.currentTurnSeat, status: st.status };
+      setState(st); setPending(null);
+    };
     const onNotice = (n: string) => setNotice(n);
-    const onChat = (m: any) => setChat(c => [...c.slice(-99), m]);
+    const onChat = (m: any) => { setChat(c => [...c.slice(-99), m]); if (m?.from !== user?.displayName) sfx.notify(); };
     const onEnd = () => {};
     s.on('match:state', onState); s.on('match:notice', onNotice); s.on('chat:message', onChat); s.on('match:ended', onEnd);
     const t = setInterval(() => setNow(Date.now()), 500);
@@ -56,7 +70,7 @@ export default function GamePage() {
     getSocket().emit('match:play', { code, tile: t, side, seq: ++moveSeq.current }, (r: any) => r?.error && setNotice(r.error));
     setPending(null);
   };
-  const draw = () => getSocket().emit('match:draw', { code, seq: ++moveSeq.current }, (r: any) => r?.error && setNotice(r.error));
+  const draw = () => { sfx.draw(); getSocket().emit('match:draw', { code, seq: ++moveSeq.current }, (r: any) => r?.error && setNotice(r.error)); };
   const pass = () => getSocket().emit('match:pass', { code, seq: ++moveSeq.current }, (r: any) => r?.error && setNotice(r.error));
   const send = (e: React.FormEvent) => {
     e.preventDefault(); if (!msg.trim()) return;
@@ -69,10 +83,17 @@ export default function GamePage() {
   return (
     <div className="space-y-3 fade-in">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex gap-3 text-sm">
+        <div className="flex gap-2.5 flex-wrap">
           {ordered.map(p => (
-            <div key={p.id} className={`px-3 py-1.5 rounded-xl ${p.seat === state.currentTurnSeat ? 'bg-gold-400 text-navy-900 font-bold' : 'bg-navy-800'} ${voice.speaking.has(p.id) ? 'ring-2 ring-green-400' : ''}`}>
-              {!p.connected && '🔌 '}{p.displayName} · {p.tileCount} · {p.score}
+            <div key={p.id} className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition ${p.seat === state.currentTurnSeat ? 'border-gold-400 bg-navy-800 shadow-glow' : 'border-navy-700/60 bg-navy-800/70'} ${!p.connected ? 'opacity-60' : ''} ${voice.speaking.has(p.id) ? 'ring-2 ring-green-400' : ''}`}>
+              <span className="relative w-8 h-8 rounded-full grid place-items-center font-bold text-navy-950 text-sm bg-gradient-to-b from-gold-300 to-gold-500 shrink-0">
+                {p.avatarUrl ? <img src={p.avatarUrl} className="w-8 h-8 rounded-full object-cover" /> : p.displayName[0]}
+                {p.seat === state.currentTurnSeat && <span className="absolute -bottom-0.5 -left-0.5 w-3 h-3 rounded-full bg-gold-400 border-2 border-navy-900 animate-pulse" />}
+              </span>
+              <span className="text-sm leading-tight">
+                <b className="block">{!p.connected && '🔌 '}{p.displayName}</b>
+                <span className="text-xs text-slate-400">{p.tileCount} حجر · {p.score} نقطة</span>
+              </span>
             </div>
           ))}
         </div>
@@ -82,7 +103,14 @@ export default function GamePage() {
             {voice.available ? (voice.micOn ? '🎙️ كتم' : '🎙️ تكلم') : 'الصوت غير متاح'}
           </button>
           <button className="btn-ghost !px-3 !py-1 text-sm" onClick={() => setShowChat(!showChat)}>💬</button>
+          <button className="btn-ghost !px-3 !py-1 text-sm" title="المؤثرات الصوتية" onClick={() => { const m = !muted; setMuted(m); setMutedState(m); }}>{muted ? '🔇' : '🔊'}</button>
         </div>
+      </div>
+
+      <div className="flex justify-center gap-3 text-xs text-slate-400">
+        <span>الجولة {state.roundNo}</span><span className="text-navy-600">•</span>
+        <span>الهدف {state.rules.targetScore}</span><span className="text-navy-600">•</span>
+        <span>الكومة {state.boneyardCount}</span>
       </div>
 
       <div className="table-rail rounded-2xl min-h-[220px] p-4 grid place-items-center">
@@ -94,7 +122,6 @@ export default function GamePage() {
         {state.status === 'finished' ? <span className="text-gold-400 font-bold">انتهت المباراة!</span>
           : notice || (myTurn ? (mustDraw ? (state.boneyardCount > 0 ? 'لا حركة — اسحب من الكومة' : 'لا حركة ولا سحب — مرّر') : 'دورك — اختر حجراً') : 'بانتظار اللاعب الآخر…')}
         {pending && ' — اختر الطرف على الطاولة'}
-        {' '}<span className="text-slate-500">الكومة: {state.boneyardCount}</span>
       </div>
 
       {state.status === 'finished' && (

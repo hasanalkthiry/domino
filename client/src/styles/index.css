@@ -3,25 +3,65 @@
 @tailwind utilities;
 
 html, body, #root { height: 100%; }
-body { @apply bg-navy-900 text-slate-100 font-sans; background-image: radial-gradient(circle at 50% 0%, #53341633, transparent 60%); }
+body {
+  @apply bg-navy-900 text-slate-100 font-sans;
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% -10%, #55432c26, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 115%, #174b3518, transparent 65%);
+  background-attachment: fixed;
+}
 
 @layer components {
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-bold transition active:translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none; }
-  .btn-gold { @apply btn bg-gold-400 text-navy-950 shadow-[0_3px_0_#8f5a12] hover:bg-gold-300; }
-  .btn-ghost { @apply btn bg-navy-700/60 text-slate-100 hover:bg-navy-600; }
-  .btn-danger { @apply btn bg-red-700/80 hover:bg-red-600 text-white; }
-  .card { @apply bg-navy-800/80 backdrop-blur rounded-2xl border border-navy-700/60 p-5 shadow-lg; }
+  .btn-gold { @apply btn text-navy-950 hover:brightness-110; background: linear-gradient(180deg, #e9bd68, #d6a13d 55%, #c08c2e); box-shadow: inset 0 1px 0 #f5dfa8, 0 3px 0 #8f6a24, 0 6px 14px rgba(0,0,0,.35); }
+  .btn-gold:active { box-shadow: inset 0 1px 0 #f5dfa8, 0 1px 0 #8f6a24, 0 3px 8px rgba(0,0,0,.3); }
+  .btn-ghost { @apply btn text-slate-100 hover:bg-navy-700/70 border border-navy-700/70; background: linear-gradient(180deg, #2b2519cc, #211d17cc); }
+  .btn-danger { @apply btn bg-red-800/85 hover:bg-red-700 text-white; }
+  .card { @apply bg-navy-800/85 backdrop-blur rounded-2xl border border-navy-700/50 p-5 shadow-card; }
   .input { @apply w-full rounded-xl bg-navy-950/70 border border-navy-700 px-4 py-2.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400; }
   .label { @apply block text-sm text-slate-400 mb-1; }
-  .title-gold { @apply text-gold-400 font-extrabold; }
+  .title-gold { @apply text-gold-300 font-extrabold; }
+  .nav-link { @apply px-3 py-2 rounded-lg flex items-center gap-1.5 text-slate-300 hover:text-slate-100 hover:bg-navy-700/50 transition; }
+  .nav-link.active { @apply text-gold-300 bg-navy-700/40 font-bold; box-shadow: inset 0 -2px 0 #d6a13d; }
 }
-.tile-domino { background: linear-gradient(145deg, #f7ecd4, #eedfc7); border: 1px solid #c9b495; box-shadow: 1px 2px 6px rgba(0,0,0,.45); }
-/* Pinterest-inspired: raised wooden rail around the felt, like real domino tables */
-.table-rail { border: 14px solid transparent; background: radial-gradient(ellipse at 50% 38%, #5a7033, #42551f 78%) padding-box, repeating-linear-gradient(95deg, rgba(0,0,0,.10) 0 3px, transparent 3px 9px) border-box, linear-gradient(145deg, #96642f, #5f3d1c 45%, #3a2410 55%, #7a5230) border-box; box-shadow: inset 0 4px 22px rgba(0,0,0,.6), 0 8px 22px rgba(0,0,0,.35); }
-/* Pinterest-inspired: wooden tile rack behind the player's hand */
-.tile-rack { background: linear-gradient(180deg, #8a5a2e, #5f3d1c 60%, #422a12); border-radius: 1rem; padding: .7rem .9rem .9rem; box-shadow: inset 0 2px 0 rgba(255,220,160,.22), inset 0 -4px 8px rgba(0,0,0,.45), 0 6px 14px rgba(0,0,0,.35); }
-.pip-dot { @apply rounded-full bg-neutral-800; width: 18%; height: 18%; place-self: center; }
+
+/* أحجار الدومينو — عاج طبيعي */
+.tile-domino {
+  background: linear-gradient(150deg, #faf4e4, #f1e7d2 55%, #e6d8bc);
+  border: 1px solid #cbb892;
+  box-shadow: inset 0 1px 0 #fffdf5, inset 0 -2px 3px rgba(120,95,55,.18), 1px 2px 6px rgba(0,0,0,.45);
+}
+.pip-dot { @apply rounded-full; background: radial-gradient(circle at 35% 30%, #4a4238, #17130e); width: 18%; height: 18%; place-self: center; box-shadow: inset 0 1px 1px rgba(255,255,255,.15); }
+
+/* طاولة اللعب — إطار جوز داكن + قماش زمردي */
+.table-rail {
+  border: 16px solid transparent;
+  background:
+    radial-gradient(ellipse at 50% 38%, #1d5a41, #174b35 55%, #103624 85%) padding-box,
+    repeating-linear-gradient(93deg, rgba(0,0,0,.14) 0 2px, transparent 2px 8px) border-box,
+    linear-gradient(145deg, #4a3520, #2c1f12 40%, #1c130a 55%, #3a2a18) border-box;
+  box-shadow:
+    inset 0 3px 18px rgba(0,0,0,.65),
+    inset 0 0 60px rgba(0,0,0,.25),
+    0 1px 0 #6e5940,
+    0 10px 28px rgba(0,0,0,.5);
+}
+
+/* حامل أحجار اللاعب — جوز داكن */
+.tile-rack {
+  background: linear-gradient(180deg, #4a3520, #2c1f12 55%, #211709);
+  border: 1px solid #55432c;
+  border-radius: 1rem;
+  padding: .7rem .9rem .9rem;
+  box-shadow: inset 0 2px 0 rgba(233,189,104,.18), inset 0 -4px 8px rgba(0,0,0,.5), 0 6px 14px rgba(0,0,0,.4);
+}
+
+/* الرئيسية — بطاقة البطل الفاخرة */
+.hero-lux { border-radius: 1.25rem; padding: 1.5rem; border: 1px solid #55432c; background: radial-gradient(ellipse at 50% -10%, #174b3533, transparent 55%), radial-gradient(ellipse at 50% 110%, #d6a13d14, transparent 55%), linear-gradient(180deg, #26211a, #171713); box-shadow: 0 20px 50px rgba(0,0,0,.45), inset 0 1px 0 #55432c80; }
+
 .fade-in { animation: fadeIn .35s ease both; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .win-flash { animation: winFlash 1s ease 3; }
-@keyframes winFlash { 0%,100% { box-shadow: 0 0 0 rgba(245,199,106,0); } 50% { box-shadow: 0 0 40px rgba(245,199,106,.8); } }
+@keyframes winFlash { 0%,100% { box-shadow: 0 0 0 rgba(233,189,104,0); } 50% { box-shadow: 0 0 44px rgba(233,189,104,.85); } }
+.tile-place { animation: tilePlace .28s cubic-bezier(.2,1.35,.4,1) both; }
+@keyframes tilePlace { from { opacity: 0; transform: scale(.65); } to { opacity: 1; transform: scale(1); } }

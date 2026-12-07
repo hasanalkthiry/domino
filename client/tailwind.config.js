@@ -3,13 +3,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        // لوحة ColorHunt الدافئة: خشب #533416، زيتوني #607938، كريمي #EEDFC7، كهرماني #CE7F20
-        navy: { 950: '#17100a', 900: '#221810', 800: '#2e2115', 700: '#3d2d1c', 600: '#503b25' },
-        gold: { 300: '#f0b968', 400: '#e09a35', 500: '#ce7f20', 600: '#a86415' },
-        felt: { 800: '#3f5220', 700: '#4d6328', 600: '#607938' },
+        // هوية LUXURY CLASSIC المعتمدة في البريف
+        navy: { 950: '#12110d', 900: '#171713', 800: '#211d17', 700: '#55432c', 600: '#6e5940' },
+        gold: { 300: '#e9bd68', 400: '#d6a13d', 500: '#b98830', 600: '#8f6a24' },
+        felt: { 600: '#1d5a41', 700: '#174b35', 800: '#103624' },
+        ivory: { DEFAULT: '#f1e7d2', dark: '#d9cbb0' },
+        slate: { 100: '#f5f0e7', 200: '#e6ddcb', 300: '#d3c8b4', 400: '#a99f8e', 500: '#8a8072' },
       },
-      fontFamily: { sans: ['Tajawal', 'Segoe UI', 'Tahoma', 'sans-serif'] },
-      boxShadow: { tile: '1px 2px 6px rgba(0,0,0,.45)', glow: '0 0 24px rgba(245,199,106,.35)' },
+      fontFamily: { sans: ['"IBM Plex Sans Arabic"', 'Tajawal', 'Segoe UI', 'Tahoma', 'sans-serif'] },
+      boxShadow: {
+        tile: '1px 2px 6px rgba(0,0,0,.45)',
+        glow: '0 0 24px rgba(214,161,61,.35)',
+        card: '0 10px 30px rgba(0,0,0,.35)',
+      },
     },
   },
   plugins: [],
