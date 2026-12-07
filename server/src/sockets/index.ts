@@ -29,7 +29,7 @@ export function setupSockets(io: Server): RoomManager {
         data: {
           roomCode: room.code, mode: room.opts.mode, playerCount: room.players.length,
           rulesJson: JSON.stringify({ targetScore: room.opts.targetScore, turnSeconds: room.opts.turnSeconds }),
-          players: { create: room.players.map((p, i) => ({ userId: p.id, seat: i })) },
+          players: { create: room.players.map((p, i) => ({ p, i })).filter(x => !x.p.isBot).map(x => ({ userId: x.p.id, seat: x.i })) },
         },
       });
       return m.id;
@@ -148,6 +148,7 @@ export async function finalizeMatch(matchId: string, result: any) {
     }
     const weekStart = startOfWeek(); const monthStart = startOfMonth();
     for (const p of result.players) {
+      if (p.id.startsWith('bot-')) continue; // البوتات لا تُحسب في الإحصائيات
       const xp = xpFor(p.result, p.finalScore);
       await tx.matchPlayer.updateMany({ where: { matchId, userId: p.id }, data: { finalScore: p.finalScore, pipsLeft: p.pipsLeft, result: p.result, xpGained: xp } });
       const stats = await tx.playerStats.upsert({ where: { userId: p.id }, create: { userId: p.id }, update: {} });

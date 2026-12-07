@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getSocket } from '../services/socket';
 import { useAuth } from '../store/auth';
 
-interface LobbyPlayer { id: string; username: string; displayName: string; seat: number; isHost: boolean; connected: boolean }
+interface LobbyPlayer { id: string; username: string; displayName: string; seat: number; isHost: boolean; connected: boolean; isBot?: boolean }
 interface LobbyState {
   code: string; name: string; mode: string; status: string; isPrivate: boolean;
   maxPlayers: number; players: LobbyPlayer[]; hostId: string; inviteUrl: string | null;
@@ -62,7 +62,7 @@ export default function RoomLobby() {
           {lobby.players.map(p => (
             <li key={p.id} className="flex items-center gap-3 bg-navy-950/50 rounded-xl px-4 py-2.5">
               <span className={`w-2.5 h-2.5 rounded-full ${p.connected ? 'bg-green-400' : 'bg-slate-600'}`}></span>
-              <span className="font-bold flex-1">{p.displayName}{p.isHost && <span className="text-gold-400 text-xs mr-2">المضيف</span>}</span>
+              <span className="font-bold flex-1">{p.displayName}{p.isHost && <span className="text-gold-400 text-xs mr-2">المضيف</span>}{p.isBot && <span className="text-sky-400 text-xs mr-2">كمبيوتر</span>}</span>
               {isHost && p.id !== lobby.hostId && <button className="btn-danger !px-2 !py-0.5 text-xs" onClick={() => kick(p.id)}>طرد</button>}
             </li>
           ))}

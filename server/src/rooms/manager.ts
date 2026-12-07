@@ -2,7 +2,8 @@
 import { customAlphabet } from 'nanoid';
 import { MatchEngine, type EngineEvents, type MatchResult } from '../game-engine/match.js';
 import { CLASSIC_RULES, YEMENI_RULES } from '../../../shared/types/index.js';
-import type { RuleSet } from '../../../shared/types/index.js';
+import type { RuleSet, MatchStateForPlayer } from '../../../shared/types/index.js';
+import { isBotId, makeBot, planBotAction } from '../bots/bot.js';
 
 const genCode = customAlphabet('ABCDEFGHJKMNPQRSTUVWXYZ23456789', 6);
 
@@ -10,10 +11,11 @@ export interface LobbyPlayer { id: string; username: string; displayName: string
 export interface RoomOptions {
   name: string; mode: 'classic' | 'yemeni'; maxPlayers: 2 | 4; isPrivate: boolean;
   turnSeconds: number; targetScore: number; allowSpectators: boolean; autoStart: boolean;
+  bots?: number;
 }
 export interface Room {
   code: string; hostId: string; status: 'lobby' | 'playing'; opts: RoomOptions;
-  players: { id: string; username: string; displayName: string; connected: boolean }[];
+  players: { id: string; username: string; displayName: string; connected: boolean; isBot?: boolean }[];
   spectators: { id: string; displayName: string }[];
   engine: MatchEngine | null; matchDbId: string | null;
   createdAt: number;
@@ -49,7 +51,13 @@ export class RoomManager {
       players: [{ ...host, connected: true }], spectators: [],
       engine: null, matchDbId: null, createdAt: Date.now(),
     };
+    // اللعب الفردي: تعبئة المقاعد المتبقية ببوتات محلية
+    const bots = Math.min(opts.bots ?? 0, opts.maxPlayers - 1);
+    for (let i = 0; i < bots; i++) room.players.push(makeBot(code, i));
     this.rooms.set(code, room);
+    if (opts.autoStart && room.players.length === opts.maxPlayers && room.players.length >= 2) {
+      setTimeout(() => { if (room.status === 'lobby') this.start(room, room.hostId); }, 300);
+    }
     return room;
   }
 
@@ -104,7 +112,10 @@ export class RoomManager {
     const rules = this.rulesFor(room.opts);
     room.matchDbId = await this.hub.persistMatchStart(room);
     const events: EngineEvents = {
-      onState: (pid, state) => this.hub.sendTo(pid, 'match:state', state),
+      onState: (pid, state) => {
+        this.hub.sendTo(pid, 'match:state', state);
+        if (isBotId(pid)) this.scheduleBotTurn(room, pid, state);
+      },
       onNotice: (text) => this.hub.broadcastRoom(room.code, 'match:notice', text),
       onSnapshot: (json) => { if (room.matchDbId) this.hub.persistSnapshot(room.matchDbId, json).catch(() => {}); },
       onEnd: (result) => {
@@ -117,6 +128,27 @@ export class RoomManager {
     this.hub.broadcastRoom(room.code, 'match:started', { code: room.code });
     this.hub.broadcastLobby(room);
     return null;
+  }
+
+  // جدولة حركة بوت بعد مهلة قصيرة، مع منع تكرار الحركة لنفس الحالة
+  private botSeq = new Map<string, number>();
+  private botHandled = new Map<string, string>();
+  private scheduleBotTurn(room: Room, botId: string, state: MatchStateForPlayer) {
+    if (state.status !== 'playing' || state.currentTurnSeat !== state.yourSeat) return;
+    const key = `${state.roundNo}:${state.board.length}:${state.boneyardCount}:${state.yourHand.length}:${state.currentTurnSeat}`;
+    if (this.botHandled.get(botId) === key) return;
+    this.botHandled.set(botId, key);
+    const delay = 900 + Math.floor(Math.random() * 1100);
+    setTimeout(() => {
+      const engine = room.engine;
+      if (!engine || engine.isFinished() || room.status !== 'playing') return;
+      const seq = (this.botSeq.get(botId) ?? 0) + 1;
+      this.botSeq.set(botId, seq);
+      const action = planBotAction(state, state.rules);
+      if (action.type === 'play') engine.play(botId, action.tile, action.side, seq);
+      else if (action.type === 'draw') engine.draw(botId, seq);
+      else engine.pass(botId, seq);
+    }, delay);
   }
 
   rematch(code: string, userId: string): string | null {
@@ -152,7 +184,7 @@ export class RoomManager {
       code: room.code, name: room.opts.name, mode: room.opts.mode, status: room.status,
       isPrivate: room.opts.isPrivate, maxPlayers: room.opts.maxPlayers, hostId: room.hostId,
       inviteUrl: `${inviteBase}/room/${room.code}`,
-      players: room.players.map((p, i) => ({ id: p.id, username: p.username, displayName: p.displayName, seat: i, isHost: p.id === room.hostId, connected: p.connected })),
+      players: room.players.map((p, i) => ({ id: p.id, username: p.username, displayName: p.displayName, seat: i, isHost: p.id === room.hostId, connected: p.connected, isBot: !!p.isBot })),
     };
   }
 

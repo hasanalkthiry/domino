@@ -50,9 +50,21 @@ roomsRouter.post('/', requireAuth, (req, res) => {
     maxPlayers: z.union([z.literal(2), z.literal(4)]), isPrivate: z.boolean(),
     turnSeconds: z.number().min(0).max(120), targetScore: z.number().min(10).max(500),
     allowSpectators: z.boolean(), autoStart: z.boolean(),
+    bots: z.number().int().min(0).max(3).optional(),
   }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'إعدادات غرفة غير صالحة' });
   const room = roomManager.create(req.user, parsed.data);
+  res.json({ code: room.code });
+});
+// اللعب الفردي: غرفة خاصة كلاسيكية تمتلئ بالبوتات وتبدأ فوراً
+roomsRouter.post('/solo', requireAuth, (req, res) => {
+  const maxPlayers = req.body?.maxPlayers === 4 ? 4 : 2;
+  const targetScore = [100, 150, 200].includes(req.body?.targetScore) ? req.body.targetScore : 100;
+  const room = roomManager.create(req.user, {
+    name: 'لعب فردي', mode: 'classic', maxPlayers: maxPlayers as 2 | 4, isPrivate: true,
+    turnSeconds: 30, targetScore, allowSpectators: false, autoStart: true,
+    bots: (maxPlayers - 1) as 1 | 3,
+  });
   res.json({ code: room.code });
 });
 roomsRouter.post('/matchmaking/quick', requireAuth, (req, res) => {
