@@ -1,5 +1,6 @@
 class_name Screen
 extends Control
+const NavIcon = preload("res://scripts/nav_icon.gd")
 var app
 var title := ""
 var scaffold := true
@@ -66,17 +67,29 @@ func _nav() -> PanelContainer:
 	for it in [["home", "الرئيسية"], ["friends", "الأصدقاء"], ["leaderboard", "المتصدرون"], ["profile", "حسابي"], ["settings", "الإعدادات"]]:
 		var key: String = it[0]
 		var b := Button.new()
-		b.text = it[1]
 		b.flat = true
-		b.custom_minimum_size = Vector2(0, 100)
+		b.custom_minimum_size = Vector2(0, 120)
+		b.tooltip_text = it[1]
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 28)
 		var on := key == nav_key
-		b.add_theme_color_override("font_color", UI.GOLD_L if on else UI.MUTED)
-		b.add_theme_color_override("font_hover_color", UI.GOLD_L)
-		b.add_theme_color_override("font_pressed_color", UI.GOLD_L)
+		var fc: Color = UI.GOLD_L if on else UI.MUTED
 		for sn in ["normal", "hover", "pressed", "focus"]:
 			b.add_theme_stylebox_override(sn, UI.box(Color(UI.GOLD, 0.15) if on else Color(0, 0, 0, 0), 28))
+		var col := VBoxContainer.new()
+		col.set_anchors_preset(Control.PRESET_FULL_RECT)
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_theme_constant_override("separation", 2)
+		var ic := NavIcon.new()
+		ic.kind = key
+		ic.col = fc
+		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(ic)
+		var tl := UI.lbl(it[1], 24, fc, HORIZONTAL_ALIGNMENT_CENTER)
+		tl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(tl)
+		b.add_child(col)
 		b.pressed.connect(func():
 			Fx.tap()
 			if key != nav_key:

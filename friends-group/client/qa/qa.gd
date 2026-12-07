@@ -66,7 +66,7 @@ func nav_test() -> void:
 	for k in ["friends", "leaderboard", "profile", "settings", "home"]:
 		var nav: Node = null
 		for b in find_btns(cur()):
-			if b.text == {"home": "الرئيسية", "friends": "الأصدقاء", "leaderboard": "المتصدرون", "profile": "حسابي", "settings": "الإعدادات"}[k]:
+			if b.text == {"home": "الرئيسية", "friends": "الأصدقاء", "leaderboard": "المتصدرون", "profile": "حسابي", "settings": "الإعدادات"}[k] or b.tooltip_text == {"home": "الرئيسية", "friends": "الأصدقاء", "leaderboard": "المتصدرون", "profile": "حسابي", "settings": "الإعدادات"}[k]:
 				nav = b
 		ok(nav != null, "nav button " + k + " exists")
 		if nav != null:
