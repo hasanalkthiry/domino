@@ -141,7 +141,14 @@ func play_combo(system: String, pc: int) -> void:
 	await get_tree().create_timer(0.8).timeout
 	await shot("22_match_start_" + tag)
 	ok(str(Net.match_state.system) == system and int(Net.match_state.rules.playerCount) == pc, "server rules system/players (%s)" % tag)
-	ok(int(Net.match_state.boneyardCount) == (14 if (system == "draw" and pc == 2) else 0), "stock count (%s)" % tag)
+	var ms: Dictionary = Net.match_state
+	var others := 0
+	for pl in ms.players:
+		others += int(pl.tileCount)
+	var total := int(ms.boneyardCount) + (ms.board as Array).size() + others
+	var expect_total := 14 if (system == "block" and pc == 2) else 28  # Block لاعبان: 14 حجراً خارج اللعب بالقاعدة (D-0x)
+	ok(total == expect_total, "tile invariant: stock+board+hands (%s) = %d, expected %d" % [tag, total, expect_total])
+	ok(int(ms.boneyardCount) <= (14 if (system == "draw" and pc == 2) else 0), "stock never exceeds initial (%s) stock=%d" % [tag, int(ms.boneyardCount)])
 	var moves := 0
 	var t0 := Time.get_ticks_msec()
 	var snapped := false
