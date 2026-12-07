@@ -67,10 +67,6 @@ export default function Rooms() {
             <div className="space-y-3">
               <div><label className="label">اسم الغرفة</label><input className="input" maxLength={40} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="label">النمط</label>
-                  <select className="input" value={form.mode} onChange={e => setForm({ ...form, mode: e.target.value, maxPlayers: e.target.value === 'yemeni' ? 4 : 2, targetScore: e.target.value === 'yemeni' ? 151 : 100 })}>
-                    <option value="classic">كلاسيكي</option><option value="yemeni">يمني</option>
-                  </select></div>
                 <div><label className="label">اللاعبون</label>
                   <select className="input" value={form.maxPlayers} onChange={e => setForm({ ...form, maxPlayers: +e.target.value })}>
                     <option value={2}>2</option><option value={4}>4</option>

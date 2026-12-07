@@ -10,3 +10,9 @@
 
 ## التحديث المستقبلي
 كل push إلى main ثم Manual Deploy من لوحة Render (أو فعّل auto-deploy بربط GitHub). المايجريشن يعمل تلقائياً عند الإقلاع.
+
+## حساب المدير (ADMIN_EMAIL)
+
+أي حساب يُسجَّل ببريد يساوي قيمة ADMIN_EMAIL في متغيرات بيئة خدمة API يحصل تلقائياً على صلاحية المدير (لوحة /admin).
+القيمة الحالية مضبوطة على بريد حسن الظاهر في حساباته الموصولة (bashiraitiktok@gmail.com): سجّل في الموقع بنفس البريد ليصبح حسابك مديراً.
+لتغيير المدير لاحقاً: Render Dashboard → خدمة bashir-domino-api → Environment → عدّل ADMIN_EMAIL → Save, rebuild, and deploy، ثم سجّل حساباً جديداً بالبريد الجديد.
