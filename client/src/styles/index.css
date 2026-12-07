@@ -25,13 +25,26 @@ body {
   .nav-link.active { @apply text-gold-300 bg-navy-700/40 font-bold; box-shadow: inset 0 -2px 0 #d6a13d; }
 }
 
-/* أحجار الدومينو — عاج طبيعي */
+/* أحجار الدومينو — عاج طبيعي (مطابقة المرجع الفوتوغرافي) */
 .tile-domino {
-  background: linear-gradient(150deg, #faf4e4, #f1e7d2 55%, #e6d8bc);
-  border: 1px solid #cbb892;
-  box-shadow: inset 0 1px 0 #fffdf5, inset 0 -2px 3px rgba(120,95,55,.18), 1px 2px 6px rgba(0,0,0,.45);
+  border-radius: 18%;
+  background:
+    radial-gradient(circle at 30% 18%, #fffdf4, transparent 55%),
+    linear-gradient(150deg, #fbf5e6, #f1e7d2 55%, #e0cfad);
+  border: 1px solid #d3c29e;
+  box-shadow:
+    inset 1.5px 1.5px 2.5px rgba(255,255,255,.95),
+    inset -2px -2.5px 4px rgba(122,96,56,.38),
+    2px 3px 8px rgba(0,0,0,.5);
 }
-.pip-dot { @apply rounded-full; background: radial-gradient(circle at 35% 30%, #4a4238, #17130e); width: 18%; height: 18%; place-self: center; box-shadow: inset 0 1px 1px rgba(255,255,255,.15); }
+.pip-dot {
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #41372b, #17130e 65%);
+  width: 23%; height: 23%; place-self: center;
+  box-shadow: inset 1px 1.5px 2.5px rgba(0,0,0,.85), inset 0 -1px 1px rgba(255,248,230,.45);
+}
+.tile-groove-h { height: 2px; border-radius: 2px; background: #6b5836; box-shadow: inset 0 1px 1px rgba(0,0,0,.55), 0 1px 0 rgba(255,250,235,.65); }
+.tile-groove-v { width: 2px; border-radius: 2px; background: #6b5836; box-shadow: inset 1px 0 1px rgba(0,0,0,.55), 1px 0 0 rgba(255,250,235,.65); }
 
 /* طاولة اللعب — إطار جوز داكن + قماش زمردي */
 .table-rail {

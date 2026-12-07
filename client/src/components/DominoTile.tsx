@@ -19,7 +19,7 @@ export default function DominoTile({ tile, vertical, onClick, playable, selected
   return (
     <div className={cls} style={{ width: vertical ? w / 2 : w, height: vertical ? w : w / 2 }} onClick={onClick}>
       <Half v={tile[0]} />
-      <div className={vertical ? 'h-px bg-[#b8a77e] mx-1' : 'w-px bg-[#b8a77e] my-1'} />
+      <div className={vertical ? 'tile-groove-h mx-1' : 'tile-groove-v my-1'} />
       <Half v={tile[1]} />
     </div>
   );
