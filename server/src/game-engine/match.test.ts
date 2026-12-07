@@ -139,3 +139,57 @@ describe('MatchEngine', () => {
     expect(b.currentTurnSeat).toBe(a.currentTurnSeat);
   });
 });
+
+describe('وضع الفرق 2 ضد 2', () => {
+  const players4 = [
+    { id: 'p1', username: 'a', displayName: 'أ', avatarUrl: null },
+    { id: 'p2', username: 'b', displayName: 'ب', avatarUrl: null },
+    { id: 'p3', username: 'c', displayName: 'ج', avatarUrl: null },
+    { id: 'p4', username: 'd', displayName: 'د', avatarUrl: null },
+  ];
+  function setupTeams() {
+    const states = new Map<string, MatchStateForPlayer>();
+    let result: MatchResult | null = null;
+    const events: EngineEvents = {
+      onState: (pid, st) => states.set(pid, st),
+      onNotice: () => {},
+      onEnd: (r) => { result = r; },
+      onSnapshot: () => {},
+    };
+    const eng = new MatchEngine('mT', players4,
+      { ...CLASSIC_RULES, playerCount: 4 as const, teams: true, turnSeconds: 0, targetScore: 1 }, events);
+    return { eng, states, resultRef: () => result };
+  }
+
+  it('نقاط الفريق مشتركة والفوز/الخسارة للشريكين معاً', () => {
+    const { eng, states, resultRef } = setupTeams();
+    let guard = 0;
+    while (!resultRef() && guard++ < 2000) {
+      if (!playAny(eng, states)) {
+        const st = [...states.values()][0];
+        const pid = st.players[st.currentTurnSeat].id;
+        if (st.boneyardCount > 0) eng.draw(pid, seq++);
+        else eng.pass(pid, seq++);
+      }
+    }
+    const r = resultRef();
+    expect(r).toBeTruthy();
+    const bySeat = [...r!.players].sort((a, b) => a.seat - b.seat);
+    // الفريقان: مقاعد 0+2 و1+3
+    expect(bySeat[0].result).toBe(bySeat[2].result);
+    expect(bySeat[1].result).toBe(bySeat[3].result);
+    expect(bySeat[0].result).not.toBe(bySeat[1].result);
+    expect(bySeat[0].finalScore).toBe(bySeat[2].finalScore);
+    expect(bySeat[1].finalScore).toBe(bySeat[3].finalScore);
+  }, 20000);
+
+  it('انسحاب لاعب يحسم المباراة للفريق الخصم كاملاً', () => {
+    const { eng, resultRef } = setupTeams();
+    eng.quit('p1');
+    const r = resultRef()!;
+    expect(r.players.find(p => p.id === 'p1')!.result).toBe('QUIT');
+    expect(r.players.find(p => p.id === 'p3')!.result).toBe('LOSS'); // شريك المنسحب
+    expect(r.players.find(p => p.id === 'p2')!.result).toBe('WIN');
+    expect(r.players.find(p => p.id === 'p4')!.result).toBe('WIN');
+  });
+});

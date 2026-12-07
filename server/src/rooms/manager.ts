@@ -12,6 +12,8 @@ export interface RoomOptions {
   name: string; mode: 'classic' | 'yemeni'; maxPlayers: 2 | 4; isPrivate: boolean;
   turnSeconds: number; targetScore: number; allowSpectators: boolean; autoStart: boolean;
   bots?: number;
+  /** فرق 2 ضد 2 (يتطلب maxPlayers=4): المقاعد 0+2 ضد 1+3 */
+  teams?: boolean;
 }
 export interface Room {
   code: string; hostId: string; status: 'lobby' | 'playing'; opts: RoomOptions;
@@ -40,6 +42,7 @@ export class RoomManager {
     base.playerCount = opts.maxPlayers as 2 | 4;
     base.turnSeconds = opts.turnSeconds;
     base.targetScore = opts.targetScore;
+    base.teams = !!opts.teams && opts.maxPlayers === 4;
     return base;
   }
 

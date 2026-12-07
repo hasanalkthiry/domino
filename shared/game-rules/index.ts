@@ -85,6 +85,21 @@ export interface RoundEndResult {
 
 /** احتساب نهاية الجولة حسب القواعد */
 export function scoreRound(hands: Tile[][], dominoBy: number | null, rules: RuleSet): RoundEndResult {
+  // فرق (2 ضد 2): المقاعد 0+2 ضد 1+3
+  if (rules.teams && hands.length === 4) {
+    const teamTotals = [0, 0];
+    hands.forEach((h, i) => { teamTotals[i % 2] += handPips(h); });
+    if (dominoBy !== null) {
+      // دومينو: الفريق يسجل مجموع نقاط أيدي الفريق الخصم
+      return { reason: 'domino', winnerIndex: dominoBy, points: teamTotals[1 - (dominoBy % 2)] };
+    }
+    // إقفال: الفريق صاحب أقل مجموع يفوز (عند التعادل فريق المقعد 0)
+    const winTeam = teamTotals[0] <= teamTotals[1] ? 0 : 1;
+    const points = rules.blockedScoring === 'all-pips'
+      ? teamTotals[1 - winTeam]
+      : teamTotals[1 - winTeam] - teamTotals[winTeam];
+    return { reason: 'blocked', winnerIndex: winTeam, points: Math.max(points, 0) };
+  }
   const totals = hands.map(handPips);
   if (dominoBy !== null) {
     const points = totals.reduce((s, t, i) => (i === dominoBy ? s : s + t), 0);

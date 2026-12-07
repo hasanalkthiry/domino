@@ -23,11 +23,13 @@ export default function Rooms() {
       nav(`/room/${r.code}`);
     } catch (e: any) { setErr(e.message); }
   };
-  const [soloPlayers, setSoloPlayers] = useState(2);
+  const [soloMode, setSoloMode] = useState('1v1');
   const solo = async () => {
     setErr('');
     try {
-      const r = await api.post<{ code: string }>('/rooms/solo', { maxPlayers: soloPlayers });
+      const body = soloMode === 'teams' ? { maxPlayers: 4, teams: true }
+        : { maxPlayers: soloMode === '4ffa' ? 4 : 2 };
+      const r = await api.post<{ code: string }>('/rooms/solo', body);
       nav(`/room/${r.code}`);
     } catch (e: any) { setErr(e.message); }
   };
@@ -47,9 +49,10 @@ export default function Rooms() {
         <div className="flex gap-2 items-center">
           <button className="btn-gold" onClick={quickMatch}>مباراة سريعة</button>
           <button className="btn-gold" onClick={solo}>🤖 لعب فردي</button>
-          <select className="input !w-auto !py-1.5 text-sm" value={soloPlayers} onChange={e => setSoloPlayers(+e.target.value)} title="عدد اللاعبين في اللعب الفردي">
-            <option value={2}>ضد بوت</option>
-            <option value={4}>ضد 3 بوتات</option>
+          <select className="input !w-auto !py-1.5 text-sm" value={soloMode} onChange={e => setSoloMode(e.target.value)} title="وضع اللعب الفردي">
+            <option value="1v1">ضد بوت</option>
+            <option value="4ffa">ضد 3 بوتات</option>
+            <option value="teams">مع بوت ضد بوتين</option>
           </select>
           <button className="btn-ghost" onClick={() => setShowCreate(true)}>إنشاء غرفة</button>
         </div>

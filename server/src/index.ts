@@ -59,11 +59,12 @@ roomsRouter.post('/', requireAuth, (req, res) => {
 // اللعب الفردي: غرفة خاصة كلاسيكية تمتلئ بالبوتات وتبدأ فوراً
 roomsRouter.post('/solo', requireAuth, (req, res) => {
   const maxPlayers = req.body?.maxPlayers === 4 ? 4 : 2;
+  const teams = req.body?.teams === true && maxPlayers === 4;
   const targetScore = [100, 150, 200].includes(req.body?.targetScore) ? req.body.targetScore : 100;
   const room = roomManager.create(req.user, {
     name: 'لعب فردي', mode: 'classic', maxPlayers: maxPlayers as 2 | 4, isPrivate: true,
     turnSeconds: 30, targetScore, allowSpectators: false, autoStart: true,
-    bots: (maxPlayers - 1) as 1 | 3,
+    bots: (maxPlayers - 1) as 1 | 3, teams,
   });
   res.json({ code: room.code });
 });

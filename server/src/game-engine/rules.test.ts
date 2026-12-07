@@ -45,7 +45,8 @@ describe('game-rules', () => {
     const r = scoreRound(hands, 0, YEMENI_RULES);
     expect(r.reason).toBe('domino');
     expect(r.winnerIndex).toBe(0);
-    expect(r.points).toBe(11 + 8 + 1);
+    // اليمني فرق (teams: true): نقاط أيدي الفريق الخصم فقط
+    expect(r.points).toBe(11 + 1);
   });
   it('احتساب الإقفال: الأقل نقاطاً يفوز بالفارق', () => {
     const hands: Tile[][] = [[[6, 6]], [[0, 1]]];
@@ -64,4 +65,49 @@ describe('game-rules', () => {
     expect(startingPlayer(hands, CLASSIC_RULES)).toBe(1);
   });
   it('handPips', () => { expect(handPips([[6, 6], [0, 1]])).toBe(13); });
+});
+
+describe('team scoring (2v2)', () => {
+  const TEAM_RULES = { ...CLASSIC_RULES, playerCount: 4 as const, teams: true };
+
+  it('domino scores only the opposing team pips', () => {
+    const h: Tile[][] = [
+      [[6, 6]],                    // seat 0 (team A) dominoes
+      [[5, 4], [3, 0]],            // seat 1 (team B): 12 pips
+      [[1, 1]],                    // seat 2 (team A partner): 2 pips
+      [[2, 2]],                    // seat 3 (team B): 4 pips
+    ];
+    const r = scoreRound(h, 0, TEAM_RULES);
+    expect(r.winnerIndex).toBe(0);
+    expect(r.points).toBe(16); // team B pips only (12 + 4), partner's 2 not counted
+  });
+
+  it('blocked: lower team total wins, scores the difference (classic)', () => {
+    const h: Tile[][] = [
+      [[1, 0]],   // team A: 1 + 1 = 2
+      [[4, 4]],   // team B: 8 + 3 = 11
+      [[0, 1]],   // team A partner
+      [[3, 0]],   // team B partner
+    ];
+    const r = scoreRound(h, null, TEAM_RULES);
+    expect(r.winnerIndex).toBe(0); // team A representative
+    expect(r.points).toBe(9); // 11 - 2
+  });
+
+  it('blocked tie goes to team of seat 0', () => {
+    const h: Tile[][] = [
+      [[2, 1]],   // A: 3
+      [[2, 1]],   // B: 3
+      [[0, 0]],   // A
+      [[0, 0]],   // B
+    ];
+    const r = scoreRound(h, null, TEAM_RULES);
+    expect(r.winnerIndex).toBe(0);
+  });
+
+  it('matchWinner mirrors partner scores', () => {
+    // partner scores mirrored by engine → both reach target together
+    const scores = [100, 40, 100, 55];
+    expect(matchWinner(scores, TEAM_RULES)).toBe(0);
+  });
 });

@@ -185,9 +185,13 @@ export class MatchEngine {
     this.broadcast();
   }
 
+  private isTeamMode() { return this.rules.teams && this.seats.length === 4; }
+
   private endRound(dominoBy: number | null, reason: 'domino' | 'blocked') {
     const res = scoreRound(this.seats.map(s => s.hand), dominoBy, this.rules);
     this.scores[res.winnerIndex] += res.points;
+    // في وضع الفرق: نقاط الفريق مشتركة بين الشريكين (مقعد 0+2 / 1+3)
+    if (this.isTeamMode()) this.scores[(res.winnerIndex + 2) % 4] = this.scores[res.winnerIndex];
     const roundRec: RoundRecord = {
       roundNo: this.roundNo,
       winnerId: this.seats[res.winnerIndex].player.id,
@@ -197,7 +201,10 @@ export class MatchEngine {
     this.rounds.push(roundRec);
     const mw = matchWinner(this.scores, this.rules);
     if (mw >= 0) return this.finish(this.seats[mw].player.id, reason === 'domino' ? 'وصل لنقاط الهدف بدومينو' : 'وصل لنقاط الهدف');
-    this.events.onNotice(`انتهت الجولة ${this.roundNo}! فاز ${this.seats[res.winnerIndex].player.displayName} بـ ${res.points} نقطة`);
+    const roundWinner = this.isTeamMode()
+      ? `فريق ${this.seats[res.winnerIndex].player.displayName}`
+      : this.seats[res.winnerIndex].player.displayName;
+    this.events.onNotice(`انتهت الجولة ${this.roundNo}! فاز ${roundWinner} بـ ${res.points} نقطة`);
     this.events.onSnapshot(this.serialize());
     setTimeout(() => { if (!this.finished) this.startRound(); }, 4000);
     this.broadcast();
@@ -207,9 +214,14 @@ export class MatchEngine {
     if (this.finished) return;
     const seat = this.seatOf(playerId);
     if (seat < 0) return;
-    // الانسحاب يحسم المباراة لصالح صاحب أعلى نقاط من الخصوم
+    // الانسحاب يحسم المباراة لصالح صاحب أعلى نقاط من الخصوم (الفريق الخصم في وضع الفرق)
+    const teamMode = this.isTeamMode();
     let best = -1, bestScore = -1;
-    this.seats.forEach((s, i) => { if (i !== seat && this.scores[i] >= bestScore) { bestScore = this.scores[i]; best = i; } });
+    this.seats.forEach((s, i) => {
+      if (i === seat) return;
+      if (teamMode && i % 2 === seat % 2) return;
+      if (this.scores[i] >= bestScore) { bestScore = this.scores[i]; best = i; }
+    });
     this.finish(this.seats[best].player.id, `انسحاب ${this.seats[seat].player.displayName}`, seat);
   }
 
@@ -221,11 +233,14 @@ export class MatchEngine {
   private finish(winnerId: string, winReason: string, quitterSeat = -1) {
     this.finished = true;
     if (this.turnTimer) clearTimeout(this.turnTimer);
+    const teamMode = this.isTeamMode();
+    const winSeat = this.seats.findIndex(s => s.player.id === winnerId);
+    const isWin = (i: number, id: string) => teamMode ? (winSeat >= 0 && i % 2 === winSeat % 2) : id === winnerId;
     const result: MatchResult = {
       winnerId, winReason,
       players: this.seats.map((s, i) => ({
         id: s.player.id, seat: i, finalScore: this.scores[i], pipsLeft: handPips(s.hand),
-        result: i === quitterSeat ? 'QUIT' : s.player.id === winnerId ? 'WIN' : 'LOSS',
+        result: i === quitterSeat ? 'QUIT' : isWin(i, s.player.id) ? 'WIN' : 'LOSS',
       })),
       rounds: this.rounds,
     };
