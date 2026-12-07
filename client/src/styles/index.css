@@ -17,7 +17,7 @@ body { @apply bg-navy-900 text-slate-100 font-sans; background-image: radial-gra
 }
 .tile-domino { background: linear-gradient(145deg, #f7ecd4, #eedfc7); border: 1px solid #c9b495; box-shadow: 1px 2px 6px rgba(0,0,0,.45); }
 /* Pinterest-inspired: raised wooden rail around the felt, like real domino tables */
-.table-rail { border: 14px solid transparent; background: linear-gradient(#4d6328, #42551f) padding-box, linear-gradient(145deg, #96642f, #5f3d1c 45%, #3a2410 55%, #7a5230) border-box; box-shadow: inset 0 4px 22px rgba(0,0,0,.6), 0 8px 22px rgba(0,0,0,.35); }
+.table-rail { border: 14px solid transparent; background: radial-gradient(ellipse at 50% 38%, #5a7033, #42551f 78%) padding-box, repeating-linear-gradient(95deg, rgba(0,0,0,.10) 0 3px, transparent 3px 9px) border-box, linear-gradient(145deg, #96642f, #5f3d1c 45%, #3a2410 55%, #7a5230) border-box; box-shadow: inset 0 4px 22px rgba(0,0,0,.6), 0 8px 22px rgba(0,0,0,.35); }
 /* Pinterest-inspired: wooden tile rack behind the player's hand */
 .tile-rack { background: linear-gradient(180deg, #8a5a2e, #5f3d1c 60%, #422a12); border-radius: 1rem; padding: .7rem .9rem .9rem; box-shadow: inset 0 2px 0 rgba(255,220,160,.22), inset 0 -4px 8px rgba(0,0,0,.45), 0 6px 14px rgba(0,0,0,.35); }
 .pip-dot { @apply rounded-full bg-neutral-800; width: 18%; height: 18%; place-self: center; }
