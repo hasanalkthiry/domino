@@ -27,3 +27,7 @@ export function legalPage(kind: 'privacy' | 'terms', base: string): string {
 <h2>تعديل الشروط</h2><p>قد نحدّث هذه الشروط من وقت لآخر، ويُعد استمرارك في استخدام اللعبة موافقة على النسخة المحدثة.</p>
 <h2>التواصل</h2><p>لأي استفسار: <a href="mailto:${EMAIL}">${EMAIL}</a></p>` + foot(base);
 }
+
+export function homePage(base: string): string {
+  return head('الرئيسية') + `<h1>قروب الأصدقاء</h1><p>لعبة دومينو اجتماعية ترفيهية للأصدقاء على أندرويد: غرف خاصة، فرق، ودردشة، بلا أموال حقيقية. تسجيل الدخول عبر حساب Google.</p><p>للتواصل: <a href="mailto:${EMAIL}">${EMAIL}</a></p>` + foot(base);
+}
