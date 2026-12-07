@@ -108,7 +108,9 @@ export class MatchEngine {
     if (this.isDup(playerId, seq)) return null;
     if (this.finished) return 'المباراة انتهت';
     if (seat !== this.turn) return 'ليس دورك';
-    return this.applyPlay(seat, tile, side);
+    const err = this.applyPlay(seat, tile, side);
+    if (!err) this.lastSeqHandled.set(playerId, seq);
+    return err;
   }
 
   private applyPlay(seat: number, tile: Tile, side: 'left' | 'right', auto = false): string | null {
@@ -138,7 +140,9 @@ export class MatchEngine {
     if (this.isDup(playerId, seq)) return null;
     if (this.finished) return 'المباراة انتهت';
     if (seat !== this.turn) return 'ليس دورك';
-    return this.applyDraw(seat);
+    const err = this.applyDraw(seat);
+    if (!err) this.lastSeqHandled.set(playerId, seq);
+    return err;
   }
 
   private applyDraw(seat: number, auto = false): string | null {
@@ -166,7 +170,9 @@ export class MatchEngine {
     if (this.isDup(playerId, seq)) return null;
     if (this.finished) return 'المباراة انتهت';
     if (seat !== this.turn) return 'ليس دورك';
-    return this.applyPass(seat);
+    const err = this.applyPass(seat);
+    if (!err) this.lastSeqHandled.set(playerId, seq);
+    return err;
   }
 
   private applyPass(seat: number, auto = false): string | null {
@@ -258,7 +264,6 @@ export class MatchEngine {
   private isDup(playerId: string, seq: number): boolean {
     const last = this.lastSeqHandled.get(playerId) ?? -1;
     if (seq <= last) return true;
-    this.lastSeqHandled.set(playerId, seq);
     return false;
   }
 

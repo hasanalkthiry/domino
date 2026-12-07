@@ -1,4 +1,4 @@
-import type { RuleSet, Tile } from '../types';
+import type { RuleSet, Tile } from '../types/index.js';
 
 /** محرك قواعد الدومينو النقي — بلا حالة خارجية، قابل للاختبار بالكامل */
 
