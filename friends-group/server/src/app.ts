@@ -1,4 +1,5 @@
 // خادم «قروب الأصدقاء»: HTTP (مصادقة Google، لوحة الإدارة) + WebSocket عادي (اللعب، الأصدقاء، الدردشة)
+import { TARGET_SCORES } from '../../shared/types/index.js';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
@@ -73,8 +74,8 @@ export async function startApp(db: Db, port = 0, opts: { verify?: (code: string)
     broadcastRoom: (code, e, d) => { const r = manager.get(code); if (r) roomMembers(r).forEach(id => push(id, e, d)); },
     async persistMatchStart(room) {
       const id = nanoid(14);
-      const layout = room.opts.maxPlayers === 2 ? '1v1' : room.opts.layout === '1v3' ? '1v3' : room.opts.teams ? '2v2' : 'friends';
-      await db.query('INSERT INTO matches(id,room_code,mode,layout) VALUES ($1,$2,$3,$4)', [id, room.code, room.opts.mode, layout]);
+      const layout = room.opts.maxPlayers === 2 ? '1v1' : '2v2';
+      await db.query('INSERT INTO matches(id,room_code,mode,layout) VALUES ($1,$2,$3,$4)', [id, room.code, room.opts.system, layout]);
       for (let i = 0; i < room.players.length; i++) {
         const p = room.players[i]; if ((p as any).isBot) continue;
         await db.query('INSERT INTO match_players(match_id,user_id,seat) VALUES ($1,$2,$3)', [id, p.id, i]);
@@ -103,6 +104,10 @@ export async function startApp(db: Db, port = 0, opts: { verify?: (code: string)
            wins=player_stats.wins+$4, losses=player_stats.losses+$5, win_streak=$6, best_win_streak=GREATEST(player_stats.best_win_streak,$6), total_points=player_stats.total_points+$8`,
         [p.id, xp, 1 + Math.floor((st.xp + xp) / 250), win ? 1 : 0, win ? 0 : 1, streak, Math.max(st.best_win_streak, streak), p.finalScore]);
     }
+    for (const r of result.rounds) {
+      await db.query('INSERT INTO round_log(match_id,round_no,starter_seat,turn_order,end_reason,winner_side,points,remaining_pips,scores_after) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+        [matchId, r.roundNo, r.starterSeat, JSON.stringify(r.turnOrder), r.endReason, r.winnerSide, r.points, JSON.stringify(r.remainingPips), JSON.stringify(r.scoresAfter)]);
+    }
     log('info', 'match.ended', null, { matchId, winner: result.winnerId, reason: result.winReason });
   }
 
@@ -127,12 +132,14 @@ export async function startApp(db: Db, port = 0, opts: { verify?: (code: string)
 
   // ───────── معالجة رسائل WebSocket
   const roomOpts = z.object({
-    name: z.string().min(1).max(30).default('غرفة'), mode: z.enum(['classic', 'yemeni']).default('classic'),
+    name: z.string().min(1).max(30).default('غرفة'), system: z.enum(['draw', 'block']).default('draw'),
     maxPlayers: z.union([z.literal(2), z.literal(4)]).default(2), isPrivate: z.boolean().default(true),
-    turnSeconds: z.number().int().min(0).max(120).default(30), targetScore: z.number().int().min(20).max(500).default(100),
+    turnSeconds: z.number().int().min(0).max(120).default(30),
+    // قيم ثابتة فقط (D-10): أي رقم خارج القائمة يُرفض
+    targetScore: z.number().refine(v => (TARGET_SCORES as readonly number[]).includes(v), 'هدف النقاط غير مسموح').default(100),
     allowSpectators: z.boolean().default(false), autoStart: z.boolean().default(false),
-    bots: z.number().int().min(0).max(3).default(0), teams: z.boolean().default(false), layout: z.enum(['default', '1v3']).default('default'),
-  });
+    bots: z.number().int().min(0).max(3).default(0),
+  }).strict();
   const tileSchema = z.tuple([z.number().int().min(0).max(6), z.number().int().min(0).max(6)]);
   const asPlayer = (u: User) => ({ id: u.id, username: u.playerTag, displayName: u.displayName });
   const roomOf = (uid: string) => [...manager.rooms.values()].find(r => r.players.some(p => p.id === uid) || r.spectators.some(s => s.id === uid));
@@ -192,7 +199,6 @@ export async function startApp(db: Db, port = 0, opts: { verify?: (code: string)
       case 'room:create': {
         if (roomOf(u.id)) throw new Error('أنت بالفعل في غرفة');
         const o = roomOpts.parse(m.opts ?? {}) as RoomOptions;
-        if ((o.teams || o.layout === '1v3') && o.maxPlayers !== 4) throw new Error('الفرق تحتاج 4 لاعبين');
         const room = manager.create(asPlayer(u), o);
         return { lobby: manager.lobbyState(room, config.publicUrl) };
       }
@@ -205,7 +211,7 @@ export async function startApp(db: Db, port = 0, opts: { verify?: (code: string)
         return { lobby: manager.lobbyState(room, config.publicUrl) };
       }
       case 'room:list': return { rooms: manager.findPublic() };
-      case 'room:quick': { const room = manager.quickMatch(asPlayer(u), m.mode === 'yemeni' ? 'yemeni' : 'classic'); hub.broadcastLobby(room); return { lobby: manager.lobbyState(room, config.publicUrl) }; }
+      case 'room:quick': { const room = manager.quickMatch(asPlayer(u), m.system === 'block' ? 'block' : 'draw', m.maxPlayers === 4 ? 4 : 2); hub.broadcastLobby(room); return { lobby: manager.lobbyState(room, config.publicUrl) }; }
       case 'room:leave': { manager.leave(String(m.code ?? ''), u.id); return {}; }
       case 'room:kick': { const e = manager.kick(String(m.code ?? ''), u.id, String(m.userId)); if (e) throw new Error(e); return {}; }
       case 'room:start': {

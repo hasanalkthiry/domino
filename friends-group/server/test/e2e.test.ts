@@ -1,7 +1,7 @@
 // اختبارات تكامل حقيقية: خادم حقيقي + عملاء WebSocket حقيقيون + قاعدة PostgreSQL (PGlite في الذاكرة)
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import WebSocket from 'ws';
-process.env.ALLOW_TEST_LOGIN = '1'; process.env.ALLOW_MEMORY_DB = '1'; process.env.GOOGLE_CLIENT_ID = 'cid'; process.env.PUBLIC_URL = 'http://localhost';
+process.env.BOT_FAST = '1'; process.env.ALLOW_TEST_LOGIN = '1'; process.env.ALLOW_MEMORY_DB = '1'; process.env.GOOGLE_CLIENT_ID = 'cid'; process.env.PUBLIC_URL = 'http://localhost';
 const { createDb, migrate } = await import('../src/db.js');
 const { startApp } = await import('../src/app.js');
 import type { AppHandle } from '../src/app.js';
@@ -48,7 +48,7 @@ function autoplay(c: Client, code: string) {
     const fits = (t: number[], e: number | null) => e === null || t[0] === e || t[1] === e;
     const tile = s.yourHand.find((t: number[]) => s.board.length === 0 || fits(t, s.leftEnd) || fits(t, s.rightEnd));
     if (tile) { const side = s.board.length === 0 || fits(tile, s.leftEnd) ? 'left' : 'right'; await c.call('match:play', { code, tile, side, seq: ++seq }); }
-    else if (s.rules.drawAllowed && s.boneyardCount > 0) await c.call('match:draw', { code, seq: ++seq });
+    else if (s.boneyardCount > 0) await c.call('match:draw', { code, seq: ++seq });
     else await c.call('match:pass', { code, seq: ++seq });
   }, 15);
   return () => clearInterval(iv);
@@ -88,7 +88,7 @@ describe('Google flow (التحقق عبر الخادم؛ استدعاء Google 
 describe('مباراة 1 ضد 1 حقيقية بين عميلين', () => {
   it('غرفة خاصة، انضمام، بدء، لعب حتى النهاية، إحصائيات وسجل', async () => {
     const a = await new Client('alice').login(); const b = await new Client('bob').login();
-    const cr = await a.call('room:create', { opts: { name: 'غرفتي', mode: 'classic', maxPlayers: 2, isPrivate: true, turnSeconds: 0, targetScore: 30 } });
+    const cr = await a.call('room:create', { opts: { name: 'غرفتي', system: 'draw', maxPlayers: 2, isPrivate: true, turnSeconds: 0, targetScore: 50 } });
     expect(cr.ok).toBe(true); const code = cr.data.lobby.code;
     expect((await b.call('room:join', { code })).ok).toBe(true);
     expect((await b.call('room:start', { code })).ok).toBe(false); // غير المضيف لا يبدأ
@@ -115,7 +115,7 @@ describe('غرفة 4 لاعبين: فرق، طرد، غرفة ممتلئة، ا�
   it('2 ضد 2 مع تحقق من ازدحام الغرفة والطرد وإعادة الاتصال', async () => {
     const cs = await Promise.all(['p1', 'p2', 'p3', 'p4', 'p5'].map(n => new Client(n).login()));
     const [p1, p2, p3, p4, p5] = cs;
-    const cr = await p1.call('room:create', { opts: { name: 'فرق', mode: 'yemeni', maxPlayers: 4, teams: true, isPrivate: true, turnSeconds: 0, targetScore: 40 } }); const code = cr.data.lobby.code;
+    const cr = await p1.call('room:create', { opts: { name: 'فرق', system: 'block', maxPlayers: 4, isPrivate: true, turnSeconds: 0, targetScore: 50 } }); const code = cr.data.lobby.code;
     await p2.call('room:join', { code }); await p3.call('room:join', { code });
     expect((await p5.call('room:start', { code })).ok).toBe(false);
     // طرد
@@ -126,7 +126,7 @@ describe('غرفة 4 لاعبين: فرق، طرد، غرفة ممتلئة، ا�
     const full = await p5.call('room:join', { code }); expect(full.ok).toBe(false); // الخامس ممنوع
     expect((await p1.call('room:start', { code })).ok).toBe(true);
     await Promise.all([p1, p2, p3, p4].map(p => p.waitFor(() => !!p.state)));
-    expect(p1.state.rules.teams).toBe(true); expect(p1.state.players.length).toBe(4);
+    expect(p1.state.rules.playerCount).toBe(4); expect(p1.state.players.length).toBe(4);
     // انقطاع p2 ثم عودته: يستعيد حالته
     p2.close(); await sleep(200);
     const p2b = new Client('p2'); p2b.token = p2.token; p2b.user = p2.user; await p2b.connect();
@@ -175,18 +175,34 @@ describe('الأصدقاء، الحظر، الدردشة، الإبلاغ، ال
   }, 30000);
 });
 
-describe('وضع 1 ضد 3 (لاعب ضد ثلاثة): لاعب بشري ضد 3 بوتات من الخادم', () => {
-  it('المقعد 0 ضد البقية: تُقسَّم النتائج على فريقين فقط', async () => {
-    const h = await new Client('solo').login();
-    const cr = await h.call('room:create', { opts: { name: '1v3', mode: 'classic', maxPlayers: 4, layout: '1v3', bots: 3, isPrivate: true, turnSeconds: 0, targetScore: 25 } });
-    expect(cr.ok).toBe(true); const code = cr.data.lobby.code;
-    expect((await h.call('room:start', { code })).ok).toBe(true);
-    await h.waitFor(() => !!h.state); expect(h.state.rules.layout).toBe('1v3'); expect(h.state.rules.teams).toBe(true);
-    const stop = autoplay(h, code);
-    await h.waitFor(() => h.events.some(e => e.e === 'match:ended'), 100000); stop();
-    const end = h.events.find(e => e.e === 'match:ended').d;
-    const res = end.players.map((p: any) => p.result);
-    if (res[0] === 'WIN') expect(res.slice(1)).toEqual(['LOSS', 'LOSS', 'LOSS']); else expect(res).toEqual(['LOSS', 'WIN', 'WIN', 'WIN']);
+describe('التركيبات الأربع عبر الخادم الحقيقي مع بوتات + سجل الجولات + رفض القديم', () => {
+  it('إعدادات قديمة وأهداف غير مسموحة تُرفض عبر WebSocket', async () => {
+    const h = await new Client('strict').login();
+    const bads: any[] = [{ mode: 'yemeni' }, { layout: '1v3' }, { teams: true }, { system: 'yemeni' }, { maxPlayers: 3 }, { targetScore: 25 }, { targetScore: 501 }, { targetScore: 100.5 }, { targetScore: '100' }];
+    for (const b of bads) expect((await h.call('room:create', { opts: { name: 'x', ...b } })).ok, JSON.stringify(b)).toBe(false);
+    const ok = await h.call('room:create', { opts: { name: 'x' } }); expect(ok.ok).toBe(true); // الافتراضي: draw، 2، هدف 100
     h.close();
-  }, 130000);
+  });
+  for (const [system, maxPlayers] of [['draw', 2], ['block', 2], ['draw', 4], ['block', 4]] as const) {
+    it(`${maxPlayers} لاعبين + ${system}: مباراة كاملة حتى الهدف 20 مع قرعة مسجلة لكل جولة`, async () => {
+      const h = await new Client(`bots-${system}-${maxPlayers}`).login();
+      const cr = await h.call('room:create', { opts: { name: 'b', system, maxPlayers, bots: maxPlayers - 1, isPrivate: true, turnSeconds: 0, targetScore: 20 } });
+      expect(cr.ok).toBe(true); const code = cr.data.lobby.code;
+      expect((await h.call('room:start', { code })).ok).toBe(true);
+      await h.waitFor(() => !!h.state);
+      expect(h.state.system).toBe(system); expect(h.state.rules.playerCount).toBe(maxPlayers);
+      expect(h.state.boneyardCount).toBe(system === 'draw' && maxPlayers === 2 ? 14 : 0);
+      expect(h.state.yourHand.length).toBe(7);
+      const stop = autoplay(h, code);
+      await h.waitFor(() => h.events.some(e => e.e === 'match:ended'), 100000); stop();
+      const end = h.events.find(e => e.e === 'match:ended').d;
+      expect(end.players.length).toBe(maxPlayers); expect(end.rounds.length).toBeGreaterThan(0);
+      end.rounds.forEach((r: any) => { expect(r.turnOrder.length).toBe(maxPlayers); expect(r.starterSeat).toBeLessThan(maxPlayers); });
+      if (maxPlayers === 4) { const w = end.players.map((p: any) => p.result); expect(w[0]).toBe(w[2]); expect(w[1]).toBe(w[3]); }
+      await sleep(300);
+      const rows: any = (await app.db.query('SELECT * FROM round_log WHERE match_id=(SELECT id FROM matches WHERE room_code=$1)', [code])).rows;
+      expect(rows.length).toBe(end.rounds.length);
+      h.close();
+    }, 130000);
+  }
 });

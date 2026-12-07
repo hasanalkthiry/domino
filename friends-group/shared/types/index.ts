@@ -1,68 +1,59 @@
-// أنواع مشتركة بين الخادم والعميل
+// أنواع مشتركة بين الخادم والعميل. القواعد الرسمية 2.0 (GAMEPLAY_RULES.md)
 
-export type GameMode = 'classic' | 'yemeni';
 export type Tile = [number, number];
 
+/** نظام اللعب: Classic Draw أو Block (القرار D-05) */
+export type GameSystem = 'draw' | 'block';
+export const SYSTEMS: readonly GameSystem[] = ['draw', 'block'];
+
+/** قيم الهدف الثابتة فقط (القرار D-10). الافتراضي 100. لا إدخال حر. */
+export const TARGET_SCORES = [20, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500] as const;
+export type TargetScore = (typeof TARGET_SCORES)[number];
+export const DEFAULT_TARGET: TargetScore = 100;
+
 export interface RuleSet {
-  mode: GameMode;
-  /** عدد اللاعبين: 2 أو 4 */
+  system: GameSystem;
+  /** عدد اللاعبين: 2 أو 4 فقط */
   playerCount: 2 | 4;
-  /** حجم اليد الابتدائية */
-  handSize: number;
-  /** السحب من الكومة مسموح (وإلا تمرير مباشر) */
-  drawAllowed: boolean;
-  /** السحب حتى إيجاد حجر صالح أم حجر واحد فقط لكل دور */
-  drawUntilPlayable: boolean;
-  /** نقاط الهدف لنهاية المباراة */
-  targetScore: number;
-  /** من يبدأ: أعلى دبل، أم صاحب الستة المزدوجة، أم عشوائي */
-  starter: 'highest-double' | 'double-six' | 'random';
-  /** عند الإقفال: صاحب أقل نقاط متبقية يكسب الفارق أم مجموع نقاط الجميع */
-  blockedScoring: 'difference' | 'all-pips';
-  /** عند الدومينو: الفائز يكسب مجموع نقاط أحجار الخصوم */
-  dominoScoring: 'opponents-pips';
-  /** مؤقت الدور بالثواني (0 = بلا مؤقت) */
+  /** 7 دائماً (D-03) */
+  handSize: 7;
+  targetScore: TargetScore;
+  /** مؤقت الدور بالثواني (0 = بلا مؤقت). غير محسوم رسمياً: U-04 */
   turnSeconds: number;
-  /** عند انتهاء المؤقت: حركة تلقائية أم تمرير */
-  onTimeout: 'auto-play' | 'pass';
-  /** لعب جماعي (4 لاعبين = فريقان متقابلان) */
-  teams: boolean;
-  /** تخطيط الفرق: الافتراضي مقاعد متقابلة، أو '1v3' (لاعب ضد ثلاثة) */
-  layout?: 'default' | '1v3';
-  /** مهلة إعادة الاتصال بالثواني قبل اعتبار اللاعب منسحباً */
+  /** مهلة إعادة الاتصال بالثواني. غير محسوم رسمياً: U-13 */
   disconnectGraceSeconds: number;
 }
 
-export const CLASSIC_RULES: RuleSet = {
-  mode: 'classic', playerCount: 2, handSize: 7, drawAllowed: true,
-  drawUntilPlayable: true, targetScore: 100, starter: 'highest-double',
-  blockedScoring: 'difference', dominoScoring: 'opponents-pips',
-  turnSeconds: 30, onTimeout: 'auto-play', teams: false, disconnectGraceSeconds: 60,
-};
+export interface RoundLogEntry {
+  roundNo: number;
+  /** المقعد البادئ المختار بالقرعة (D-07، D-14) */
+  starterSeat: number;
+  /** ترتيب الأدوار (مقاعد) */
+  turnOrder: number[];
+  endReason: 'domino' | 'blocked' | null;
+  /** الجانب الفائز: المقعد (لاعبان) أو الفريق 0/1 (أربعة). null للتعادل */
+  winnerSide: number | null;
+  points: number;
+  /** مجموع ما تبقى لكل جانب عند الإنهاء */
+  remainingPips: number[];
+  /** رصيد كل جانب بعد الجولة */
+  scoresAfter: number[];
+}
 
-/**
- * الدومينو اليمني: قالب قابل للضبط — القيم الافتراضية أدناه مبدئية بانتظار
- * تأكيد القواعد المحلية من صاحب المشروع (لا نفترض قواعد موحدة).
- * كل حقل يمكن تعديله من لوحة الإدارة أو عند إنشاء الغرفة.
- */
-export const YEMENI_RULES: RuleSet = {
-  mode: 'yemeni', playerCount: 4, handSize: 7, drawAllowed: false,
-  drawUntilPlayable: false, targetScore: 151, starter: 'double-six',
-  blockedScoring: 'all-pips', dominoScoring: 'opponents-pips',
-  turnSeconds: 30, onTimeout: 'pass', teams: true, disconnectGraceSeconds: 60,
-};
-
-export type PublicTile = Tile;
 export interface PlayerPublic {
   id: string; username: string; displayName: string; avatarUrl: string | null;
   seat: number; tileCount: number; connected: boolean; score: number;
 }
 export interface BoardPlacedTile { tile: Tile; by: string; seq: number }
 export interface MatchStateForPlayer {
-  matchId: string; mode: GameMode; rules: RuleSet;
+  matchId: string; system: GameSystem; rules: RuleSet;
   board: BoardPlacedTile[]; leftEnd: number | null; rightEnd: number | null;
   players: PlayerPublic[]; yourHand: Tile[]; yourSeat: number;
   currentTurnSeat: number; turnDeadlineAt: number | null;
+  /** مخزون السحب القابل للسحب فعلاً (0 في الأربعة وفي Block) */
   boneyardCount: number; roundNo: number; status: 'playing' | 'round-end' | 'finished';
+  starterSeat: number; turnOrder: number[];
+  /** رصيد كل جانب: مقعد (لاعبان) أو فريق (أربعة) */
+  sideScores: number[];
   lastEvent: string | null;
 }

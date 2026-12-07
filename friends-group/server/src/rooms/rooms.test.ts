@@ -15,7 +15,7 @@ function mockHub() {
   return { hub, sent };
 }
 const u = (id: string) => ({ id, username: id, displayName: id.toUpperCase() });
-const opts = { name: 'غرفة', mode: 'classic' as const, maxPlayers: 2 as const, isPrivate: false, turnSeconds: 0, targetScore: 100, allowSpectators: true, autoStart: false };
+const opts = { name: 'غرفة', system: 'draw' as const, maxPlayers: 2 as const, isPrivate: false, turnSeconds: 0, targetScore: 100, allowSpectators: true, autoStart: false };
 
 describe('RoomManager', () => {
   it('إنشاء غرفة برمز فريد والمضيف داخلها', () => {
@@ -68,10 +68,10 @@ describe('RoomManager', () => {
   });
   it('المباراة السريعة تملأ غرفة مفتوحة أو تنشئ واحدة', () => {
     const m = new RoomManager(mockHub().hub);
-    const r1 = m.quickMatch(u('p1'), 'classic');
-    const r2 = m.quickMatch(u('p2'), 'classic');
+    const r1 = m.quickMatch(u('p1'), 'draw');
+    const r2 = m.quickMatch(u('p2'), 'draw');
     expect(r2.code).toBe(r1.code);
-    const r3 = m.quickMatch(u('p3'), 'classic');
+    const r3 = m.quickMatch(u('p3'), 'draw');
     expect(r3.code).not.toBe(r1.code);
   });
   it('الغرف العامة فقط تظهر في القائمة', () => {
@@ -79,5 +79,22 @@ describe('RoomManager', () => {
     m.create(u('p1'), opts);
     m.create(u('p2'), { ...opts, isPrivate: true });
     expect(m.findPublic().length).toBe(1);
+  });
+  it('هدف خارج القائمة الثابتة يمنع إنشاء الغرفة (D-10)', () => {
+    const m = new RoomManager(mockHub().hub);
+    for (const bad of [10, 25, 101, 501, 0, -1, 100.5]) expect(() => m.create(u('p1'), { ...opts, targetScore: bad })).toThrow();
+    for (const ok of [20, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500]) expect(() => m.create(u(`q${ok}`), { ...opts, targetScore: ok })).not.toThrow();
+  });
+  it('نظام قديم أو عدد لاعبين غير 2/4 مرفوض', () => {
+    const m = new RoomManager(mockHub().hub);
+    expect(() => m.create(u('p1'), { ...opts, system: 'yemeni' as any })).toThrow();
+    expect(() => m.create(u('p1'), { ...opts, maxPlayers: 3 as any })).toThrow();
+  });
+  it('التركيبات الأربع كلها تبدأ (رباعي مع Draw أيضاً)', async () => {
+    for (const system of ['draw', 'block'] as const) for (const maxPlayers of [2, 4] as const) {
+      const m = new RoomManager(mockHub().hub);
+      const r = m.create(u('a'), { ...opts, system, maxPlayers, bots: maxPlayers - 1 });
+      expect(await m.start(r, 'a')).toBeNull(); expect(r.engine).toBeTruthy(); r.engine!.dispose();
+    }
   });
 });

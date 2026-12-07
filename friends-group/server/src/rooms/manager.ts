@@ -1,21 +1,17 @@
 // إدارة الغرف والمباريات الحية في الذاكرة + استعادة من قاعدة البيانات
 import { customAlphabet } from 'nanoid';
 import { MatchEngine, type EngineEvents, type MatchResult } from '../game-engine/match.js';
-import { CLASSIC_RULES, YEMENI_RULES } from '../../../shared/types/index.js';
-import type { RuleSet, MatchStateForPlayer } from '../../../shared/types/index.js';
+import { makeRules } from '../../../shared/game-rules/index.js';
+import type { GameSystem, RuleSet, MatchStateForPlayer } from '../../../shared/types/index.js';
 import { isBotId, makeBot, planBotAction } from '../bots/bot.js';
 
 const genCode = customAlphabet('ABCDEFGHJKMNPQRSTUVWXYZ23456789', 6);
 
 export interface LobbyPlayer { id: string; username: string; displayName: string; seat: number; isHost: boolean; connected: boolean }
 export interface RoomOptions {
-  name: string; mode: 'classic' | 'yemeni'; maxPlayers: 2 | 4; isPrivate: boolean;
+  name: string; system: GameSystem; maxPlayers: 2 | 4; isPrivate: boolean;
   turnSeconds: number; targetScore: number; allowSpectators: boolean; autoStart: boolean;
   bots?: number;
-  /** فرق 2 ضد 2 (يتطلب maxPlayers=4): المقاعد 0+2 ضد 1+3 */
-  teams?: boolean;
-  /** '1v3': لاعب ضد ثلاثة (يتطلب 4 لاعبين) */
-  layout?: 'default' | '1v3';
 }
 export interface Room {
   code: string; hostId: string; status: 'lobby' | 'playing'; opts: RoomOptions;
@@ -39,17 +35,13 @@ export class RoomManager {
   rooms = new Map<string, Room>();
   constructor(private hub: RoomHub) {}
 
+  /** يبني القواعد ويتحقق منها (يرمي RulesError لقيمة غير مسموحة، منها هدف خارج القائمة الثابتة) */
   private rulesFor(opts: RoomOptions): RuleSet {
-    const base = opts.mode === 'yemeni' ? { ...YEMENI_RULES } : { ...CLASSIC_RULES };
-    base.playerCount = opts.maxPlayers as 2 | 4;
-    base.turnSeconds = opts.turnSeconds;
-    base.targetScore = opts.targetScore;
-    base.layout = opts.layout === '1v3' && opts.maxPlayers === 4 ? '1v3' : 'default';
-    base.teams = (!!opts.teams || base.layout === '1v3') && opts.maxPlayers === 4;
-    return base;
+    return makeRules({ system: opts.system, playerCount: opts.maxPlayers, targetScore: opts.targetScore, turnSeconds: opts.turnSeconds });
   }
 
   create(host: { id: string; username: string; displayName: string }, opts: RoomOptions): Room {
+    this.rulesFor(opts); // يرفض الإعدادات غير الصالحة قبل إنشاء الغرفة
     let code = genCode();
     while (this.rooms.has(code)) code = genCode();
     const room: Room = {
@@ -144,7 +136,7 @@ export class RoomManager {
     const key = `${state.roundNo}:${state.board.length}:${state.boneyardCount}:${state.yourHand.length}:${state.currentTurnSeat}`;
     if (this.botHandled.get(botId) === key) return;
     this.botHandled.set(botId, key);
-    const delay = 900 + Math.floor(Math.random() * 1100);
+    const delay = process.env.BOT_FAST === '1' ? 5 : 900 + Math.floor(Math.random() * 1100);
     setTimeout(() => {
       const engine = room.engine;
       if (!engine || engine.isFinished() || room.status !== 'playing') return;
@@ -166,28 +158,28 @@ export class RoomManager {
     return null;
   }
 
-  findPublic(): { code: string; name: string; mode: string; players: number; maxPlayers: number; isPrivate: boolean; status: string }[] {
+  findPublic(): { code: string; name: string; system: string; players: number; maxPlayers: number; isPrivate: boolean; status: string }[] {
     return [...this.rooms.values()]
       .filter(r => !r.opts.isPrivate && r.status === 'lobby')
-      .map(r => ({ code: r.code, name: r.opts.name, mode: r.opts.mode, players: r.players.length, maxPlayers: r.opts.maxPlayers, isPrivate: false, status: r.status }));
+      .map(r => ({ code: r.code, name: r.opts.name, system: r.opts.system, players: r.players.length, maxPlayers: r.opts.maxPlayers, isPrivate: false, status: r.status }));
   }
 
-  quickMatch(user: { id: string; username: string; displayName: string }, mode: 'classic' | 'yemeni'): Room {
+  quickMatch(user: { id: string; username: string; displayName: string }, system: GameSystem = 'draw', maxPlayers: 2 | 4 = 2): Room {
     const open = [...this.rooms.values()].find(r =>
-      !r.opts.isPrivate && r.status === 'lobby' && r.opts.mode === mode &&
+      !r.opts.isPrivate && r.status === 'lobby' && r.opts.system === system && r.opts.maxPlayers === maxPlayers &&
       r.opts.autoStart && r.players.length < r.opts.maxPlayers &&
       !r.players.some(p => p.id === user.id));
     if (open) { this.join(open.code, user); return open; }
     return this.create(user, {
-      name: `مباراة سريعة`, mode, maxPlayers: mode === 'yemeni' ? 4 : 2,
-      isPrivate: false, turnSeconds: 30, targetScore: mode === 'yemeni' ? 151 : 100,
+      name: `مباراة سريعة`, system, maxPlayers,
+      isPrivate: false, turnSeconds: 30, targetScore: 100,
       allowSpectators: true, autoStart: true,
     });
   }
 
   lobbyState(room: Room, inviteBase: string) {
     return {
-      code: room.code, name: room.opts.name, mode: room.opts.mode, status: room.status,
+      code: room.code, name: room.opts.name, system: room.opts.system, targetScore: room.opts.targetScore, turnSeconds: room.opts.turnSeconds, status: room.status,
       isPrivate: room.opts.isPrivate, maxPlayers: room.opts.maxPlayers, hostId: room.hostId,
       inviteUrl: `${inviteBase}/room/${room.code}`,
       players: room.players.map((p, i) => ({ id: p.id, username: p.username, displayName: p.displayName, seat: i, isHost: p.id === room.hostId, connected: p.connected, isBot: !!p.isBot })),
