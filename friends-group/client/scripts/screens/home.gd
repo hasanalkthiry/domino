@@ -1,6 +1,7 @@
 extends Screen
 var info: Label
 func _init() -> void:
+	nav_key = "home"
 	show_back = false
 
 func _setup(_a: Dictionary) -> void:

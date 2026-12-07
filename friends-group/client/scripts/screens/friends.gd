@@ -2,6 +2,10 @@ extends Screen
 var invite_code := ""
 var tag_edit: LineEdit
 var list: VBoxContainer
+func _init() -> void:
+	nav_key = "friends"
+	show_back = false
+
 func _setup(a: Dictionary) -> void:
 	title_label.text = "الأصدقاء" if not a.has("invite_code") else "دعوة صديق"
 	invite_code = str(a.get("invite_code", ""))

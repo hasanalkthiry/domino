@@ -4,6 +4,7 @@ var app
 var title := ""
 var scaffold := true
 var show_back := true
+var nav_key := ""
 var body: VBoxContainer
 var header: HBoxContainer
 var title_label: Label
@@ -53,7 +54,38 @@ func build(a, args: Dictionary) -> void:
 		v.add_child(sc)
 		body = UI.vbox(22)
 		sc.add_child(body)
+		if nav_key != "":
+			v.add_child(_nav())
 	_setup(args)
+
+func _nav() -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UI.box(Color(0.07, 0.067, 0.05, 0.95), 40, Color(UI.GOLD, 0.5), 2))
+	var h := UI.hbox(6)
+	p.add_child(h)
+	for it in [["home", "الرئيسية"], ["friends", "الأصدقاء"], ["profile", "حسابي"], ["settings", "الإعدادات"]]:
+		var key: String = it[0]
+		var b := Button.new()
+		b.text = it[1]
+		b.flat = true
+		b.custom_minimum_size = Vector2(0, 100)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 32)
+		var on := key == nav_key
+		b.add_theme_color_override("font_color", UI.GOLD_L if on else UI.MUTED)
+		b.add_theme_color_override("font_hover_color", UI.GOLD_L)
+		b.add_theme_color_override("font_pressed_color", UI.GOLD_L)
+		for sn in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(sn, UI.box(Color(UI.GOLD, 0.15) if on else Color(0, 0, 0, 0), 28))
+		b.pressed.connect(func():
+			Fx.tap()
+			if key != nav_key:
+				if key == "home":
+					app.reset_to("home")
+				else:
+					app.go(key, {}, nav_key != "home"))
+		h.add_child(b)
+	return p
 
 func _setup(_args: Dictionary) -> void:
 	pass

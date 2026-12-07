@@ -53,10 +53,35 @@ func run() -> void:
 		main.back()
 	for combo in [["draw", 2], ["block", 2], ["draw", 4], ["block", 4]]:
 		await play_combo(combo[0], combo[1])
+	await nav_test()
 	await reconnect_test()
 	main.go("history")
 	await get_tree().create_timer(0.8).timeout
 	await shot("14_history")
+
+func nav_test() -> void:
+	main.reset_to("home")
+	await get_tree().create_timer(0.5).timeout
+	await shot("40_home_nav")
+	for k in ["friends", "profile", "settings", "home"]:
+		var nav: Node = null
+		for b in find_btns(cur()):
+			if b.text == {"home": "الرئيسية", "friends": "الأصدقاء", "profile": "حسابي", "settings": "الإعدادات"}[k]:
+				nav = b
+		ok(nav != null, "nav button " + k + " exists")
+		if nav != null:
+			nav.pressed.emit()
+			await get_tree().create_timer(0.6).timeout
+			ok(main.current_name() == k, "nav -> " + k)
+			await shot("41_nav_" + k)
+
+func find_btns(n: Node) -> Array:
+	var out := []
+	for c in n.get_children():
+		if c is Button:
+			out.append(c)
+		out.append_array(find_btns(c))
+	return out
 
 func reconnect_test() -> void:
 	main.reset_to("home")

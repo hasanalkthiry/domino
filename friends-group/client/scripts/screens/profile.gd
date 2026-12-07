@@ -1,5 +1,9 @@
 extends Screen
 var name_edit: LineEdit
+func _init() -> void:
+	nav_key = "profile"
+	show_back = false
+
 func _setup(_a: Dictionary) -> void:
 	title_label.text = "ملفي"
 	var u: Dictionary = Net.user

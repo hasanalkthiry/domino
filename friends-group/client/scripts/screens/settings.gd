@@ -1,4 +1,8 @@
 extends Screen
+func _init() -> void:
+	nav_key = "settings"
+	show_back = false
+
 func _setup(_a: Dictionary) -> void:
 	title_label.text = "الإعدادات"
 	var c := UI.card()
