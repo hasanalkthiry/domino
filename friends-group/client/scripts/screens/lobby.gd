@@ -32,7 +32,7 @@ func _render() -> void:
 	r.add_child(UI.btn("نسخ الكود", func(): DisplayServer.clipboard_set(str(lb.code)); app.toast("نُسخ الكود", "ok"), "secondary", 90))
 	r.add_child(UI.btn("نسخ رابط الدعوة", func(): DisplayServer.clipboard_set("انضم لغرفتي في «قروب الأصدقاء»: كود %s\n%s" % [str(lb.code), str(lb.inviteUrl)]); app.toast("نُسخ الرابط", "ok"), "secondary", 90))
 	v.add_child(r)
-	v.add_child(UI.lbl("%s · %s · %d لاعبين" % ["يمني" if str(lb.mode) == "yemeni" else "كلاسيكي", "خاصة" if lb.isPrivate else "عامة", int(lb.maxPlayers)], 32, UI.MUTED))
+	v.add_child(UI.lbl("%s · %s · %d لاعبين · الهدف %d" % ["Block" if str(lb.system) == "block" else "Classic Draw", "خاصة" if lb.isPrivate else "عامة", int(lb.maxPlayers), int(lb.get("targetScore", 100))], 32, UI.MUTED))
 	box.add_child(c)
 	var players: Array = lb.players
 	for p in players:

@@ -14,8 +14,8 @@ func _setup(_a: Dictionary) -> void:
 	row.add_child(jb)
 	body.add_child(row)
 	var q := UI.hbox(12)
-	q.add_child(UI.btn("لعب سريع كلاسيكي", func(): _quick("classic"), "secondary"))
-	q.add_child(UI.btn("لعب سريع يمني", func(): _quick("yemeni"), "secondary"))
+	q.add_child(UI.btn("سريع Classic Draw", func(): _quick("draw"), "secondary"))
+	q.add_child(UI.btn("سريع Block", func(): _quick("block"), "secondary"))
 	body.add_child(q)
 	body.add_child(UI.btn("تحديث الغرف العامة", _load, "secondary", 90))
 	list = UI.vbox(16)
@@ -29,8 +29,8 @@ func _join() -> void:
 		return
 	await app.join_by_code(c)
 
-func _quick(mode: String) -> void:
-	var r := await Net.req("room:quick", {"mode": mode})
+func _quick(system: String) -> void:
+	var r := await Net.req("room:quick", {"system": system, "maxPlayers": 2})
 	if not r.ok:
 		app.toast(r.error, "error")
 		return
@@ -51,7 +51,7 @@ func _load() -> void:
 		list.add_child(UI.lbl("لا توجد غرف عامة الآن. أنشئ غرفة!", 34, UI.MUTED))
 	for rm in rooms:
 		var code := str(rm.code)
-		var info := UI.lbl("%s\n%s · %d/%d لاعبين" % [str(rm.name), "يمني" if str(rm.mode) == "yemeni" else "كلاسيكي", int(rm.get("players", rm.get("count", 0))), int(rm.maxPlayers)], 34, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT)
+		var info := UI.lbl("%s\n%s · %d/%d لاعبين" % [str(rm.name), "Block" if str(rm.system) == "block" else "Classic Draw", int(rm.get("players", rm.get("count", 0))), int(rm.maxPlayers)], 34, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var b := UI.btn("انضمام", func(): await app.join_by_code(code), "primary", 90)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_END

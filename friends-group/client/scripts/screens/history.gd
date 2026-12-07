@@ -15,8 +15,8 @@ func _setup(_a: Dictionary) -> void:
 	for m in ms:
 		var res := str(m.get("result", ""))
 		var win := res == "WIN"
-		var mode := "يمني" if str(m.mode) == "yemeni" else "كلاسيكي"
-		var lay := " · ١ ضد ٣" if str(m.get("layout", "")) == "1v3" else ""
+		var mode := "Block" if str(m.mode) == "block" else "Classic Draw"
+		var lay := " · فريقان" if str(m.get("layout", "")) == "2v2" else " · لاعبان"
 		var when := str(m.ended_at).substr(0, 16).replace("T", " ")
 		var rc := UI.vbox(4)
 		rc.add_child(UI.lbl("%s%s" % [mode, lay], 38, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, true))

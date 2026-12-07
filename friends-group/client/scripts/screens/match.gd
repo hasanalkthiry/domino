@@ -111,10 +111,8 @@ func _chat_btn(t: String, kind: String) -> Button:
 	return b
 
 func _team_of(seat: int) -> int:
-	var rules: Dictionary = st.get("rules", {})
-	if str(rules.get("layout", "")) == "1v3":
-		return 0 if seat == 0 else 1
-	if rules.get("teams", false) and int(rules.get("playerCount", 2)) == 4:
+	# الأربعة: المقعدان 0 و2 ضد 1 و3. لاعبان: كل مقعد جانب
+	if int(st.get("rules", {}).get("playerCount", 2)) == 4:
 		return seat % 2
 	return seat
 
@@ -144,7 +142,7 @@ func _render() -> void:
 		hint.text = "جارٍ تحميل المباراة…"
 		return
 	var rules: Dictionary = st.rules
-	top_lbl.text = "%s · الجولة %d · الهدف %d" % ["يمني" if str(st.mode) == "yemeni" else "كلاسيكي", int(st.roundNo), int(rules.targetScore)]
+	top_lbl.text = "%s · الجولة %d · الهدف %d" % ["Block" if str(st.system) == "block" else "Classic Draw", int(st.roundNo), int(rules.targetScore)]
 	UI.clear(players_row)
 	var mine := int(st.yourSeat)
 	for p in st.players:
@@ -152,7 +150,7 @@ func _render() -> void:
 		var c := PanelContainer.new()
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var turn := seat == int(st.currentTurnSeat) and str(st.status) == "playing"
-		var same_team: bool = seat != mine and _team_of(seat) == _team_of(mine) and (rules.get("teams", false) or str(rules.get("layout", "")) == "1v3")
+		var same_team: bool = seat != mine and _team_of(seat) == _team_of(mine) and int(rules.get("playerCount", 2)) == 4
 		c.add_theme_stylebox_override("panel", UI.box(Color(UI.GOLD, 0.25) if turn else Color(0, 0, 0, 0.5), 22, UI.GOLD_L if turn else (UI.GREEN if same_team else Color(1, 1, 1, 0.15)), 4 if turn else 2))
 		var v := UI.vbox(0)
 		c.add_child(v)
@@ -219,11 +217,12 @@ func _actions() -> void:
 		return
 	var my_turn := _my_turn()
 	var rules: Dictionary = st.rules
-	var can_draw: bool = my_turn and rules.drawAllowed and int(st.boneyardCount) > 0 and not _has_playable()
-	var can_pass: bool = my_turn and not _has_playable() and (not rules.drawAllowed or int(st.boneyardCount) == 0)
-	var d := UI.btn("اسحب من الكومة (%d)" % int(st.boneyardCount), _draw, "secondary", 90)
-	d.disabled = not can_draw
-	act_row.add_child(d)
+	var can_draw: bool = my_turn and int(st.boneyardCount) > 0 and not _has_playable()
+	var can_pass: bool = my_turn and not _has_playable() and int(st.boneyardCount) == 0
+	if int(st.boneyardCount) > 0 or (str(st.system) == "draw" and int(rules.playerCount) == 2):
+		var d := UI.btn("اسحب من المخزون (%d)" % int(st.boneyardCount), _draw, "secondary", 90)
+		d.disabled = not can_draw
+		act_row.add_child(d)
 	var p := UI.btn("مرّر الدور", _pass, "secondary", 90)
 	p.disabled = not can_pass
 	act_row.add_child(p)

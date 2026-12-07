@@ -36,7 +36,7 @@ func _fill() -> void:
 		body.add_child(UI.lbl("غير متصل بالخادم، جارٍ إعادة الاتصال…", 32, UI.RED))
 
 func _quick() -> void:
-	var r := await Net.req("room:quick", {"mode": "classic"})
+	var r := await Net.req("room:quick", {"system": "draw", "maxPlayers": 2})
 	if not r.ok:
 		app.toast(r.error, "error")
 		return

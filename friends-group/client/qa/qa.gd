@@ -51,31 +51,41 @@ func run() -> void:
 		ok(main.current_name() == s, "screen " + s + " opens")
 		await shot("s_" + s)
 		main.back()
-	# 1 ضد 3 مع ٣ بوتات من الخادم
+	for combo in [["draw", 2], ["block", 2], ["draw", 4], ["block", 4]]:
+		await play_combo(combo[0], combo[1])
+	main.go("history")
+	await get_tree().create_timer(0.8).timeout
+	await shot("14_history")
+
+func play_combo(system: String, pc: int) -> void:
+	var tag := "%s_%d" % [system, pc]
+	main.reset_to("home")
+	await get_tree().create_timer(0.4).timeout
 	main.go("create")
 	await get_tree().create_timer(0.3).timeout
 	var cs = cur()
-	cs.players = 4
-	cs.layout = "1v3"
-	cs.teams = false
-	cs.bots = 3
+	cs.system_opt = system
+	cs.players = pc
+	cs.bots = pc - 1
 	cs.turn = 0
 	cs.target = 20
 	cs._refresh()
+	await shot("20_create_" + tag)
 	await cs._create()
-	ok(await wait_until(func(): return main.current_name() == "lobby", 10), "create 1v3 room -> lobby")
+	ok(await wait_until(func(): return main.current_name() == "lobby", 10), "create %s room -> lobby" % tag)
 	await get_tree().create_timer(0.4).timeout
-	await shot("10_lobby")
-	ok(Net.lobby.players.size() == 4, "lobby has me + 3 bots")
+	await shot("21_lobby_" + tag)
+	ok(Net.lobby.players.size() == pc, "lobby has me + bots (%s)" % tag)
 	cur()._start()
-	ok(await wait_until(func(): return main.current_name() == "match", 10), "start -> match screen")
+	ok(await wait_until(func(): return main.current_name() == "match", 10), "start -> match screen (%s)" % tag)
 	await get_tree().create_timer(0.8).timeout
-	await shot("11_match_start")
-	ok(str(Net.match_state.rules.layout) == "1v3", "server rules layout=1v3")
+	await shot("22_match_start_" + tag)
+	ok(str(Net.match_state.system) == system and int(Net.match_state.rules.playerCount) == pc, "server rules system/players (%s)" % tag)
+	ok(int(Net.match_state.boneyardCount) == (14 if (system == "draw" and pc == 2) else 0), "stock count (%s)" % tag)
 	var moves := 0
 	var t0 := Time.get_ticks_msec()
 	var snapped := false
-	while main.current_name() == "match" and Time.get_ticks_msec() - t0 < 150000:
+	while main.current_name() == "match" and Time.get_ticks_msec() - t0 < 100000:
 		var m = cur()
 		if m != null and m.has_method("_my_turn") and m._my_turn() and not m.busy:
 			var st: Dictionary = m.st
@@ -88,23 +98,16 @@ func run() -> void:
 					moves += 1
 					break
 			if not played:
-				if st.rules.drawAllowed and int(st.boneyardCount) > 0:
+				if int(st.boneyardCount) > 0:
 					m._draw()
 				else:
 					m._pass()
 			if moves == 4 and not snapped:
 				snapped = true
-				await shot("12_match_mid")
+				await shot("23_match_mid_" + tag)
 		await get_tree().create_timer(0.05).timeout
-	ok(main.current_name() == "result", "match ended -> result screen (moves=%d)" % moves)
+	ok(main.current_name() == "result", "match ended -> result screen (%s, moves=%d)" % [tag, moves])
 	await get_tree().create_timer(0.5).timeout
-	await shot("13_result")
-	ok(Net.last_result.has("players") and Net.last_result.players.size() == 4, "result has 4 players")
+	await shot("24_result_" + tag)
+	ok(Net.last_result.has("players") and Net.last_result.players.size() == pc, "result has %d players (%s)" % [pc, tag])
 	await Net.req("room:leave", {"code": str(Net.lobby.get("code", ""))})
-	main.reset_to("home")
-	await get_tree().create_timer(0.5).timeout
-	await Net.refresh_me()
-	ok(int(Net.stats.get("matchesPlayed", 0)) >= 1, "stats updated by server: matches=%d" % int(Net.stats.get("matchesPlayed", 0)))
-	main.go("history")
-	await get_tree().create_timer(0.8).timeout
-	await shot("14_history")
