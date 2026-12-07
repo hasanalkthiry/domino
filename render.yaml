@@ -24,6 +24,8 @@ services:
         sync: false
       - key: LIVEKIT_API_SECRET
         sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
   - type: web
     name: bashir-domino
     runtime: static

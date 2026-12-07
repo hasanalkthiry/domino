@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { auth } from '../services/api';
 import { useAuth } from '../store/auth';
+import GoogleButton from '../components/GoogleButton';
 
 export default function Register() {
   const [f, setF] = useState({ email: '', username: '', displayName: '', password: '', confirm: '' });
@@ -30,6 +31,7 @@ export default function Register() {
         {err && <p className="text-red-400 text-sm">{err}</p>}
         <button className="btn-gold w-full" disabled={busy}>{busy ? '…' : 'إنشاء الحساب'}</button>
       </form>
+      <GoogleButton />
       <p className="text-sm mt-4 text-center">لديك حساب؟ <Link to="/login" className="text-gold-400">دخول</Link></p>
     </div>
   );

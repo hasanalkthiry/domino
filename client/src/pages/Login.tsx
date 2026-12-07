@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { auth, api } from '../services/api';
 import { useAuth } from '../store/auth';
+import GoogleButton from '../components/GoogleButton';
 
 export default function Login() {
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
@@ -30,6 +31,7 @@ export default function Login() {
         {resetSent && <p className="text-green-400 text-sm">إن كان البريد مسجلاً ستصلك رسالة استعادة.</p>}
         <button className="btn-gold w-full" disabled={busy}>{busy ? '…' : 'دخول'}</button>
       </form>
+      <GoogleButton />
       <div className="flex justify-between mt-4 text-sm">
         <button onClick={forgot} className="text-slate-400 hover:text-gold-400">نسيت كلمة المرور؟</button>
         <Link to="/register" className="text-gold-400">حساب جديد</Link>

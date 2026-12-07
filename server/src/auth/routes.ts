@@ -42,9 +42,50 @@ authRouter.post('/login', async (req, res) => {
   const parsed = z.object({ email: z.string().email(), password: z.string() }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'بيانات غير صالحة' });
   const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
-  if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash)))
+  if (!user || !user.passwordHash || !(await verifyPassword(parsed.data.password, user.passwordHash)))
     return res.status(401).json({ error: 'بريد أو كلمة مرور خاطئة' });
   if (user.bannedAt) return res.status(403).json({ error: 'هذا الحساب محظور' });
+  const token = await createSession(user.id, req.headers['user-agent'], req.ip);
+  res.json({ token, user: publicUser(user) });
+});
+
+
+// الدخول عبر Google: نتحقق من رمز الهوية لدى Google وننشئ/نربط الحساب
+authRouter.post('/google', async (req, res) => {
+  if (!config.googleClientId) return res.status(503).json({ error: 'الدخول عبر Google غير مهيأ بعد' });
+  const credential = typeof req.body?.credential === 'string' ? req.body.credential : '';
+  if (!credential) return res.status(400).json({ error: 'رمز Google مطلوب' });
+  let payload: any;
+  try {
+    const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    if (!r.ok) return res.status(401).json({ error: 'رمز Google غير صالح' });
+    payload = await r.json();
+  } catch { return res.status(502).json({ error: 'تعذر التحقق من Google حالياً' }); }
+  if (payload.aud !== config.googleClientId) return res.status(401).json({ error: 'رمز Google غير صالح' });
+  const email = String(payload.email || '').toLowerCase();
+  if (!email || payload.email_verified !== 'true') return res.status(401).json({ error: 'بريد Google غير مؤكد' });
+  const googleId = String(payload.sub);
+
+  let user = await prisma.user.findFirst({ where: { OR: [{ googleId }, { email }] } });
+  if (user?.bannedAt) return res.status(403).json({ error: 'هذا الحساب محظور' });
+  if (user) {
+    if (!user.googleId) user = await prisma.user.update({ where: { id: user.id }, data: { googleId, emailVerifiedAt: user.emailVerifiedAt ?? new Date(), avatarUrl: user.avatarUrl ?? (payload.picture || null) } });
+  } else {
+    // توليد اسم مستخدم فريد من البريد
+    const base = (email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '_') || 'player').slice(0, 14);
+    let username = base; let i = 1;
+    while (await prisma.user.findUnique({ where: { username } })) username = `${base}_${++i}`;
+    user = await prisma.user.create({
+      data: {
+        email, username, googleId,
+        displayName: String(payload.name || base).slice(0, 30),
+        avatarUrl: payload.picture || null,
+        emailVerifiedAt: new Date(),
+        role: config.adminEmail && email === config.adminEmail ? 'ADMIN' : 'USER',
+        stats: { create: {} },
+      },
+    });
+  }
   const token = await createSession(user.id, req.headers['user-agent'], req.ip);
   res.json({ token, user: publicUser(user) });
 });
