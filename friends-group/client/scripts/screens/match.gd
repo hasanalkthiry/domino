@@ -2,6 +2,10 @@ extends Screen
 ## شاشة المباراة: كل الحالة تأتي من الخادم (match:state)، والعميل يرسل النيّة فقط.
 var code := ""
 var top_lbl: Label
+var stock_lbl: Label
+var stock_box: Control
+var badge_lbl: Label
+var round_lbl: Label
 var players_row: HFlowContainer
 const BoardViewS := preload("res://scripts/board_view.gd")
 var board_flow: Control
@@ -61,6 +65,44 @@ func _setup(_a: Dictionary) -> void:
 	board_flow = BoardViewS.new()
 	board_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	board_scroll.add_child(board_flow)
+	var ov := Control.new()
+	ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ov.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	bc.add_child(ov)
+	round_lbl = UI.lbl("", 26, UI.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
+	round_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	round_lbl.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	round_lbl.offset_left = 26
+	round_lbl.offset_top = 18
+	round_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ov.add_child(round_lbl)
+	stock_box = HBoxContainer.new()
+	stock_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	stock_box.offset_left = 26
+	stock_box.offset_top = -92
+	stock_box.offset_bottom = -20
+	stock_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stock_box.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	var pile := TileView.new().setup(0, 0, false, 40.0)
+	pile.back = true
+	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stock_box.add_child(pile)
+	stock_lbl = UI.lbl("", 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_LEFT, true)
+	stock_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	stock_box.add_child(stock_lbl)
+	ov.add_child(stock_box)
+	var bp := PanelContainer.new()
+	bp.add_theme_stylebox_override("panel", UI.box(Color(0.12, 0.34, 0.25, 0.9), 28, Color(0.84, 0.63, 0.24, 0.45), 2))
+	bp.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	bp.offset_left = -250
+	bp.offset_right = -22
+	bp.offset_top = -72
+	bp.offset_bottom = -20
+	bp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge_lbl = UI.lbl("", 28, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
+	badge_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	bp.add_child(badge_lbl)
+	ov.add_child(bp)
 	chat_panel = UI.vbox(8)
 	chat_panel.visible = false
 	var qf := HFlowContainer.new()
@@ -142,7 +184,21 @@ func _render() -> void:
 		hint.text = "جارٍ تحميل المباراة…"
 		return
 	var rules: Dictionary = st.rules
-	top_lbl.text = "%s · الجولة %d · الهدف %d" % ["Block" if str(st.system) == "block" else "Classic Draw", int(st.roundNo), int(rules.targetScore)]
+	var my_sc := 0
+	var their_sc := 0
+	for p in st.players:
+		if _team_of(int(p.seat)) == _team_of(int(st.yourSeat)):
+			my_sc = int(p.score)
+		else:
+			their_sc = int(p.score)
+	var four := int(rules.get("playerCount", 2)) == 4
+	top_lbl.text = "%s %d  ·  الهدف %d  ·  %s %d" % ["نحن" if four else "أنت", my_sc, int(rules.targetScore), "هم" if four else "الخصم", their_sc]
+	round_lbl.text = ""
+	top_lbl.text += "\nالجولة %d" % int(st.roundNo)
+	badge_lbl.text = "Block" if str(st.system) == "block" else "Classic Draw"
+	var show_stock: bool = int(st.boneyardCount) > 0 or (str(st.system) == "draw" and int(rules.get("playerCount", 2)) == 2)
+	stock_box.visible = show_stock
+	stock_lbl.text = "  المخزون %d" % int(st.boneyardCount)
 	UI.clear(players_row)
 	var mine := int(st.yourSeat)
 	for p in st.players:
