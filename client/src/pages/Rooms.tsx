@@ -48,7 +48,7 @@ export default function Rooms() {
         <h1 className="title-gold text-2xl">الغرف</h1>
         <div className="flex gap-2 items-center">
           <button className="btn-gold" onClick={quickMatch}>مباراة سريعة</button>
-          <button className="btn-gold" onClick={solo}>🤖 لعب فردي</button>
+          <button className="btn-gold" onClick={solo}><img src="/icons/robot.png" alt="" className="w-5 h-5" /> لعب فردي</button>
           <select className="input !w-auto !py-1.5 text-sm" value={soloMode} onChange={e => setSoloMode(e.target.value)} title="وضع اللعب الفردي">
             <option value="1v1">ضد بوت</option>
             <option value="4ffa">ضد 3 بوتات</option>

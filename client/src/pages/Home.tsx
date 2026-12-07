@@ -17,7 +17,7 @@ export default function Home() {
   return (
     <div className="space-y-8 fade-in">
       <section className="card text-center py-10 bg-gradient-to-b from-navy-800 to-navy-900">
-        <div className="text-6xl mb-3">🁡</div>
+        <img src="/icons/domino.png" alt="دومينو" className="w-24 h-24 mx-auto mb-4 drop-shadow-[0_0_18px_rgba(224,154,53,.45)]" />
         <h1 className="text-3xl sm:text-4xl font-extrabold title-gold mb-2">Bashir Domino</h1>
         <p className="text-slate-400 mb-6">دومينو أونلاين مع أصدقائك — غرف عامة وخاصة، صوت مباشر، وتصنيف أسبوعي</p>
         <div className="flex gap-3 justify-center">
