@@ -138,6 +138,8 @@ static func initials(name: String) -> String:
 static func avatar(name: String, size := 96) -> Control:
 	var p := PanelContainer.new()
 	p.custom_minimum_size = Vector2(size, size)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var s := box(FELT, size / 2, GOLD, 3)
 	s.content_margin_left = 0
 	s.content_margin_right = 0
