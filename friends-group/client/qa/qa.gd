@@ -60,6 +60,9 @@ func run() -> void:
 	await shot("14_history")
 
 func nav_test() -> void:
+	main.go("login")
+	await get_tree().create_timer(0.5).timeout
+	await shot("02_login")
 	main.reset_to("home")
 	await get_tree().create_timer(0.5).timeout
 	await shot("40_home_nav")

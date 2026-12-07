@@ -5,24 +5,32 @@ func _init() -> void:
 	scaffold = false
 
 func _setup(a: Dictionary) -> void:
-	var c := CenterContainer.new()
-	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(c)
-	var v := UI.vbox(28)
-	v.custom_minimum_size = Vector2(900, 0)
-	c.add_child(v)
+	var m := MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for sd in ["left", "right"]:
+		m.add_theme_constant_override("margin_" + sd, 48)
+	m.add_theme_constant_override("margin_top", 150)
+	m.add_theme_constant_override("margin_bottom", 90)
+	add_child(m)
+	var v := UI.vbox(22)
+	m.add_child(v)
 	var logo := TextureRect.new()
 	logo.texture = load("res://brand/logo_official.png")
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.custom_minimum_size = Vector2(700, 700)
+	logo.custom_minimum_size = Vector2(0, 520)
 	v.add_child(logo)
-	v.add_child(UI.lbl("العب مع أصدقائك أونلاين. سجّل دخولك بحساب Google ليحفظ التقدّم والصداقات.", 38, UI.IVORY))
-	btn = UI.btn("الدخول بحساب Google", _login)
-	v.add_child(btn)
-	status = UI.lbl(str(a.get("note", "")), 34, UI.GOLD_L)
+	v.add_child(UI.lbl("أهلاً بك في قروب الأصدقاء", 60, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true))
+	v.add_child(UI.lbl("سجّل دخولك وابدأ العب مع أصحابك في غرف خاصة أو عامة", 36, UI.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+	status = UI.lbl(str(a.get("note", "")), 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(status)
-	v.add_child(UI.lbl("سيفتح المتصفح لتأكيد الحساب ثم ارجع إلى اللعبة. لا نحفظ كلمة مرور Google.", 30, UI.MUTED))
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(sp)
+	btn = UI.btn("المتابعة بحساب Google", _login, "ivory", 130)
+	v.add_child(btn)
+	v.add_child(UI.lbl("يفتح الدخول في المتصفح ثم يرجع للتطبيق. لا نحفظ كلمة مرور Google.", 28, UI.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+	v.add_child(UI.lbl("بالمتابعة توافق على الشروط وسياسة الخصوصية", 26, UI.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 
 func _login() -> void:
 	btn.disabled = true

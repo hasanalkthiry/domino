@@ -88,6 +88,13 @@ static func btn(text: String, cb: Callable, kind := "primary", min_h := 110) -> 
 			b.add_theme_color_override("font_color", GOLD_L)
 			b.add_theme_color_override("font_hover_color", GOLD_L)
 			b.add_theme_color_override("font_pressed_color", GOLD_L)
+		"ivory":
+			b.add_theme_stylebox_override("normal", box(IVORY, 32))
+			b.add_theme_stylebox_override("hover", box(IVORY.lightened(0.05), 32))
+			b.add_theme_stylebox_override("pressed", box(IVORY.darkened(0.08), 32))
+			b.add_theme_stylebox_override("disabled", box(IVORY.darkened(0.3), 32))
+			for cn in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+				b.add_theme_color_override(cn, Color("1a1a14"))
 		"danger":
 			b.add_theme_stylebox_override("normal", box(RED, 32))
 			b.add_theme_stylebox_override("hover", box(RED.lightened(0.1), 32))
