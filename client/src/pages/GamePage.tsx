@@ -85,7 +85,7 @@ export default function GamePage() {
         </div>
       </div>
 
-      <div className="bg-felt-700 border-8 border-[#6b4a2b] rounded-2xl min-h-[220px] p-4 grid place-items-center shadow-inner">
+      <div className="table-rail rounded-2xl min-h-[220px] p-4 grid place-items-center">
         <GameBoard board={state.board} leftEnd={state.leftEnd} rightEnd={state.rightEnd}
           targetSide={pending ? 'both' : null} onPickSide={side => pending && play(pending, side)} />
       </div>
@@ -108,7 +108,7 @@ export default function GamePage() {
         </div>
       )}
 
-      <div className="flex flex-wrap justify-center gap-1.5 pb-2">
+      <div className="tile-rack flex flex-wrap justify-center gap-1.5 mb-2">
         {state.yourHand.map((t, i) => (
           <DominoTile key={`${t[0]}-${t[1]}-${i}`} tile={t} vertical
             playable={!!myTurn && legal.includes(t)} selected={pending === t} onClick={() => pick(t)} />
