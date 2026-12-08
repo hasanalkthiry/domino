@@ -8,13 +8,19 @@
 | W2 | `9c00668` | Walnut frame 54 + procedural felt (V1 10.72) + vignette + gold line, stock pile of 4, dashed glowing play slots |
 | W3 | `274894b` | Unified score pill, 4p partner-top/opponents-flanking layout, avatar turn ring 8, team markers, timer pill red ≤5s (display-only) |
 | W4 | `2d79eb4` | Pip 6 black engraved, cached StyleBoxFlat, playable lift 14 + gold glow, dimmed palette brightness .72/saturation .8 |
-| W5 | `bcd182f` | Gold-filled action icons (mic/chat/emoji/draw/pass), action row with icon buttons, draw/pass 4-state test 10/10, fix grad_box StyleBoxTexture API |
+| W5 | `bcd182f` | Gold-filled action icons (mic/chat/emoji/draw/pass), action row with icon buttons, draw/pass 4-state test 10/10, fix grad_box StyleBoxTexture API. **Mic icon removed in the T1–T8 correction round (T2)** — see `docs/phase2/FUTURE_VOICE_CHAT.md`. |
 | W6 | `4a93b99` | Deal/pickup/place/ghost/reject/score/turn/win-overlay animations per guidelines §3, FPS per animation measured on llvmpipe |
 | W7 | `e93e482` | Recorded Kenney CC0 sounds replace generated tones in fx.gd, per-file licences, pickup on tile select |
 | W8 | `5b4c5c9` | Fix board_scroll/ov zero-size (board tiles now render), action-row overflow, toast overlap, hand scroll; V2 54/54/55/54; QA 82/82; server 99/99 |
 | W9 | (this commit) | Evidence pack + return archive |
 
-Phase-2 change vs the W0 baseline: **64 files, +2776 / −128** (`git diff --stat cd637d7 HEAD`).
+Phase-2 change vs the W0 baseline: **72 files, +3063 / −128** (`git diff --shortstat cd637d7 795acfb`).
+> **T8 correction (2026-12-08):** this line previously read "64 files, +2776 / −128" — wrong on
+> both counts; the correct Phase-2 figure is 72 files, +3063 / −128 (verified with the command
+> above). Correction round T1–T8 through commit `3c12a7a` (before this doc fix):
+> **100 files, +4434 / −131** (`git diff --shortstat cd637d7 3c12a7a`, 15 commits
+> cd637d7..3c12a7a). The final figure including this T8 fix is in
+> `docs/phase2/T1_T8_EVIDENCE.md`.
 Server untouched: `git diff cd637d7 HEAD -- server/` is empty.
 
 ## 2. Before / after (real build, 1080×1920 unless noted)
@@ -36,7 +42,8 @@ Server untouched: `git diff cd637d7 HEAD -- server/` is empty.
   playable tiles with gold border + glow and lift, non-playable tiles dimmed grey (.72/.8),
   gold divider + pin.
 - `closeup-3-action-row-3x.png` — gold-filled mic / chat / emoji icons, draw «اسحب (14)» and
-  pass buttons fitting inside the screen.
+  pass buttons fitting inside the screen. **Pre-dates the T2 correction: the mic icon was
+  removed from the match screen on 2026-12-08; the close-up is kept as a Phase-2 record.**
 
 ### Short video
 - `docs/phase2/evidence/w9/animations-demo.mp4` — **9.4s, 540×960, h264, silent screen
@@ -46,6 +53,10 @@ Server untouched: `git diff cd637d7 HEAD -- server/` is empty.
   The video is silent because the VM has no audio device for screen capture; the sounds
   themselves are the Kenney CC0 files in `client/audio/` (verified non-silent by ffprobe,
   see §6). A first attempt with ffmpeg x11grab recorded only black frames and was discarded.
+  **Superseded for V8/V9 by the T4 correction videos with audible sound:**
+  `docs/phase2/evidence/t1-t8/t4-animations-loss.mp4` (full real bot match) and
+  `t4-animations-win.mp4` — real game files mixed at logged `Fx.play` trigger times
+  (method + per-segment RMS in `t4-animations.md`).
 
 ## 3. Test numbers (all from real runs, 2026-12-08)
 - **Server: 99/99** (`npm test` in `server/`, 7 files, 70.75s). One earlier run gave 98/99 —
@@ -54,6 +65,11 @@ Server untouched: `git diff cd637d7 HEAD -- server/` is empty.
 - **Client full QA: 82/82** (`qa/qa.gd`, dev server, xvfb) — 4 combos × (create/lobby/match/
   overlay/result/invariants), all 17 screens open. Baseline was 73/74.
 - **Draw/pass 4-state test: 10/10** (`qa/action_states.tscn`).
+- **T1–T8 correction round re-runs (2026-12-08, after T1–T7 changes):** server **99/99**
+  (`npm test`, 7 files, 71.72s); client full QA **82/82** (`qa/qa.gd`, dev server, ~290s);
+  draw/pass **10/10**; result-sound dedup **18/18** (`qa/result_sound.tscn`); button-states
+  re-run: primary 92 ms / secondary 88 ms to pressed state, scale 0.970, offset +2.0,
+  disabled fires 0 (see `docs/phase2/evidence/t1-t8/t3-buttons.md`).
 - **Touch/layout: 360×640 / 412×915 / 1080×1920** (`qa/touch.gd`): 0 overlaps at all sizes;
   7 items under 48dp at 360dp — all hand TileViews (136 units = 45.3dp at 360dp width,
   51.8dp at 411dp; **documented exception: tile size 136 is locked**; height is 272 units).
@@ -124,11 +140,16 @@ line-soft #3A2F20.
   54/54/55/54 is authoritative.
 - **Wood:** round 1 was rejected (too wavy/regular, corrugated); round 2 accepted as walnut.
   The 2-round limit is used up (Amendment 11).
-- **Mic button:** no voice feature exists in this codebase; the button shows a toast
-  «المحادثة الصوتية ستتوفر قريباً» and does nothing else. It does not fake a voice feature.
-  **Decision needed:** voice chat in a later phase, or remove the mic button.
+- **Mic button:** no voice feature exists in this codebase; the button showed a toast
+  «المحادثة الصوتية ستتوفر قريباً» and did nothing else. It did not fake a voice feature.
+  **RESOLVED by T2 (2026-12-08): the mic button was removed from the match action row**
+  (commit `4b8e923`); voice chat is recorded as independent future work in
+  `docs/phase2/FUTURE_VOICE_CHAT.md` and must not return before the feature exists.
 - **`result.gd` double-plays the win/lose sound** when reached from the overlay (the overlay
-  plays it once, then `result.gd` plays it again on setup). Minor; kept as-is.
+  plays it once, then `result.gd` plays it again on setup). **RESOLVED by T1 (2026-12-08):
+  `Fx.play_result()` dedups by result key** (commit `13ccc81`); the overlay is the sole
+  owner, `result.gd` replays nothing, and `qa/result_sound.tscn` passes 18/18
+  (win flow = 1 play, loss flow = 1 play, direct open = 1 play).
 - **Hand tile 45.3dp at 360dp width** is a documented exception (tile size 136 is locked).
 - **Win/lose sound mood** must be judged by Hassan by ear (pitch-contour selection only).
 
