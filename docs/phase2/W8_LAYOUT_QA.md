@@ -88,7 +88,11 @@ Felt residual std dev 10.72 ≥ 8/255 + fibrous visual check. See `W2_TABLE.md`.
   ~259 MB during startup/texture loading); `mem_static` 68–87 MB. **Resident ≤250 MB:
   PASS in steady state** on this machine (llvmpipe buffers included). No frozen frames
   >200ms were observed in any run.
-- Emulator: the Android emulator child subagent was still running when W8 finished
-  (~70 min, no verdict delivered). No Android export was produced in this VM and no
-  emulator FPS was measured. **Emulator evidence is NOT proven — pending that verdict.**
-  Do not present any FPS number here as emulator FPS.
+- Emulator: the Android emulator child subagent completed after W8/W9 with the verdict
+  **NOT usable on this VM** (see the full addendum in `W9_EVIDENCE.md` §9): no KVM
+  (`/dev/kvm` absent, no vmx/svm flags) and the TCG fallback never booted (offline 50 min);
+  the Godot Android export never produced an APK because Gradle's TLS handshake to
+  `repo.maven.apache.org` / `plugins.gradle.org` hangs through the egress proxy. No Android
+  export was produced in this VM and no emulator FPS was measured. **Emulator FPS is NOT
+  proven — pending a KVM-capable host or a real device.** Do not present any FPS number
+  here as emulator FPS.

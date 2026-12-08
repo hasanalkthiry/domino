@@ -133,9 +133,28 @@ line-soft #3A2F20.
 - **Win/lose sound mood** must be judged by Hassan by ear (pitch-contour selection only).
 
 ## 9. NOT tested / NOT proven (explicit)
-- **No Android emulator run.** The emulator child subagent was still running when W8/W9
-  finished (~70 min, no verdict delivered); no Android export was produced in this VM and
-  no emulator FPS was measured. **Emulator specs and emulator FPS are NOT proven.**
+- **No Android emulator run — verdict now delivered (W9 addendum, 2026-12-08 ~13:48 UTC).**
+  The emulator child subagent completed with: **emulator NOT usable for FPS/perf evidence
+  on this VM, and no APK was produced.** Two independent hard blockers:
+  1. **No KVM** — CPU is Intel Xeon Platinum 8321HC, 4 CPUs, **no vmx/svm flags**,
+     `/dev/kvm` does not exist; the emulator (37.4.2) refuses x86_64 guests without
+     hardware acceleration, and the TCG fallback (`ANDROID_I_WANT_MY_TCG=yes`, `-accel off`)
+     stayed `offline` for 50 min (never `sys.boot_completed=1`) and was killed.
+  2. **Gradle cannot fetch the Kotlin plugin** — the Gradle daemon's TLS handshake to
+     `repo.maven.apache.org` / `plugins.gradle.org` through the egress proxy hangs
+     (30s read timeout), while the same hosts work from curl/Python and from Java's
+     `HttpURLConnection`. The APK build therefore never completes.
+  Environment built by that worker (kept, outside the repo): OpenJDK 17.0.21.1, Android SDK
+  8.6 GB at `~/workspace/tools/android-sdk/` (platform-tools 37.0.4, build-tools 34.0.0,
+  platforms android-34, emulator 37.4.2, system image x86_64 API 34 rev 14 — all SHA1-verified),
+  AVD `fg-test` (Pixel 7, 1080×2400, 1.5 GB RAM, 2 cores — **deviation from the reference
+  spec Snapdragon 778G / 8 GB / Android 13: API 34/Android 14, and 1.5 GB RAM instead of
+  8 GB, because the VM cannot give an emulator 8 GB**). The Gradle project is fully generated
+  and valid at `~/workspace/tools/android-sdk/fg-gradle-build/build/` — only the plugin
+  downloads are missing. The repo was untouched by that worker. **What would unblock this:**
+  a host with KVM (`/dev/kvm`, vmx/svm) and ≥8 GB free RAM, or a real Android device; and a
+  network path where Java can complete TLS to `repo.maven.apache.org` and
+  `plugins.gradle.org`. **Emulator specs and emulator FPS remain NOT proven.**
   The reference device (Snapdragon 778G / 8GB / Android 13) was never run.
 - **No real device.** All FPS/memory numbers are xvfb + llvmpipe on this VM (4 CPUs,
   7.8GB RAM). The ≥55 FPS target and the ≤250 MB resident limit are proven only in the
