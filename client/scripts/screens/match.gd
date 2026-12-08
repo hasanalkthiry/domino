@@ -74,7 +74,8 @@ func _setup(_a: Dictionary) -> void:
 	v.add_child(players_row)
 	timer_pill = PanelContainer.new()
 	timer_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	timer_pill.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0.35), 20, Color(UI.GOLD, 0.5), 2))
+	# T6: حبة المؤقت/الدور بتدرج + شريط سفلي داكن (ليست مسطحة بإطار فقط)
+	timer_pill.add_theme_stylebox_override("panel", UI.grad_box(UI.SURFACE_RAISED, UI.SURFACE_DEEP, 20, Color(UI.GOLD, 0.5), 2, Color(0, 0, 0, 0.55)))
 	timer_lbl = UI.lbl("", 40, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
 	timer_pill.add_child(timer_lbl)
 	v.add_child(timer_pill)
@@ -332,7 +333,11 @@ func _render() -> void:
 		var cnt := "%d أحجار%s" % [int(p.tileCount), "" if p.connected else " · منقطع"]
 		if seat == mine:
 			var mh := UI.hbox(16)
-			me_row.add_theme_stylebox_override("panel", UI.box(Color(UI.GOLD, 0.16) if turn else Color(0, 0, 0, 0.35), 30, UI.GOLD_L if turn else Color(UI.GOLD, 0.25), 3))
+			# T6: بطاقة «أنت / دورك» بتدرج + شريط سفلي داكن (ليست مسطحة بإطار فقط)
+			if turn:
+				me_row.add_theme_stylebox_override("panel", UI.grad_box(Color(0.26, 0.20, 0.08), Color(0.13, 0.10, 0.05), 30, UI.GOLD_L, 3, UI.GOLD600))
+			else:
+				me_row.add_theme_stylebox_override("panel", UI.grad_box(UI.SURFACE_RAISED, UI.SURFACE_DEEP, 30, Color(UI.GOLD, 0.25), 3, Color(0, 0, 0, 0.55)))
 			var mv := UI.vbox(0)
 			mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			mv.add_child(UI.lbl(nm + ("  ·  دورك" if turn else ""), 34, UI.GOLD_L if turn else UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, true))
@@ -466,8 +471,8 @@ func _actions() -> void:
 	UI.clear(act_row)
 	UI.clear(side_row)
 	side_row.visible = false
-	# صف الإجراءات (المواصفات §9): ميكروفون، دردشة، رمز تعبيري، سحب، تمرير
-	act_row.add_child(_icon_btn("mic", func(): app.toast("المحادثة الصوتية ستتوفر قريباً"), "محادثة صوتية"))
+	# T2: زر الميكروفون أُزيل — لا ميزة صوتية خلفه (انظر docs/phase2/FUTURE_VOICE_CHAT.md).
+	# الصف الآن: دردشة، رمز تعبيري، سحب، تمرير.
 	act_row.add_child(_icon_btn("chat", func(): chat_panel.visible = not chat_panel.visible, "دردشة"))
 	act_row.add_child(_icon_btn("emoji", func(): chat_panel.visible = not chat_panel.visible, "رموز تعبيرية"))
 	if st.is_empty() or str(st.status) != "playing":
@@ -654,7 +659,11 @@ func _process(_dt: float) -> void:
 	if danger != _timer_danger:
 		_timer_danger = danger
 		timer_lbl.add_theme_color_override("font_color", UI.DANGER if danger else UI.GOLD_L)
-		timer_pill.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0.35), 20, UI.DANGER if danger else Color(UI.GOLD, 0.5), 3 if danger else 2))
+		# T6: نفس التدرج في حالة الخطر، بحد أحمر وشريط سفلي داكن
+		if danger:
+			timer_pill.add_theme_stylebox_override("panel", UI.grad_box(Color(0.28, 0.10, 0.06), Color(0.14, 0.06, 0.04), 20, UI.DANGER, 3, Color(0, 0, 0, 0.55)))
+		else:
+			timer_pill.add_theme_stylebox_override("panel", UI.grad_box(UI.SURFACE_RAISED, UI.SURFACE_DEEP, 20, Color(UI.GOLD, 0.5), 2, Color(0, 0, 0, 0.55)))
 
 func on_evt(e: String, d) -> void:
 	match e:
@@ -683,7 +692,11 @@ func _opponent_card(p: Dictionary, nm: String, turn: bool, same_team: bool, cnt:
 	var avc: Color = UI.GOLD_L if turn else (UI.GREEN if same_team else UI.GOLD)
 	var c := PanelContainer.new()
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.add_theme_stylebox_override("panel", UI.box(Color(UI.GOLD, 0.14) if turn else Color(0, 0, 0, 0.3), 26, avc if (turn or same_team) else Color(UI.GOLD, 0.2), 3 if turn else 2))
+	# T6: بطاقة الخصم/الشريك بتدرج + شريط سفلي داكن (ليست مسطحة بإطار فقط)
+	if turn:
+		c.add_theme_stylebox_override("panel", UI.grad_box(Color(0.24, 0.19, 0.08), Color(0.12, 0.10, 0.05), 26, avc, 3, UI.GOLD600))
+	else:
+		c.add_theme_stylebox_override("panel", UI.grad_box(UI.SURFACE_RAISED, UI.SURFACE_DEEP, 26, avc if same_team else Color(UI.GOLD, 0.2), 3 if turn else 2, Color(0, 0, 0, 0.55)))
 	var cv := UI.vbox(2)
 	c.add_child(cv)
 	cv.add_child(av)
