@@ -3,6 +3,45 @@ extends Control
 ## لوح الدومينو على شكل ثعبان: الصف الأول يمين، والثاني يسار، وهكذا. الدبل عمودي.
 var board: Array = []
 var tw := 62.0
+## موضعا اللعب المتاحان (W2/W4): مستطيلان متقطعان متوهجان عند طرفي السلسلة.
+var show_slots := false
+var _slot_rects: Array[Rect2] = []
+var _pulse := 0.0
+
+func _process(dt: float) -> void:
+	if show_slots:
+		_pulse += dt
+		queue_redraw()
+
+func _draw() -> void:
+	if not show_slots:
+		return
+	var glow_a := 0.35 + 0.25 * sin(_pulse * 3.0)
+	for r in _slot_rects:
+		# توهج خلفي عريض ثم خط ذهبي متقطع
+		_draw_dashed_rect(r.grow(6), Color(0.91, 0.74, 0.41, glow_a * 0.5), 10.0)
+		_draw_dashed_rect(r, Color(0.91, 0.74, 0.41, 0.95), 3.5)
+
+func _draw_dashed_rect(r: Rect2, col: Color, w: float) -> void:
+	var dash := 14.0
+	var gap := 9.0
+	var edges := [
+		[r.position, Vector2(r.end.x, r.position.y)],
+		[Vector2(r.end.x, r.position.y), r.end],
+		[r.end, Vector2(r.position.x, r.end.y)],
+		[Vector2(r.position.x, r.end.y), r.position],
+	]
+	for e in edges:
+		var a: Vector2 = e[0]
+		var b: Vector2 = e[1]
+		var dir := (b - a).normalized()
+		var total := a.distance_to(b)
+		var d := 0.0
+		while d < total:
+			var p0 := a + dir * d
+			var p1 := a + dir * minf(d + dash, total)
+			draw_line(p0, p1, col, w, true)
+			d += dash + gap
 
 func _init() -> void:
 	layout_direction = Control.LAYOUT_DIRECTION_LTR
@@ -65,3 +104,23 @@ func _relayout() -> void:
 			add_child(tv)
 			cx += tv.size.x + 4.0
 	custom_minimum_size.y = rows.size() * row_h
+	_update_slots()
+
+## موضعا اللعب: قبل أول حجر وبعد آخر حجر في السلسلة (حسب موضعهما الفعلي).
+func _update_slots() -> void:
+	_slot_rects.clear()
+	if board.is_empty() or get_child_count() == 0:
+		queue_redraw()
+		return
+	var first: Control = get_child(0)
+	var last: Control = get_child(get_child_count() - 1)
+	var sw := tw * 2.0
+	var sh := tw
+	var left := Rect2(first.position - Vector2(sw + 10, 0), Vector2(sw, sh))
+	if left.position.x < 4:
+		left = Rect2(first.position + Vector2(0, -sh - 10), Vector2(sw, sh))
+	var right := Rect2(last.position + Vector2(last.size.x + 10, 0), Vector2(sw, sh))
+	if right.end.x > size.x - 4:
+		right = Rect2(last.position + Vector2(0, last.size.y + 10), Vector2(sw, sh))
+	_slot_rects = [left, right]
+	queue_redraw()

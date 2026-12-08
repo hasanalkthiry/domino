@@ -59,8 +59,7 @@ func _setup(_a: Dictionary) -> void:
 	v.add_child(players_row)
 	timer_lbl = UI.lbl("", 40, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
 	v.add_child(timer_lbl)
-	var bc := PanelContainer.new()
-	bc.add_theme_stylebox_override("panel", UI.box(UI.FELT_D, 40, Color("6b4423"), 16))
+	var bc := TableFrame.new()
 	bc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(bc)
 	board_scroll = ScrollContainer.new()
@@ -87,9 +86,15 @@ func _setup(_a: Dictionary) -> void:
 	stock_box.offset_bottom = -20
 	stock_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stock_box.layout_direction = Control.LAYOUT_DIRECTION_LTR
-	var pile := TileView.new().setup(0, 0, false, 40.0)
-	pile.back = true
+	var pile := Control.new()
+	pile.custom_minimum_size = Vector2(96, 84)
 	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in range(4):
+		var pt := TileView.new().setup(0, 0, false, 40.0)
+		pt.back = true
+		pt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pt.position = Vector2(i * 8, -i * 5)
+		pile.add_child(pt)
 	stock_box.add_child(pile)
 	stock_lbl = UI.lbl("", 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_LEFT, true)
 	stock_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -300,6 +305,8 @@ func _render() -> void:
 		players_row.add_child(c)
 	# اللوح
 	board_flow.set_board(st.board)
+	# موضعا اللعب المتاحان يظهران فقط في دوري وعند وجود أحجار على اللوح
+	board_flow.show_slots = _my_turn() and not (st.board as Array).is_empty()
 	# اليد
 	UI.clear(hand_flow)
 	var my_turn := _my_turn()
