@@ -178,7 +178,18 @@ func play_combo(system: String, pc: int) -> void:
 				snapped = true
 				await shot("23_match_mid_" + tag)
 		await get_tree().create_timer(0.05).timeout
-	ok(main.current_name() == "result", "match ended -> result screen (%s, moves=%d)" % [tag, moves])
+	# نافذة النهاية فوق الطاولة (W6): المباراة تنتهي بنافذة، وشاشة النتيجة تأتي بزرها
+	ok(await wait_until(func(): return main.current_name() == "match" and cur() != null and cur().get_child_count() > 0, 10), "match ended -> end overlay on match screen (%s, moves=%d)" % [tag, moves])
+	await get_tree().create_timer(0.8).timeout
+	await shot("24_overlay_" + tag)
+	var ov = null
+	for c in cur().get_children():
+		if c is WinOverlay:
+			ov = c
+	ok(ov != null, "end overlay shown (%s)" % tag)
+	if ov != null:
+		ov.result_pressed.emit()
+	ok(await wait_until(func(): return main.current_name() == "result", 10), "overlay result button -> result screen (%s)" % tag)
 	await get_tree().create_timer(0.5).timeout
 	await shot("24_result_" + tag)
 	ok(Net.last_result.has("players") and Net.last_result.players.size() == pc, "result has %d players (%s)" % [pc, tag])

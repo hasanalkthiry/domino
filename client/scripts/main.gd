@@ -140,8 +140,10 @@ func _on_evt(e: String, d) -> void:
 			if current_name() != "dm":
 				toast("%s: %s" % [str(d.fromId if false else d.from), str(d.body)])
 		"match:ended":
-			if current_name() == "match":
-				go("result", {}, true)
+			# نافذة الفوز/الخسارة فوق الطاولة داخل شاشة المباراة (قرار ملزم 2) —
+			# لا تنقّل فوري لشاشة النتيجة؛ أزرار النافذة تقود للخطوة التالية.
+			if current_name() == "match" and top() != null and top().has_method("show_end_overlay"):
+				top().show_end_overlay()
 	if top():
 		top().on_evt(e, d)
 

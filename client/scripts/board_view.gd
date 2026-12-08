@@ -3,6 +3,9 @@ extends Control
 ## لوح الدومينو على شكل ثعبان: الصف الأول يمين، والثاني يسار، وهكذا. الدبل عمودي.
 var board: Array = []
 var tw := 62.0
+## آخر حجر وُضع (لحركة الاستقرار W6): يُكتشف بمقارنة اللوح السابق بالجديد.
+var _prev_board: Array = []
+var _placed_tile: Array = []
 ## موضعا اللعب المتاحان (W2/W4): مستطيلان متقطعان متوهجان عند طرفي السلسلة.
 var show_slots := false
 var _slot_rects: Array[Rect2] = []
@@ -48,6 +51,20 @@ func _init() -> void:
 	resized.connect(_relayout)
 
 func set_board(b: Array) -> void:
+	_placed_tile = []
+	if not _prev_board.is_empty() and b.size() > _prev_board.size():
+		var prev_counts := {}
+		for e in _prev_board:
+			var k := str(e.tile)
+			prev_counts[k] = int(prev_counts.get(k, 0)) + 1
+		for e in b:
+			var k := str(e.tile)
+			if int(prev_counts.get(k, 0)) > 0:
+				prev_counts[k] = int(prev_counts[k]) - 1
+			else:
+				_placed_tile = e.tile
+				break
+	_prev_board = b.duplicate(true)
 	board = b
 	_relayout()
 
@@ -102,6 +119,17 @@ func _relayout() -> void:
 			tv.position = Vector2(cx, r * row_h + (row_h - h) / 2.0)
 			tv.size = tv.custom_minimum_size
 			add_child(tv)
+			# حركة الوضع (W6): سفر 220ms + استقرار spring-lite 80ms — للحجر الجديد فقط
+			if not _placed_tile.is_empty() and a == int(_placed_tile[0]) and b == int(_placed_tile[1]):
+				tv.pivot_offset = tv.size / 2.0
+				tv.scale = Vector2(1.08, 1.08)
+				tv.modulate.a = 0.6
+				var ptw := tv.create_tween()
+				ptw.tween_property(tv, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+				ptw.parallel().tween_property(tv, "modulate:a", 1.0, 0.22)
+				ptw.tween_property(tv, "scale", Vector2(1.04, 1.04), 0.04)
+				ptw.tween_property(tv, "scale", Vector2.ONE, 0.08)
+				_placed_tile = []
 			cx += tv.size.x + 4.0
 	custom_minimum_size.y = rows.size() * row_h
 	_update_slots()

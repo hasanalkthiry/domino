@@ -30,6 +30,15 @@ var selected := -1
 var st: Dictionary = {}
 var last_turn_seat := -2
 var busy := false
+## W6: حالة الحركات
+var _deal_done := false
+var _deal_round := -1
+var _disp_my := -1.0
+var _disp_their := -1.0
+var _score_tw: Tween
+var _turn_ring: PulseRing
+var _ghost: TileView
+var _round_no := 0
 
 func _init() -> void:
 	scaffold = false
@@ -270,9 +279,9 @@ func _render() -> void:
 		else:
 			their_sc = int(p.score)
 	var four := int(rules.get("playerCount", 2)) == 4
-	top_lbl.text = "%s %d  ·  الهدف %d  ·  %s %d" % ["نحن" if four else "أنت", my_sc, int(rules.targetScore), "هم" if four else "الخصم", their_sc]
+	_round_no = int(st.roundNo)
+	_set_score(my_sc, their_sc, _round_no, four)
 	round_lbl.text = ""
-	top_lbl.text += "\nالجولة %d" % int(st.roundNo)
 	badge_lbl.text = "Block" if str(st.system) == "block" else "Classic Draw"
 	var show_stock: bool = int(st.boneyardCount) > 0 or (str(st.system) == "draw" and int(rules.get("playerCount", 2)) == 2)
 	stock_box.visible = show_stock
@@ -281,6 +290,7 @@ func _render() -> void:
 	UI.clear(me_row)
 	UI.clear(opp_left)
 	UI.clear(opp_right)
+	_turn_ring = null
 	opp_left.visible = false
 	opp_right.visible = false
 	var mine := int(st.yourSeat)
@@ -296,6 +306,11 @@ func _render() -> void:
 		# حلقة الدور على الأفاتار: حد ذهبي عريض 8 عند الدور، 3 عادياً
 		av.add_theme_stylebox_override("panel", UI.box(UI.FELT, 48, avc, 8 if turn else 3))
 		av.add_child(UI.lbl(nm.substr(0, 1), 44, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true))
+		# حلقة الدور النابضة (W6): حول أفاتار صاحب الدور فقط
+		if turn:
+			var ring := PulseRing.new()
+			av.add_child(ring)
+			_turn_ring = ring
 		var cnt := "%d أحجار%s" % [int(p.tileCount), "" if p.connected else " · منقطع"]
 		if seat == mine:
 			var mh := UI.hbox(16)
@@ -330,6 +345,10 @@ func _render() -> void:
 	var hand: Array = st.yourHand
 	if selected >= hand.size():
 		selected = -1
+	# التوزيع (W6): أول عرض لليد مع لوح فارغ — 7 أحجار بفارق 40ms و180ms لكل حجر
+	var dealing := (not _deal_done or _deal_round != _round_no) and not hand.is_empty() and (st.board as Array).is_empty()
+	# السحب (W6): حجر جديد في اليد — 260ms
+	var drawn_new := _last_hand_size >= 0 and hand.size() > _last_hand_size
 	for i in hand.size():
 		var t: Array = hand[i]
 		var tv := TileView.new().setup(int(t[0]), int(t[1]), false, 136.0)
@@ -340,16 +359,24 @@ func _render() -> void:
 		var idx := i
 		tv.tapped.connect(func(): _tap_tile(idx))
 		hand_flow.add_child(tv)
+		if dealing:
+			tv.animate_in(0.18, float(i) * 0.04)
+		elif drawn_new and i == hand.size() - 1:
+			tv.animate_in(0.26, 0.0)
+	if dealing:
+		_deal_done = true
+		_deal_round = _round_no
 	# حجر جديد مسحوب: أظهره تلقائياً (يُلحق بآخر الصف من الخادم)
 	if _last_hand_size >= 0 and hand.size() > _last_hand_size:
 		_scroll_to_new()
 	_last_hand_size = hand.size()
 	_update_hand_arrows()
 	_actions()
+	var turn_changed := last_turn_seat != int(st.currentTurnSeat)
 	if str(st.status) == "finished":
 		hint.text = "انتهت المباراة"
 	elif my_turn:
-		if Fx and last_turn_seat != int(st.currentTurnSeat):
+		if Fx and turn_changed:
 			Fx.play("turn")
 			Fx.buzz(40)
 		hint.text = "دورك" + ("  (اختر حجراً مضيئاً)" if _has_playable() else "")
@@ -359,6 +386,8 @@ func _render() -> void:
 			if int(p.seat) == int(st.currentTurnSeat):
 				who = str(p.displayName)
 		hint.text = "دور %s…" % who
+	if turn_changed:
+		_turn_transition()
 	last_turn_seat = int(st.currentTurnSeat)
 
 ## زر أيقونة دائري ذهبي مملوء (W5): منطقة لمس 48dp كاملة (UI.TOUCH).
@@ -379,6 +408,41 @@ func _icon_btn(kind: String, cb: Callable, tip: String) -> Button:
 	b.pressed.connect(func(): Fx.tap(); cb.call())
 	UI._bind_press(b)
 	return b
+
+## عدّ النقاط التصاعدي 500ms (W6): يعرض الأرقام وهي تتغير من القديم إلى الجديد.
+func _set_score(my_sc: int, their_sc: int, round_no: int, four: bool) -> void:
+	var target := int(rules_target_score())
+	if _disp_my < 0.0:
+		_disp_my = float(my_sc)
+		_disp_their = float(their_sc)
+		_apply_score_text(four, target, round_no)
+		return
+	if int(_disp_my) == my_sc and int(_disp_their) == their_sc:
+		_apply_score_text(four, target, round_no)
+		return
+	if _score_tw != null and _score_tw.is_valid():
+		_score_tw.kill()
+	var from_my := _disp_my
+	var from_their := _disp_their
+	_score_tw = create_tween()
+	_score_tw.tween_method(_score_step.bind(my_sc, their_sc, from_my, from_their, four, target, round_no), 0.0, 1.0, 0.5)
+
+func rules_target_score() -> int:
+	return int((st.get("rules", {}) as Dictionary).get("targetScore", 100))
+
+func _score_step(p: float, my_t: int, their_t: int, my_f: float, their_f: float, four: bool, target: int, round_no: int) -> void:
+	_disp_my = lerpf(my_f, float(my_t), p)
+	_disp_their = lerpf(their_f, float(their_t), p)
+	_apply_score_text(four, target, round_no)
+
+func _apply_score_text(four: bool, target: int, round_no: int) -> void:
+	top_lbl.text = "%s %d  ·  الهدف %d  ·  %s %d\nالجولة %d" % ["نحن" if four else "أنت", int(_disp_my), target, "هم" if four else "الخصم", int(_disp_their), round_no]
+
+## انتقال الدور (منفصل عن نبض الحلقة): تلميح الدور يظهر بفيد 220ms.
+func _turn_transition() -> void:
+	hint.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(hint, "modulate:a", 1.0, 0.22)
 
 func _actions() -> void:
 	UI.clear(act_row)
@@ -406,8 +470,8 @@ func _actions() -> void:
 		var sides := _fits(t)
 		if sides.size() == 2:
 			side_row.visible = true
-			side_row.add_child(UI.btn("ضعه يسار اللوح", func(): _play(t, "left"), "primary", 90))
-			side_row.add_child(UI.btn("ضعه يمين اللوح", func(): _play(t, "right"), "primary", 90))
+			side_row.add_child(UI.btn("ضعه يسار اللوح", func(): _play(t, "left", selected), "primary", 90))
+			side_row.add_child(UI.btn("ضعه يمين اللوح", func(): _play(t, "right", selected), "primary", 90))
 
 func _tap_tile(i: int) -> void:
 	Fx.tap()
@@ -419,24 +483,106 @@ func _tap_tile(i: int) -> void:
 		app.toast("هذا الحجر لا يناسب طرفي اللوح", "error")
 		return
 	if sides.size() == 1:
-		_play(t, sides[0])
+		_play(t, sides[0], i)
 		return
 	selected = -1 if selected == i else i
 	_render()
 
-func _play(t: Array, side: String) -> void:
+func _play(t: Array, side: String, idx := -1) -> void:
 	if busy:
 		return
 	busy = true
+	# الحجر الشبح 0.6 قبل قبول الخادم (W6) — معاينة غير مؤكدة، لا تغيّر حالة اللوح
+	_show_ghost(t, side)
 	var r := await Net.req("match:play", {"code": code, "tile": [int(t[0]), int(t[1])], "side": side, "seq": Net.next_seq()})
 	busy = false
 	selected = -1
+	_hide_ghost()
 	if r.ok:
 		Fx.play("place")
 		Fx.buzz(25)
 	else:
 		app.toast(r.error, "error")
+		# اهتزاز الرفض ±6dp (18 وحدة) خلال 160ms ثم إعادة الرسم
+		if idx >= 0 and idx < hand_flow.get_child_count():
+			var tile := hand_flow.get_child(idx) as Control
+			var x0: float = tile.position.x
+			var sh := create_tween()
+			sh.tween_property(tile, "position:x", x0 + 18.0, 0.05)
+			sh.tween_property(tile, "position:x", x0 - 18.0, 0.05)
+			sh.tween_property(tile, "position:x", x0, 0.06)
+			await sh.finished
 		_render()
+
+## الحجر الشبح: نسخة شفافة 0.6 عند موضع اللعب المقصود، تُزال عند الرفض أو عند وصول الحالة.
+func _show_ghost(t: Array, side: String) -> void:
+	_hide_ghost()
+	var bv := board_flow as BoardView
+	if bv == null or bv._slot_rects.is_empty():
+		return
+	var dbl := int(t[0]) == int(t[1])
+	var g := TileView.new().setup(int(t[0]), int(t[1]), not dbl, 62.0)
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.modulate.a = 0.6
+	var slot: Rect2 = bv._slot_rects[0] if side == "left" else bv._slot_rects[1]
+	g.position = slot.get_center() - g.size / 2.0
+	bv.add_child(g)
+	_ghost = g
+
+func _hide_ghost() -> void:
+	if _ghost != null and is_instance_valid(_ghost):
+		_ghost.queue_free()
+	_ghost = null
+
+## نافذة نهاية المباراة فوق الطاولة (قرار ملزم 2): لا تنقّل ولا تغيير في حالة المباراة.
+func show_end_overlay() -> void:
+	var r: Dictionary = Net.last_result
+	var me := str(Net.user.id)
+	var win := false
+	var pc := (r.get("players", []) as Array).size()
+	var my_side := 0
+	for p in r.get("players", []):
+		if str(p.id) == me:
+			my_side = int(p.seat) if pc == 2 else int(p.seat) % 2
+			if str(p.result) == "WIN":
+				win = true
+	var us := 0
+	var them := 0
+	for p in r.get("players", []):
+		var sd := int(p.seat) if pc == 2 else int(p.seat) % 2
+		if sd == my_side:
+			us = int(p.finalScore)
+		else:
+			them = int(p.finalScore)
+	var title := ("فزتم!" if pc == 4 else "فزت!") if win else "انتهت المباراة"
+	var sub := ("مبروك لك!" if win else "حظ أوفر، العبها مرة ثانية")
+	var reason := str(r.get("winReason", ""))
+	if reason == "domino":
+		sub += " — انتهت بدومينو"
+	elif reason == "blocked":
+		sub += " — اللعب مقفل"
+	elif reason == "score":
+		sub += " — وصل الهدف"
+	var ov := WinOverlay.new(win, title, sub, "%d : %d" % [us, them], us)
+	add_child(ov)
+	if win:
+		Fx.play("win")
+		Fx.buzz(120)
+	else:
+		Fx.play("lose")
+		Fx.buzz(60)
+	ov.rematch_pressed.connect(func():
+		var rr := await Net.req("match:rematch", {"code": code})
+		if rr.ok:
+			app.toast("بانتظار بقية اللاعبين…", "ok")
+		else:
+			app.toast(rr.error, "error"))
+	ov.result_pressed.connect(func(): app.go("result", {}, true))
+	ov.home_pressed.connect(func():
+		await Net.req("room:leave", {"code": code})
+		Net.lobby = {}
+		Net.match_state = {}
+		app.reset_to("home"))
 
 func _draw() -> void:
 	if busy:
@@ -475,6 +621,8 @@ func _process(_dt: float) -> void:
 	timer_lbl.text = "الوقت %d" % maxi(0, int(ceil(left))) if left < 100000 else ""
 	# عرض فقط: الحبة تتحول إلى الأحمر عند 5 ثوانٍ أو أقل — لا تغيير في منطق المؤقت
 	var danger := left <= 5.0
+	if _turn_ring != null and is_instance_valid(_turn_ring):
+		_turn_ring.danger = danger
 	if danger != _timer_danger:
 		_timer_danger = danger
 		timer_lbl.add_theme_color_override("font_color", UI.DANGER if danger else UI.GOLD_L)

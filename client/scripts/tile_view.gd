@@ -15,6 +15,31 @@ const PIPS := {
 	0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
 }
 var _press_pos := Vector2.ZERO
+## ارتفاع الرفع الحالي (W4/W6): يُحرَّك بتween عند التحديد (120ms) بدل القفز الفوري.
+var lift_px := 0.0:
+	set(v):
+		lift_px = v
+		queue_redraw()
+
+func _ready() -> void:
+	pivot_offset = size / 2.0
+	# حركة الالتقاط المستقلة (W6): المحدد يرتفع 0→14 خلال 120ms؛ القابل للعب مرفوع أصلاً
+	if selected:
+		lift_px = 0.0
+		var tw := create_tween()
+		tw.tween_property(self, "lift_px", 14.0, 0.12)
+	elif glow:
+		lift_px = 14.0
+
+## حركة دخول عامة (توزيع 180ms / سحب 260ms): فيد + تحجيم من 0.85.
+func animate_in(dur_s: float, delay_s: float) -> void:
+	pivot_offset = size / 2.0
+	modulate.a = 0.0
+	scale = Vector2(0.85, 0.85)
+	var tw := create_tween()
+	tw.tween_interval(delay_s)
+	tw.tween_property(self, "modulate:a", 1.0, dur_s)
+	tw.parallel().tween_property(self, "scale", Vector2.ONE, dur_s)
 
 static var _face_cache := {}
 static var _pip_cache := {}
@@ -159,9 +184,8 @@ static func _box(rad: int, bg_col: Color, border_col: Color, bw: int, shadow_col
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	# رفع 14: المحدد والقابل للعب (توهج) — ليس المعتّم
-	if selected or glow:
-		r = Rect2(Vector2(0, -14), size)
+	if lift_px > 0.01:
+		r = Rect2(Vector2(0, -lift_px), size)
 	var rad := int(minf(size.x, size.y) * 0.18)
 	if back:
 		draw_style_box(_box(rad, Color("5a3a1c"), UI.GOLD, 2, Color(0, 0, 0, 0.45), 6), r)
