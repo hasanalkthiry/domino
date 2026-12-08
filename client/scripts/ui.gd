@@ -206,15 +206,20 @@ static func hit_wrap(inner: Button) -> Control:
 			inner.button_pressed = not inner.button_pressed)
 	return w
 
-## حركة ضغط الزر: تحجيم 0.97 خلال 90ms عند الضغط، والعودة خلال 120ms.
+## حركة ضغط الزر: تحجيم 0.97 + إزاحة 2 وحدة للأسفل خلال 90ms عند الضغط،
+## والعودة خلال 120ms. (T3/V5: الإزاحة لم تكن موجودة — كانت تحجيماً فقط.)
 static func _bind_press(b: Button) -> void:
 	b.resized.connect(func(): b.pivot_offset = b.size / 2.0)
 	b.button_down.connect(func():
-		var tw := b.create_tween()
-		tw.tween_property(b, "scale", Vector2(0.97, 0.97), 0.09))
+		b.set_meta("press_base_pos", b.position)
+		var tw := b.create_tween().set_parallel(true)
+		tw.tween_property(b, "scale", Vector2(0.97, 0.97), 0.09)
+		tw.tween_property(b, "position:y", b.position.y + 2.0, 0.09))
 	b.button_up.connect(func():
-		var tw := b.create_tween()
-		tw.tween_property(b, "scale", Vector2.ONE, 0.12))
+		var base: Vector2 = b.get_meta("press_base_pos", b.position)
+		var tw := b.create_tween().set_parallel(true)
+		tw.tween_property(b, "scale", Vector2.ONE, 0.12)
+		tw.tween_property(b, "position", base, 0.12))
 
 static func btn(text: String, cb: Callable, kind := "primary", min_h := 110) -> Button:
 	var b := Button.new()
