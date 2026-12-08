@@ -49,9 +49,6 @@ func _setup(_a: Dictionary) -> void:
 	var ex := UI.btn("خروج", _exit, "secondary", 80)
 	ex.size_flags_horizontal = Control.SIZE_SHRINK_END
 	ex.custom_minimum_size = Vector2(170, UI.TOUCH)
-	var cb := UI.btn("دردشة", func(): chat_panel.visible = not chat_panel.visible, "secondary", 80)
-	cb.size_flags_horizontal = Control.SIZE_SHRINK_END
-	cb.custom_minimum_size = Vector2(190, UI.TOUCH)
 	top_lbl = UI.lbl("", 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
 	top_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var score_pill := PanelContainer.new()
@@ -364,14 +361,33 @@ func _render() -> void:
 		hint.text = "دور %s…" % who
 	last_turn_seat = int(st.currentTurnSeat)
 
+## زر أيقونة دائري ذهبي مملوء (W5): منطقة لمس 48dp كاملة (UI.TOUCH).
+func _icon_btn(kind: String, cb: Callable, tip: String) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(UI.TOUCH, UI.TOUCH)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.tooltip_text = tip
+	b.add_theme_stylebox_override("normal", UI.grad_box(UI.SURFACE_RAISED, UI.SURFACE_DEEP, 72, UI.GOLD, 3))
+	b.add_theme_stylebox_override("hover", UI.grad_box(Color(0.16, 0.14, 0.09), UI.SURFACE_DEEP, 72, UI.GOLD_L, 3))
+	b.add_theme_stylebox_override("pressed", UI.grad_box(Color(0.2, 0.17, 0.08), Color(0.1, 0.09, 0.05), 72, UI.GOLD_L, 3))
+	b.add_theme_stylebox_override("disabled", UI.grad_box(Color(0.12, 0.11, 0.09), Color(0.08, 0.07, 0.06), 72, Color(UI.GOLD, 0.25), 2))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var ic := ActionIcon.new(kind)
+	ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(ic)
+	b.pressed.connect(func(): Fx.tap(); cb.call())
+	UI._bind_press(b)
+	return b
+
 func _actions() -> void:
 	UI.clear(act_row)
 	UI.clear(side_row)
 	side_row.visible = false
-	var chb := UI.btn("دردشة", func(): chat_panel.visible = not chat_panel.visible, "secondary", 90)
-	chb.size_flags_horizontal = Control.SIZE_SHRINK_END
-	chb.custom_minimum_size = Vector2(210, UI.TOUCH)
-	act_row.add_child(chb)
+	# صف الإجراءات (المواصفات §9): ميكروفون، دردشة، رمز تعبيري، سحب، تمرير
+	act_row.add_child(_icon_btn("mic", func(): app.toast("المحادثة الصوتية ستتوفر قريباً"), "محادثة صوتية"))
+	act_row.add_child(_icon_btn("chat", func(): chat_panel.visible = not chat_panel.visible, "دردشة"))
+	act_row.add_child(_icon_btn("emoji", func(): chat_panel.visible = not chat_panel.visible, "رموز تعبيرية"))
 	if st.is_empty() or str(st.status) != "playing":
 		return
 	var my_turn := _my_turn()

@@ -129,13 +129,13 @@ static func grad_box(top: Color, bot: Color, radius := 28, border := Color(0, 0,
 	s.texture_margin_right = 28
 	s.texture_margin_top = 18
 	s.texture_margin_bottom = 18
-	s.set_corner_radius_all(radius)
+	# StyleBoxTexture بلا خاصية نصف قطر (خاصة بـ StyleBoxFlat) — الزوايا المدوّرة
+	# مرسومة أصلاً في صورة التدرج نفسها (شفافية _corner_aa).
 	s.content_margin_left = 28
 	s.content_margin_right = 28
 	s.content_margin_top = 18
 	s.content_margin_bottom = 18
-	s.shadow_color = Color(0, 0, 0, 0.4)
-	s.shadow_size = 8
+	# بلا ظل منبثق (shadow_* خاصة بـ StyleBoxFlat) — العمق يأتي من شريط bottom الداكن.
 	_grad_cache[key] = s
 	return s
 
