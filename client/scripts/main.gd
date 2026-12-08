@@ -25,7 +25,9 @@ func _ready() -> void:
 	add_child(layer)
 	toast_box = UI.vbox(10)
 	toast_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	toast_box.offset_top = 50
+	# W8: كانت التنبيهات عند offset_top 50 فتغطي زر الخروج وشريط النقاط في شاشة المباراة
+	# (وأيضاً ترويسة الشاشات الأخرى) — نزلت إلى 230، أسفل الترويسة مباشرة.
+	toast_box.offset_top = 230
 	toast_box.offset_left = 40
 	toast_box.offset_right = -40
 	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -100,6 +102,9 @@ func current_name() -> String:
 	return stack[-1].name if stack.size() > 0 else ""
 
 func toast(text: String, kind := "info") -> void:
+	# W8: على شاشة المباراة تظهر التنبيهات فوق الجوخ (y 560) بدل تغطية بطاقة الخصم؛
+	# في باقي الشاشات تبقى أسفل الترويسة (y 230). في الحالتين لا تغطي زر الخروج.
+	toast_box.offset_top = 560 if current_name() == "match" else 230
 	var p := PanelContainer.new()
 	var col := UI.GOLD if kind == "info" else (UI.RED if kind == "error" else UI.GREEN)
 	p.add_theme_stylebox_override("panel", UI.box(Color(0.07, 0.067, 0.05, 0.95), 28, col, 3))

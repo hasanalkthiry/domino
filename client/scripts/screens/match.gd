@@ -49,10 +49,11 @@ func _setup(_a: Dictionary) -> void:
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for s in ["left", "right"]:
 		m.add_theme_constant_override("margin_" + s, 24)
-	m.add_theme_constant_override("margin_top", 56)
-	m.add_theme_constant_override("margin_bottom", 24)
+	# W8: تكبير الطاولة — هوامش أصغر (أعلى 24 بدل 56 بعد نقل التنبيهات للأسفل)
+	m.add_theme_constant_override("margin_top", 24)
+	m.add_theme_constant_override("margin_bottom", 16)
 	add_child(m)
-	var v := UI.vbox(14)
+	var v := UI.vbox(10)
 	m.add_child(v)
 	var top := UI.hbox(12)
 	var ex := UI.btn("خروج", _exit, "secondary", 80)
@@ -98,6 +99,14 @@ func _setup(_a: Dictionary) -> void:
 	v.add_child(mid_row)
 	board_scroll = ScrollContainer.new()
 	board_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# W8: TableFrame عنصر عادي لا يحجّم أطفاله (ليس PanelContainer) — نثبّت منطقة اللوح
+	# والتراكب يدوياً على منطقة الجوخ (داخل الإطار). قبل هذا الإصلاح كانا بحجم 0 فلا تظهر
+	# أحجار اللوح أبداً، وكانت كومة المخزون والشارة في غير موضعهما.
+	board_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	board_scroll.offset_left = TableFrame.FRAME + 12
+	board_scroll.offset_top = TableFrame.FRAME + 12
+	board_scroll.offset_right = -(TableFrame.FRAME + 12)
+	board_scroll.offset_bottom = -(TableFrame.FRAME + 12)
 	bc.add_child(board_scroll)
 	board_flow = BoardViewS.new()
 	board_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -105,6 +114,11 @@ func _setup(_a: Dictionary) -> void:
 	var ov := Control.new()
 	ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ov.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ov.offset_left = TableFrame.FRAME
+	ov.offset_top = TableFrame.FRAME
+	ov.offset_right = -TableFrame.FRAME
+	ov.offset_bottom = -TableFrame.FRAME
 	bc.add_child(ov)
 	round_lbl = UI.lbl("", 26, UI.MUTED, HORIZONTAL_ALIGNMENT_LEFT)
 	round_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -223,6 +237,10 @@ func _update_hand_arrows() -> void:
 	var sb := hand_scroll.get_h_scroll_bar()
 	var rng := sb.max_value - sb.page
 	var can := rng > 4.0
+	# W8: إذا كانت اليد تتسع في العرض نعيد التمرير إلى 0 — وإلا يبقى إزاحة قديمة من سحب سابق
+	# فتظهر أول الأحجار مقصوصة (4 وحدات) مع فراغ على اليمين.
+	if not can:
+		hand_scroll.scroll_horizontal = 0
 	arrow_l.visible = can and hand_scroll.scroll_horizontal > 4
 	arrow_r.visible = can and hand_scroll.scroll_horizontal < int(rng) - 4
 
@@ -459,11 +477,17 @@ func _actions() -> void:
 	var can_draw: bool = my_turn and int(st.boneyardCount) > 0 and not _has_playable()
 	var can_pass: bool = my_turn and not _has_playable() and int(st.boneyardCount) == 0
 	if int(st.boneyardCount) > 0 or (str(st.system) == "draw" and int(rules.playerCount) == 2):
-		var d := UI.btn("اسحب من المخزون (%d)" % int(st.boneyardCount), _draw, "secondary", 90)
+		# W8: نص مختصر + قصّ النص + خط 34 — النص الكامل «اسحب من المخزون (14)» بخط 40
+		# كان يطلب 450 وحدة فيتجاوز الصف ويُقصّ زر التمرير خارج الشاشة (64 وحدة).
+		var d := UI.btn("اسحب (%d)" % int(st.boneyardCount), _draw, "secondary", 90)
 		d.disabled = not can_draw
+		d.clip_text = true
+		d.add_theme_font_size_override("font_size", 34)
 		act_row.add_child(d)
 	var p := UI.btn("مرّر الدور", _pass, "secondary", 90)
 	p.disabled = not can_pass
+	p.clip_text = true
+	p.add_theme_font_size_override("font_size", 34)
 	act_row.add_child(p)
 	if selected >= 0 and my_turn:
 		var t: Array = st.yourHand[selected]

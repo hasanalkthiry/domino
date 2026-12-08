@@ -39,6 +39,19 @@ func _ready() -> void:
 func cur() -> Screen:
 	return main.top()
 
+## نافذة نهاية المباراة فوق الطاولة (W6): تظهر كطفل لشاشة المباراة عند match:ended.
+func _has_overlay() -> bool:
+	return _find_overlay() != null
+
+func _find_overlay():
+	var m = cur()
+	if m == null:
+		return null
+	for c in m.get_children():
+		if c is WinOverlay:
+			return c
+	return null
+
 func run() -> void:
 	await shot("00_splash")
 	ok(await wait_until(func(): return main.current_name() == "home", 30), "splash -> home with saved token (real WS auth)")
@@ -155,7 +168,12 @@ func play_combo(system: String, pc: int) -> void:
 	var moves := 0
 	var t0 := Time.get_ticks_msec()
 	var snapped := false
-	while main.current_name() == "match" and Time.get_ticks_msec() - t0 < 100000:
+	# W8: مع نافذة النهاية تبقى الشاشة «match» بعد انتهاء المباراة، فالخروج من الحلقة
+	# يكون عند ظهور النافذة لا عند تغيير الشاشة. المهلة 180s لأن مباريات 4 لاعبين
+	# تحتاج ~120s+ تحت llvmpipe (نفس بطء W0: draw_4 وصل 16 حركة في 100s).
+	while main.current_name() == "match" and Time.get_ticks_msec() - t0 < 180000:
+		if _has_overlay():
+			break
 		var m = cur()
 		if m != null and m.has_method("_my_turn") and m._my_turn() and not m.busy:
 			var st: Dictionary = m.st
@@ -179,19 +197,25 @@ func play_combo(system: String, pc: int) -> void:
 				await shot("23_match_mid_" + tag)
 		await get_tree().create_timer(0.05).timeout
 	# نافذة النهاية فوق الطاولة (W6): المباراة تنتهي بنافذة، وشاشة النتيجة تأتي بزرها
-	ok(await wait_until(func(): return main.current_name() == "match" and cur() != null and cur().get_child_count() > 0, 10), "match ended -> end overlay on match screen (%s, moves=%d)" % [tag, moves])
+	ok(await wait_until(func(): return _has_overlay(), 15), "match ended -> end overlay on match screen (%s, moves=%d)" % [tag, moves])
 	await get_tree().create_timer(0.8).timeout
 	await shot("24_overlay_" + tag)
-	var ov = null
-	for c in cur().get_children():
-		if c is WinOverlay:
-			ov = c
+	var ov = _find_overlay()
 	ok(ov != null, "end overlay shown (%s)" % tag)
 	if ov != null:
 		ov.result_pressed.emit()
 	ok(await wait_until(func(): return main.current_name() == "result", 10), "overlay result button -> result screen (%s)" % tag)
 	await get_tree().create_timer(0.5).timeout
 	await shot("24_result_" + tag)
+	# فحوص النتيجة تقرأ Net.last_result — لا معنى لها إن لم نصل لشاشة النتيجة
+	# (بدون هذا الحارس تقرأ نتيجة المجموعة السابقة وتفشل بتضليل).
+	if main.current_name() != "result":
+		ok(false, "result checks skipped - not on result screen (%s)" % tag)
+	else:
+		_check_result(pc, tag)
+	await Net.req("room:leave", {"code": str(Net.lobby.get("code", ""))})
+
+func _check_result(pc: int, tag: String) -> void:
 	ok(Net.last_result.has("players") and Net.last_result.players.size() == pc, "result has %d players (%s)" % [pc, tag])
 	var wins := 0
 	var losses := 0
@@ -204,4 +228,3 @@ func play_combo(system: String, pc: int) -> void:
 	for p in Net.last_result.players:
 		if str(p.id) == str(Net.user.id): me_res = str(p.result)
 	ok(me_res in ["WIN", "LOSS"], "my outcome shown as win/loss (%s): %s" % [tag, me_res])
-	await Net.req("room:leave", {"code": str(Net.lobby.get("code", ""))})
