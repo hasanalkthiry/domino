@@ -18,6 +18,10 @@ var arrow_r: Label
 var _last_hand_size := -1
 var hint: Label
 var timer_lbl: Label
+var timer_pill: PanelContainer
+var _timer_danger := false
+var opp_left: VBoxContainer
+var opp_right: VBoxContainer
 var act_row: HBoxContainer
 var side_row: HBoxContainer
 var chat_panel: VBoxContainer
@@ -50,18 +54,42 @@ func _setup(_a: Dictionary) -> void:
 	cb.custom_minimum_size = Vector2(190, UI.TOUCH)
 	top_lbl = UI.lbl("", 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
 	top_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var score_pill := PanelContainer.new()
+	score_pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	score_pill.add_theme_stylebox_override("panel", UI.grad_box(UI.SURFACE_DEEP, UI.SURFACE_RAISED, 24, UI.GOLD, 2))
+	score_pill.add_child(top_lbl)
 	top.add_child(ex)
-	top.add_child(top_lbl)
+	top.add_child(score_pill)
 	v.add_child(top)
 	players_row = HBoxContainer.new()
 	players_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	players_row.add_theme_constant_override("separation", 12)
 	v.add_child(players_row)
+	timer_pill = PanelContainer.new()
+	timer_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	timer_pill.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0.35), 20, Color(UI.GOLD, 0.5), 2))
 	timer_lbl = UI.lbl("", 40, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
-	v.add_child(timer_lbl)
+	timer_pill.add_child(timer_lbl)
+	v.add_child(timer_pill)
+	# صف الوسط: الخصمان جانبياً (4 لاعبين فقط) يحيطان بالطاولة
+	var mid_row := HBoxContainer.new()
+	mid_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mid_row.add_theme_constant_override("separation", 12)
+	opp_left = UI.vbox(12)
+	opp_left.custom_minimum_size = Vector2(220, 0)
+	opp_left.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	opp_left.visible = false
+	mid_row.add_child(opp_left)
 	var bc := TableFrame.new()
 	bc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(bc)
+	bc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid_row.add_child(bc)
+	opp_right = UI.vbox(12)
+	opp_right.custom_minimum_size = Vector2(220, 0)
+	opp_right.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	opp_right.visible = false
+	mid_row.add_child(opp_right)
+	v.add_child(mid_row)
 	board_scroll = ScrollContainer.new()
 	board_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	bc.add_child(board_scroll)
@@ -254,6 +282,10 @@ func _render() -> void:
 	stock_lbl.text = "  المخزون %d" % int(st.boneyardCount)
 	UI.clear(players_row)
 	UI.clear(me_row)
+	UI.clear(opp_left)
+	UI.clear(opp_right)
+	opp_left.visible = false
+	opp_right.visible = false
 	var mine := int(st.yourSeat)
 	for p in st.players:
 		var seat := int(p.seat)
@@ -264,7 +296,8 @@ func _render() -> void:
 		var av := PanelContainer.new()
 		av.custom_minimum_size = Vector2(96, 96)
 		av.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		av.add_theme_stylebox_override("panel", UI.box(UI.FELT, 48, avc, 6 if turn else 3))
+		# حلقة الدور على الأفاتار: حد ذهبي عريض 8 عند الدور، 3 عادياً
+		av.add_theme_stylebox_override("panel", UI.box(UI.FELT, 48, avc, 8 if turn else 3))
 		av.add_child(UI.lbl(nm.substr(0, 1), 44, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true))
 		var cnt := "%d أحجار%s" % [int(p.tileCount), "" if p.connected else " · منقطع"]
 		if seat == mine:
@@ -278,31 +311,18 @@ func _render() -> void:
 			mh.add_child(av)
 			me_row.add_child(mh)
 			continue
-		var c := PanelContainer.new()
-		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c.add_theme_stylebox_override("panel", UI.box(Color(UI.GOLD, 0.14) if turn else Color(0, 0, 0, 0.3), 26, avc if (turn or same_team) else Color(UI.GOLD, 0.2), 3 if turn else 2))
-		var cv := UI.vbox(2)
-		c.add_child(cv)
-		cv.add_child(av)
-		var nl := UI.lbl(nm, 28, UI.IVORY, HORIZONTAL_ALIGNMENT_CENTER, true)
-		nl.autowrap_mode = TextServer.AUTOWRAP_OFF
-		nl.clip_text = true
-		cv.add_child(nl)
-		var sl := UI.lbl("%d نقطة · %s" % [int(p.score), cnt], 22, UI.GOLD_L if p.connected else UI.RED, HORIZONTAL_ALIGNMENT_CENTER)
-		sl.autowrap_mode = TextServer.AUTOWRAP_OFF
-		sl.clip_text = true
-		cv.add_child(sl)
-		var bk := HBoxContainer.new()
-		bk.layout_direction = Control.LAYOUT_DIRECTION_LTR
-		bk.alignment = BoxContainer.ALIGNMENT_CENTER
-		bk.add_theme_constant_override("separation", 3)
-		for _i in mini(int(p.tileCount), 9):
-			var tv := TileView.new().setup(0, 0, false, 14.0)
-			tv.back = true
-			tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			bk.add_child(tv)
-		cv.add_child(bk)
-		players_row.add_child(c)
+		var c := _opponent_card(p, nm, turn, same_team, cnt, av)
+		# 4 لاعبين: الشريك أعلى، والخصمان عمودياً يمين/يسار الطاولة
+		if four and not same_team:
+			if seat % 2 == 1:
+				opp_left.add_child(c)
+				opp_left.visible = true
+			else:
+				opp_right.add_child(c)
+				opp_right.visible = true
+		else:
+			players_row.add_child(c)
+
 	# اللوح
 	board_flow.set_board(st.board)
 	# موضعا اللعب المتاحان يظهران فقط في دوري وعند وجود أحجار على اللوح
@@ -432,10 +452,17 @@ func _exit() -> void:
 func _process(_dt: float) -> void:
 	if st.is_empty() or str(st.get("status", "")) != "playing" or st.get("turnDeadlineAt") == null:
 		timer_lbl.text = ""
+		timer_pill.visible = false
 		return
+	timer_pill.visible = true
 	var left := (float(st.turnDeadlineAt) - Net.server_now_ms()) / 1000.0
 	timer_lbl.text = "الوقت %d" % maxi(0, int(ceil(left))) if left < 100000 else ""
-	timer_lbl.add_theme_color_override("font_color", UI.RED if left < 6 else UI.GOLD_L)
+	# عرض فقط: الحبة تتحول إلى الأحمر عند 5 ثوانٍ أو أقل — لا تغيير في منطق المؤقت
+	var danger := left <= 5.0
+	if danger != _timer_danger:
+		_timer_danger = danger
+		timer_lbl.add_theme_color_override("font_color", UI.DANGER if danger else UI.GOLD_L)
+		timer_pill.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0.35), 20, UI.DANGER if danger else Color(UI.GOLD, 0.5), 3 if danger else 2))
 
 func on_evt(e: String, d) -> void:
 	match e:
@@ -457,3 +484,41 @@ func on_evt(e: String, d) -> void:
 			t.tween_interval(3.0)
 			t.tween_property(p, "modulate:a", 0.0, 0.4)
 			t.tween_callback(p.queue_free)
+
+
+## بطاقة خصم/شريك: أفاتار + اسم + نقاط + أحجار مصغرة + شارة الفريق + شارة الدور.
+func _opponent_card(p: Dictionary, nm: String, turn: bool, same_team: bool, cnt: String, av: PanelContainer) -> PanelContainer:
+	var avc: Color = UI.GOLD_L if turn else (UI.GREEN if same_team else UI.GOLD)
+	var c := PanelContainer.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.add_theme_stylebox_override("panel", UI.box(Color(UI.GOLD, 0.14) if turn else Color(0, 0, 0, 0.3), 26, avc if (turn or same_team) else Color(UI.GOLD, 0.2), 3 if turn else 2))
+	var cv := UI.vbox(2)
+	c.add_child(cv)
+	cv.add_child(av)
+	var nl := UI.lbl(nm, 28, UI.IVORY, HORIZONTAL_ALIGNMENT_CENTER, true)
+	nl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	nl.clip_text = true
+	cv.add_child(nl)
+	# شارة الفريق (المواصفات §9): درع للفريق، معيّن للخصوم
+	var team_lbl := UI.lbl("🛡 فريقك" if same_team else "◆ خصم", 22, UI.GREEN if same_team else UI.MUTED, HORIZONTAL_ALIGNMENT_CENTER, true)
+	team_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	cv.add_child(team_lbl)
+	if turn:
+		var tc := UI.chip("دوره الآن", 24)
+		tc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		cv.add_child(tc)
+	var sl := UI.lbl("%d نقطة · %s" % [int(p.score), cnt], 22, UI.GOLD_L if p.connected else UI.RED, HORIZONTAL_ALIGNMENT_CENTER)
+	sl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	sl.clip_text = true
+	cv.add_child(sl)
+	var bk := HBoxContainer.new()
+	bk.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	bk.alignment = BoxContainer.ALIGNMENT_CENTER
+	bk.add_theme_constant_override("separation", 3)
+	for _i in mini(int(p.tileCount), 9):
+		var tv := TileView.new().setup(0, 0, false, 14.0)
+		tv.back = true
+		tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bk.add_child(tv)
+	cv.add_child(bk)
+	return c
