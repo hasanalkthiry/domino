@@ -8,6 +8,10 @@ var haptic_on := true
 var volume := 0.8
 var _streams := {}
 var _players: Array[AudioStreamPlayer] = []
+## T1: عدد مرات تشغيل كل صوت (للفحص) + حماية تشغيل صوت النتيجة مرة واحدة لكل نتيجة.
+var play_counts := {}
+var result_plays := 0
+var _result_key := ""
 
 func _ready() -> void:
 	var cf := ConfigFile.new()
@@ -39,6 +43,7 @@ func save() -> void:
 func play(name: String) -> void:
 	if not sound_on or not _streams.has(name):
 		return
+	play_counts[name] = int(play_counts.get(name, 0)) + 1
 	var stream = _streams[name]
 	if stream == null:
 		return
@@ -48,6 +53,24 @@ func play(name: String) -> void:
 			p.volume_db = linear_to_db(maxf(volume, 0.01))
 			p.play()
 			return
+
+## T1: المالك الوحيد لصوت النتيجة (فوز/خسارة). يشغّل الصوت مرة واحدة فقط لكل
+## نتيجة (المفتاح = رمز الغرفة + محتوى النتيجة). أي استدعاء ثانٍ بنفس المفتاح
+## (مثلاً: نافذة النهاية ثم شاشة النتائج) لا يعيد التشغيل ولا الاهتزاز.
+## نتيجة جديدة (مفتاح مختلف) تُشغَّل مرة واحدة كالمعتاد.
+func play_result(win: bool, key: String) -> bool:
+	if key == "" or key == _result_key:
+		return false
+	_result_key = key
+	result_plays += 1
+	play("win" if win else "lose")
+	buzz(120 if win else 60)
+	return true
+
+## للفحص فقط: يعيد حالة حماية النتيجة (لا يُستدعى من كود اللعب).
+func reset_result_sound() -> void:
+	_result_key = ""
+	result_plays = 0
 
 func buzz(ms: int = 30) -> void:
 	if haptic_on:

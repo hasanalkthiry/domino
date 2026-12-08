@@ -34,8 +34,9 @@ func _setup(_a: Dictionary) -> void:
 	for p in r.get("players", []):
 		if str(p.id) == me and str(p.result) == "WIN":
 			win = true
-	Fx.play("win" if win else "lose")
-	Fx.buzz(120 if win else 60)
+	# T1: لا تشغيل مباشر هنا — الصوت مملوك لنافذة النهاية (match.gd) عبر
+	# Fx.play_result؛ الاستدعاء هنا بنفس المفتاح يُتجاهل إن سبق التشغيل،
+	# ويشغّل مرة واحدة فقط إن فُتحت شاشة النتائج مباشرة دون النافذة.
 	var names := {}
 	for p in Net.match_state.get("players", []):
 		names[str(p.id)] = str(p.displayName)
@@ -61,6 +62,8 @@ func _setup(_a: Dictionary) -> void:
 	var sc := UI.card()
 	var sr := UI.hbox(12)
 	sc.add_child(sr)
+	# T1: التشغيل الوحيد المسموح من هذه الشاشة — بنفس مفتاح نافذة النهاية.
+	Fx.play_result(win, str(Net.lobby.get("code", "")) + "|" + str(Net.last_result))
 	var cu := UI.vbox(2)
 	cu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cu.add_child(UI.lbl("نحن" if pc == 4 else "أنت", 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_LEFT, true))

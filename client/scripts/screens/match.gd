@@ -561,6 +561,10 @@ func _hide_ghost() -> void:
 		_ghost.queue_free()
 	_ghost = null
 
+## T1: مفتاح نتيجة المباراة الحالية لصوت النتيجة (رمز الغرفة + محتوى النتيجة).
+func _result_sound_key() -> String:
+	return str(code) + "|" + str(Net.last_result)
+
 ## نافذة نهاية المباراة فوق الطاولة (قرار ملزم 2): لا تنقّل ولا تغيير في حالة المباراة.
 func show_end_overlay() -> void:
 	var r: Dictionary = Net.last_result
@@ -592,12 +596,9 @@ func show_end_overlay() -> void:
 		sub += " — وصل الهدف"
 	var ov := WinOverlay.new(win, title, sub, "%d : %d" % [us, them], us)
 	add_child(ov)
-	if win:
-		Fx.play("win")
-		Fx.buzz(120)
-	else:
-		Fx.play("lose")
-		Fx.buzz(60)
+	# T1: صوت النتيجة من هنا فقط (المالك الوحيد) — عبر Fx.play_result المُحصَّن
+	# ضد التكرار؛ شاشة النتائج تستدعيه بنفس المفتاح فيُتجاهل.
+	Fx.play_result(win, _result_sound_key())
 	ov.rematch_pressed.connect(func():
 		var rr := await Net.req("match:rematch", {"code": code})
 		if rr.ok:
