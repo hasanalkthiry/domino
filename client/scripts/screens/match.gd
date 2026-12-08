@@ -485,7 +485,10 @@ func _tap_tile(i: int) -> void:
 	if sides.size() == 1:
 		_play(t, sides[0], i)
 		return
-	selected = -1 if selected == i else i
+	var was_selected := selected == i
+	selected = -1 if was_selected else i
+	if not was_selected:
+		Fx.play("pickup")
 	_render()
 
 func _play(t: Array, side: String, idx := -1) -> void:
