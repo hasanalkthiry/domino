@@ -38,7 +38,8 @@ static func _face(w: int, h: int, rad: int, kind: String) -> ImageTexture:
 	var top: Color; var mid: Color; var bot: Color
 	match kind:
 		"dim":
-			top = Color("c0b7a0"); mid = Color("a89f88"); bot = Color("7d745e")
+			# إعتام .72 وتشبع .8 من لوحة العاج (محسوبة عددياً — انظر W4_TILES.md)
+			top = Color("b4afa3"); mid = Color("aca69a"); bot = Color("918773")
 		"back":
 			top = Color("7d5027"); mid = Color("5a3a1c"); bot = Color("39220f")
 		_:
@@ -93,9 +94,6 @@ static func _pip(kind: String) -> ImageTexture:
 	var c := Vector2(S / 2.0, S / 2.0)
 	var center_col := Color(0.14, 0.11, 0.07); var edge_col := Color(0.03, 0.02, 0.01)
 	var hi := Color(1.0, 0.96, 0.84, 0.5)
-	if kind == "red":
-		center_col = Color(0.52, 0.13, 0.08); edge_col = Color(0.22, 0.04, 0.02)
-		hi = Color(1.0, 0.85, 0.7, 0.38)
 	for y in range(S):
 		for x in range(S):
 			var p := Vector2(x + 0.5, y + 0.5)
@@ -142,29 +140,37 @@ static func _pin() -> ImageTexture:
 	_pin_tex = ImageTexture.create_from_image(img)
 	return _pin_tex
 
+static var _box_cache := {}
+
+## صندوق مخزّن مؤقتاً (W4): _draw السابقة كانت تبني StyleBoxFlat جديداً في كل رسمة.
+static func _box(rad: int, bg_col: Color, border_col: Color, bw: int, shadow_col: Color, shadow_sz: int) -> StyleBoxFlat:
+	var key := "%d:%s:%s:%d:%s:%d" % [rad, bg_col.to_html(), border_col.to_html(), bw, shadow_col.to_html(), shadow_sz]
+	if _box_cache.has(key):
+		return _box_cache[key]
+	var s := StyleBoxFlat.new()
+	s.set_corner_radius_all(rad)
+	s.bg_color = bg_col
+	s.border_color = border_col
+	s.set_border_width_all(bw)
+	s.shadow_color = shadow_col
+	s.shadow_size = shadow_sz
+	_box_cache[key] = s
+	return s
+
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	if selected:
+	# رفع 14: المحدد والقابل للعب (توهج) — ليس المعتّم
+	if selected or glow:
 		r = Rect2(Vector2(0, -14), size)
 	var rad := int(minf(size.x, size.y) * 0.18)
-	var bg := StyleBoxFlat.new()
-	bg.set_corner_radius_all(rad)
 	if back:
-		bg.bg_color = Color("5a3a1c")
-		bg.border_color = UI.GOLD
-		bg.set_border_width_all(2)
-		bg.shadow_color = Color(0, 0, 0, 0.45)
-		bg.shadow_size = 6
-		draw_style_box(bg, r)
+		draw_style_box(_box(rad, Color("5a3a1c"), UI.GOLD, 2, Color(0, 0, 0, 0.45), 6), r)
 		draw_texture_rect(_face(int(r.size.x) - 4, int(r.size.y) - 4, rad - 2, "back"), r.grow(-2), false)
 		return
 	var bw := 5 if (selected or glow) else 2
-	bg.bg_color = UI.IVORY if not dimmed else Color("8c846f")
-	bg.border_color = UI.GOLD_L if (selected or glow) else Color("241c0e")
-	bg.set_border_width_all(bw)
-	bg.shadow_color = Color(0, 0, 0, 0.5)
-	bg.shadow_size = 7
-	draw_style_box(bg, r)
+	var shadow_col := Color(0.91, 0.74, 0.41, 0.55) if glow else Color(0, 0, 0, 0.5)
+	var shadow_sz := 12 if glow else 7
+	draw_style_box(_box(rad, UI.IVORY if not dimmed else Color("918773"), UI.GOLD_L if (selected or glow) else Color("241c0e"), bw, shadow_col, shadow_sz), r)
 	var fr := r.grow(-bw)
 	draw_texture_rect(_face(int(fr.size.x), int(fr.size.y), rad - bw, "dim" if dimmed else "ivory"), fr, false)
 	var half := minf(size.x, size.y)
@@ -198,7 +204,7 @@ func _pips(rc: Rect2, n: int) -> void:
 	var c := rc.get_center()
 	var step := rc.size.x * 0.27
 	var rad := rc.size.x * 0.088
-	var tex := _pip("red" if (n == 6 or n == 0) else "dark")
+	var tex := _pip("dark")
 	for idx in PIPS[n]:
 		var cx: int = idx % 3
 		var cy: int = idx / 3
