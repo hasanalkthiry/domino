@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="32%" r="80%"><stop offset="0" stop-color="#2a2316"/><stop offset="0.6" stop-color="#171410"/><stop offset="1" stop-color="#0c0a07"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5d089"/><stop offset="0.5" stop-color="#d6a13d"/><stop offset="1" stop-color="#8f6a24"/></linearGradient>
+    <linearGradient id="ivory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="0.55" stop-color="#f1e7d2"/><stop offset="1" stop-color="#d9c7a0"/></linearGradient>
+    <radialGradient id="pip" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#3a2f22"/><stop offset="1" stop-color="#0b0805"/></radialGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000" flood-opacity="0.55"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="512" cy="512" r="400" fill="none" stroke="url(#gold)" stroke-width="14"/>
+  <circle cx="512" cy="512" r="372" fill="none" stroke="#d6a13d" stroke-opacity="0.35" stroke-width="3"/>
+  <!-- four friends around the table -->
+  <g fill="url(#gold)"><circle cx="512" cy="112" r="34"/><circle cx="512" cy="912" r="34"/><circle cx="112" cy="512" r="34"/><circle cx="912" cy="512" r="34"/></g>
+  <!-- domino -->
+  <g transform="rotate(-18 512 512)" filter="url(#sh)">
+    <rect x="352" y="232" width="320" height="560" rx="52" fill="#a8956a"/>
+    <rect x="352" y="222" width="320" height="560" rx="52" fill="url(#ivory)" stroke="#b9a67d" stroke-width="3"/>
+    <rect x="366" y="236" width="292" height="532" rx="42" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="4"/>
+    <rect x="398" y="498" width="228" height="10" rx="5" fill="#4b3d2a"/>
+    <rect x="398" y="509" width="228" height="4" rx="2" fill="#fff" fill-opacity="0.8"/>
+    <circle cx="512" cy="503" r="16" fill="url(#gold)"/>
+    <g fill="url(#pip)">
+      <circle cx="440" cy="300" r="34"/><circle cx="584" cy="300" r="34"/>
+      <circle cx="440" cy="380" r="34"/><circle cx="584" cy="380" r="34"/>
+      <circle cx="440" cy="460" r="34"/><circle cx="584" cy="460" r="34"/>
+      <circle cx="440" cy="552" r="34"/><circle cx="584" cy="552" r="34"/>
+      <circle cx="512" cy="632" r="34"/>
+      <circle cx="440" cy="712" r="34"/><circle cx="584" cy="712" r="34"/>
+    </g>
+  </g>
+</svg>

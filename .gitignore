@@ -1,0 +1,10 @@
+# Build / generated — never committed
+server/node_modules/
+server/dist/
+client/.godot/
+client/android/build/
+client/android/.gradle/
+friends-group/dist/
+*.apk
+*.aab
+.DS_Store
