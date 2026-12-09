@@ -1,0 +1,26 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Invalid argument for "shaped_text_add_string()" function: argument 3 should be "Array[RID]" but is "Array[Font]".
+          at: GDScript::reload (res://qa/label_probe.gd:210)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "gl" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/label_probe.gd:227)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "gr" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/label_probe.gd:228)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "go_" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/label_probe.gd:465)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "gi" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/label_probe.gd:466)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "left_ok" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/label_probe.gd:488)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "glc" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/label_probe.gd:493)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "grc" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/label_probe.gd:494)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "center_ok" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/label_probe.gd:495)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "ph_ok" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/label_probe.gd:508)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "ty_ok" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/label_probe.gd:514)
+ERROR: Failed to load script "res://qa/label_probe.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)

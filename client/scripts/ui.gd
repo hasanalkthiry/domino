@@ -179,7 +179,7 @@ static func make_theme() -> Theme:
 			t.set_stylebox(sn, cls, StyleBoxEmpty.new())
 	return t
 
-static func lbl(text: String, size := 38, color := IVORY, align := HORIZONTAL_ALIGNMENT_CENTER, bold := false) -> Label:
+static func lbl(text: String, size := 38, color := IVORY, align := HORIZONTAL_ALIGNMENT_CENTER, bold := false, legacy_dir := false) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
@@ -188,6 +188,18 @@ static func lbl(text: String, size := 38, color := IVORY, align := HORIZONTAL_AL
 		l.add_theme_font_override("font", font_bold)
 	l.horizontal_alignment = align
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if not legacy_dir:
+		# W2 (B1) — إصلاح RTL المركزي، سببه الجذري مُثبت بقياسات label_probe
+		# (evidence/w2/baseline): محرك Godot يعكس LEFT/RIGHT بصريًا متى كان
+		# layout_direction المحسوم للتسمية RTL (جذر التطبيق في main.gd)، فكانت
+		# تسميات RIGHT تُرسم عند اليسار. تثبيت اتجاه التخطيط LTR على التسمية
+		# نفسها يجعل المحاذاة تعني ما كُتب حرفيًا في أي سياق (وتحت حاويات LTR
+		# الصريحة كمخزون المباراة لا يتغير شيء)، وإبقاء اتجاه النص RTL يحفظ
+		# ترتيب Bidi للنص المختلط عربي-الأول (مصفوفة A4: R2/R3).
+		# legacy_dir=true يعيد السلوك الموروث (مسار استثناء Q13) — لا يُستخدم
+		# في أي موقع حاليًا.
+		l.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		l.text_direction = Control.TEXT_DIRECTION_RTL
 	return l
 
 ## الحد الأدنى لمنطقة اللمس: 48dp عند عرض 360dp (الوحدات الافتراضية: العرض 1080) = 144 وحدة.
@@ -347,8 +359,8 @@ static func type_scale() -> Dictionary:
 	}
 
 ## عنوان قسم — مطابق حرفيًا لعناوين أقسام create_room الحالية
-## (lbl بالحجم 30 ولون MUTED ومحاذاة RIGHT). إصلاح RTL المركزي (W2) سيغيّر
-## lbl نفسه لاحقًا، لا هذه الدالة.
+## (lbl بالحجم 30 ولون MUTED ومحاذاة RIGHT). إصلاح RTL المركزي (W2) داخل
+## lbl نفسه، ويرثه هذا المصنع تلقائيًا.
 static func section_label(text: String, size := 30) -> Label:
 	return lbl(text, size, MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
 

@@ -1,0 +1,14 @@
+
+ RUN  v2.1.9 /home/hatch/workspace/fg-handover/work/friends-group/server
+
+ ✓ src/game-engine/match.test.ts (34 tests) 2301ms
+   ✓ GT-ST: قرعة البادئ > 2000 جولة: توزيع البادئ ضمن المجال لاثنين وأربعة 544ms
+   ✓ محاكاة كاملة بالبوتات: كل التركيبات الأربع (property) > 2 لاعبين + draw: 150 جولة، كل حركة قانونية، ثوابت 28، تنتهي المباراة 335ms
+   ✓ محاكاة كاملة بالبوتات: كل التركيبات الأربع (property) > 4 لاعبين + draw: 150 جولة، كل حركة قانونية، ثوابت 28، تنتهي المباراة 533ms
+   ✓ محاكاة كاملة بالبوتات: كل التركيبات الأربع (property) > 4 لاعبين + block: 150 جولة، كل حركة قانونية، ثوابت 28، تنتهي المباراة 523ms
+
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
+   Start at  11:52:26
+   Duration  3.02s (transform 143ms, setup 0ms, collect 197ms, tests 2.30s, environment 0ms, prepare 199ms)
+

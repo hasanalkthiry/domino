@@ -1,0 +1,14 @@
+A6 FREEZE RE-CHECK — W2 (2026-12-09)
+Pattern: Fx.(tap|play|buzz|play_result) in client/scripts/**/*.gd — same scope and method as W1 (docs/phase3/evidence/w1/a6-freeze.txt).
+
+Raw grep hits (W2 tree): 31. Comment-only mentions excluded: 6
+  (ui.gd lines 387, 430, 459, 591; match.gd line 604; result.gd line 38).
+Code call sites by strict classification: 25, distributed per file:
+  main.gd 3 | screen.gd 1 | ui.gd 3 | create_room.gd 1 | dm.gd 1 |
+  lobby.gd 1 | match.gd 10 | result.gd 1 | settings.gd 4
+Every per-file count is IDENTICAL to the W1 record's per-file table
+(W1 'after' column). Note: W1's headline total says 26 while its own
+per-file rows sum to 25 — a one-off inside the W1 record itself;
+the W1→W2 comparison is row-for-row identical either way, and W2's
+ui.gd change (UI.lbl internals only) adds/removes no Fx reference.
+CONCLUSION: A6 freeze holds — same sites, same counts, same order.

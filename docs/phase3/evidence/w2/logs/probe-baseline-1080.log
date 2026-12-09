@@ -1,0 +1,64 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:247)
+
+RTL|R10|splash|size=1080x1920|NA|لا توجد تسمية عربية بقصد RIGHT قابلة للقياس على هذه الشاشة (انظر W2_RTL.md)
+DIAG|qa2|created id=H05Pq9EeS10R94MF tag=115340
+DIAG|A_prod_right|text_cols=69..503|rect=68..1012 w=944|gap_left=1 gap_right=509|anchored=LEFT|layout_dir=0 align=2
+DIAG|B_prod_left|text_cols=577..1011|rect=68..1012 w=944|gap_left=509 gap_right=1|anchored=RIGHT|layout_dir=0 align=0
+DIAG|C_prod_center|text_cols=323..757|rect=68..1012 w=944|gap_left=255 gap_right=255|anchored=CENTER|layout_dir=0 align=1
+DIAG|D_raw_ltr|text_cols=577..1011|rect=68..1012 w=944|gap_left=509 gap_right=1|anchored=RIGHT|layout_dir=2 align=2
+DIAG|E_raw_ltr_rtltext|text_cols=577..1011|rect=68..1012 w=944|gap_left=509 gap_right=1|anchored=RIGHT|layout_dir=2 align=2
+DIAG|F_raw_locale|text_cols=577..1011|rect=68..1012 w=944|gap_left=509 gap_right=1|anchored=RIGHT|layout_dir=1 align=2
+DIAG|G_raw_textltr|text_cols=69..503|rect=68..1012 w=944|gap_left=1 gap_right=509|anchored=LEFT|layout_dir=0 align=2
+DIAG|H_raw_inherited|text_cols=69..503|rect=68..1012 w=944|gap_left=1 gap_right=509|anchored=LEFT|layout_dir=0 align=2
+DIAG|I_prod_right_ltrbox|text_cols=577..1011|rect=68..1012 w=944|gap_left=509 gap_right=1|anchored=RIGHT|layout_dir=0 align=2
+DIAG|J_prod_right_shrink|text_cols=553..987|rect=552..1012 w=460|gap_left=1 gap_right=25|anchored=LEFT|layout_dir=0 align=2
+DIAG|J_widths|label_rect_w=460 font_text_w=436 (rect≈text ⇒ المحاذاة بلا أثر عند الانكماش)
+RTL|R1|probe|size=1080x1920|text_cols=68..821|container=68..1012|pad=0,0|FAIL|width_pct=80
+DIAG|R1_section_label|text_cols=70..439|rect=68..1012 w=944|gap_left=2 gap_right=573|anchored=LEFT|layout_dir=0 align=2
+DIAG|R2_shape|visual_start_seq=[7, 8, 9, 10, 11, 12, 6, 5, 4, 3, 2, 1, 0] latin_ascending=true
+DIAG|R2_blocks|diff_prod_vs_LTR+RTLtext=9680 diff_prod_vs_textLTR=5687
+RTL|R2|probe|size=1080x1920|text_cols=69..348|container=68..1012|pad=0,0|FAIL|shape_latin_ltr=true blk_vs_E=9680 blk_vs_G=5687
+DIAG|R3_shape|visual_start_seq=[20, 18, 17, 16, 13, 14, 15, 12, 11, 10, 8, 9, 7, 6, 5, 4, 3, 2, 1, 0] digits_in_order=true
+RTL|R3|probe|size=1080x1920|text_cols=69..490|container=68..1012|pad=0,0|FAIL|digits_in_order=true
+RTL|R4|probe|size=1080x1920|text_cols=181..875|container=180..900|pad=0,0|FAIL|label_lines=2 scanned=2 L1:gapL=1 gapR=25 L2:gapL=1 gapR=311
+RTL|R6|probe|size=1080x1920|text_cols=97..451|container=68..1012|pad=28,28|FAIL|gap_out=589 gap_in=533
+RTL|R7|probe|size=1080x1920|text_cols=157..466|container=68..1012|pad=0,0|FAIL|icon_x=68..140 label_x=156..1012
+DIAG|R9_left|gap_left=509 ok=false
+DIAG|R9_center|gap_left=255 gap_right=255 ok=true
+RTL|R9|probe|size=1080x1920|text_cols=577..1011|container=68..1012|pad=0,0|FAIL|LEFT gap_left=509; CENTER gap_left=255 gap_right=255
+DIAG|R5_focus|has_focus=true caret_column=0
+DIAG|R5_caret|caret_right=985 text_area_right=984 gap=-1 cols_found=1
+RTL|R5|probe|size=1080x1920|text_cols=664..983|container=96..984|pad=28,28|PASS|placeholder_gap=3 typed_gap=1 caret_gap=-1
+RTL|R8|result|size=1080x1920|text_cols=962..1012|container=614..1012|pad=0,0|PASS|us_col_cx=813 them_col_cx=267 us_name_cols=962..1012 them_name_cols=69..162 (الأعمدة لا تتغير بالمحاذاة؛ الحكم على الجوانب)
+RTL|R10|home|size=1080x1920|text_cols=42..95|container=40..886|pad=0,0|FAIL|label="qa" size=48
+RTL|R10|create|size=1080x1920|text_cols=49..167|container=48..1040|pad=0,0|FAIL|label="اسم الغرفة" size=30
+RTL|R10|join|size=1080x1920|text_cols=90..367|container=88..992|pad=0,0|FAIL|label="أدخل كود الغرفة (6 خانات)" size=28
+RTL|R10|profile|size=1080x1920|text_cols=551..724|container=549..994|pad=0,0|FAIL|label="المستوى 1" size=40
+RTL|R10|settings|size=1080x1920|text_cols=40..199|container=40..1040|pad=0,0|FAIL|label="الصوت والاهتزاز" size=28
+RTL|R10|stats|size=1080x1920|NA|لا توجد تسمية عربية بقصد RIGHT قابلة للقياس على هذه الشاشة (انظر W2_RTL.md)
+RTL|R10|leaderboard|size=1080x1920|text_cols=450..587|container=449..812|pad=0,0|FAIL|label="qa  (أنت)" size=36
+RTL|R10|history|size=1080x1920|text_cols=288..639|container=286..1012|pad=0,0|FAIL|label="Classic Draw · لاعبان" size=38
+RTL|R10|friends|size=1080x1920|NA|لا توجد تسمية عربية بقصد RIGHT قابلة للقياس على هذه الشاشة (انظر W2_RTL.md)
+RTL|R10|blocked|size=1080x1920|text_cols=70..351|container=68..694|pad=0,0|FAIL|label="qa2rtl  #115340" size=38
+RTL|R10|lobby|size=1080x1920|text_cols=68..167|container=68..810|pad=0,0|FAIL|label="كود الغرفة" size=26
+RTL|R10|result|size=1080x1920|text_cols=69..162|container=68..474|pad=0,0|FAIL|label="الخصم" size=34
+RTL|R10|report|size=1080x1920|text_cols=42..331|container=40..1040|pad=0,0|FAIL|label="الإبلاغ عن: qa2rtl" size=40
+RTL|R10|dm|size=1080x1920|NA|لا توجد تسمية عربية بقصد RIGHT قابلة للقياس على هذه الشاشة (انظر W2_RTL.md)
+RTL|R10|login|size=1080x1920|NA|لا توجد تسمية عربية بقصد RIGHT قابلة للقياس على هذه الشاشة (انظر W2_RTL.md)
+RTL CSV written: /tmp/rtl-base-1080/rtl_measurements_1080x1920.csv
+RTL SUMMARY size=1080x1920 cases=20 fails=18
