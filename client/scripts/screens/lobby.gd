@@ -31,10 +31,10 @@ func _chip(text: String, green := false) -> Control:
 	return c
 
 func _seat_card(p, is_host: bool, me: String, lb: Dictionary) -> Control:
-	var c := PanelContainer.new()
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# W4: بطاقة المقعد على UI.card_panel("standard") المشترك (توحيد لون
+	# الخلفية 0.14->0.12 مع بقية بطاقات standard؛ الحد والحاشية كما هما).
+	var c := UI.card_panel("standard")
 	c.custom_minimum_size = Vector2(0, 250)
-	c.add_theme_stylebox_override("panel", UI.box(Color(0.14, 0.11, 0.07, 0.95), 30, Color(0.84, 0.63, 0.24, 0.3), 2))
 	var v := UI.vbox(8)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	var m := MarginContainer.new()
@@ -65,7 +65,9 @@ func _seat_card(p, is_host: bool, me: String, lb: Dictionary) -> Control:
 		var kb := UI.btn("طرد", func():
 			var rr := await Net.req("room:kick", {"code": str(lb.code), "userId": pid})
 			if not rr.ok: app.toast(rr.error, "error"), "danger", 64)
-		kb.custom_minimum_size = Vector2(0, 64)
+		# W4 (B3): كان الارتفاع الأدنى 64u (قيس فعليًا 98u/32.7dp داخل
+		# البطاقة) — رُفع إلى 144u (48dp)؛ نفس الرجعة والنص واللون.
+		kb.custom_minimum_size = Vector2(0, UI.TOUCH)
 		v.add_child(kb)
 	return c
 
@@ -103,13 +105,16 @@ func _render() -> void:
 	var players: Array = lb.players
 	var maxp := int(lb.maxPlayers)
 	# بطاقة الكود
-	var c := UI.card()
+	var c := UI.card_panel("standard")
 	var v := UI.vbox(12)
 	c.add_child(v)
 	var top := UI.hbox(12)
 	var cp := UI.btn("نسخ", func(): DisplayServer.clipboard_set(str(lb.code)); app.toast("نُسخ الكود", "ok"), "secondary", 84)
 	cp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	cp.custom_minimum_size = Vector2(190, 84)
+	# W4 (B3): كان الارتفاع الأدنى المعلن 84u (وإن قيس الزر 162u فعليًا
+	# داخل صف بطاقة الكود بفضل ارتفاع الصف) — رُفع الأدنى إلى 144u (48dp)
+	# ضمانًا للمقاس في أي تخطيط؛ نفس الرجعة والعرض 190.
+	cp.custom_minimum_size = Vector2(190, UI.TOUCH)
 	top.add_child(cp)
 	var code_col := UI.vbox(0)
 	code_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL

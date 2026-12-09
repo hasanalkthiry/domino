@@ -1,0 +1,26 @@
+case,screen,size,text_start,text_end,container_left,container_right,pad_left,pad_right,result,detail
+R10,splash,1080x1920,,,,,,,NA,لا توجد تسمية عربية بقصد RIGHT قابلة للقياس على هذه الشاشة (انظر W2_RTL.md)
+R1,probe,1080x1920,258,1013,68,1012,0,0,PASS,width_pct=80
+R2,probe,1080x1920,730,1009,68,1012,0,0,PASS,shape_latin_ltr=true blk_vs_E=0 blk_vs_G=9666
+R3,probe,1080x1920,589,1010,68,1012,0,0,PASS,digits_in_order=true
+R4,probe,1080x1920,205,899,180,900,0,0,PASS,label_lines=2 scanned=2 L1:gapL=25 gapR=1 L2:gapL=310 gapR=2
+R6,probe,1080x1920,630,984,68,1012,28,28,PASS,gap_out=0 gap_in=0
+R7,probe,1080x1920,701,1010,68,1012,0,0,PASS,icon_x=68..140 label_x=156..1012
+R9,probe,1080x1920,69,503,68,1012,0,0,PASS,LEFT gap_left=1; CENTER gap_left=255 gap_right=255
+R5,probe,1080x1920,664,983,96,984,28,28,PASS,placeholder_gap=3 typed_gap=1 caret_gap=-1
+R8,result,1080x1920,615,665,614,1012,0,0,PASS,us_col_cx=813 them_col_cx=267 us_name_cols=615..665 them_name_cols=371..464 (الأعمدة لا تتغير بالمحاذاة؛ الحكم على الجوانب)
+R10,home,1080x1920,831,884,40,886,0,0,PASS,label="qa" size=48
+R10,create,1080x1920,918,1038,48,1040,0,0,PASS,label="اسم الغرفة" size=30
+R10,join,1080x1920,715,992,88,992,0,0,PASS,label="أدخل كود الغرفة (6 خانات)" size=28
+R10,profile,1080x1920,819,992,549,994,0,0,PASS,label="المستوى 2" size=40
+R10,settings,1080x1920,877,1038,40,1040,0,0,PASS,label="الصوت والاهتزاز" size=28
+R10,stats,1080x1920,,,,,,,NA,لا توجد تسمية عربية بقصد RIGHT قابلة للقياس على هذه الشاشة (انظر W2_RTL.md)
+R10,leaderboard,1080x1920,675,812,449,812,0,0,PASS,label="qa  (أنت)" size=36
+R10,history,1080x1920,790,1012,286,1012,0,0,PASS,label="Block · لاعبان" size=38
+R10,friends,1080x1920,857,1040,40,1040,0,0,PASS,label="غير متصل (2)" size=34
+R10,blocked,1080x1920,411,692,68,694,0,0,PASS,label="qa2rtl  #817026" size=38
+R10,lobby,1080x1920,714,811,68,810,0,0,PASS,label="كود الغرفة" size=26
+R10,result,1080x1920,379,472,68,474,0,0,PASS,label="الخصم" size=34
+R10,report,1080x1920,748,1038,40,1040,0,0,PASS,label="الإبلاغ عن: qa2rtl" size=40
+R10,dm,1080x1920,,,,,,,NA,لا توجد تسمية عربية بقصد RIGHT قابلة للقياس على هذه الشاشة (انظر W2_RTL.md)
+R10,login,1080x1920,,,,,,,NA,لا توجد تسمية عربية بقصد RIGHT قابلة للقياس على هذه الشاشة (انظر W2_RTL.md)

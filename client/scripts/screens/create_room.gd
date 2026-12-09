@@ -10,7 +10,7 @@ var lbls := {}
 func _setup(_a: Dictionary) -> void:
 	title_label.text = "إنشاء غرفة"
 	body.add_child(UI.section_label("اسم الغرفة"))
-	name_edit = UI.edit("اسم الغرفة", 30)
+	name_edit = UI.field("اسم الغرفة", 30)
 	name_edit.text = "غرفة %s" % str(Net.user.get("displayName", ""))
 	body.add_child(name_edit)
 	var top := UI.hbox(14)
@@ -40,8 +40,9 @@ func _setup(_a: Dictionary) -> void:
 const TARGETS := [20, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500]
 
 func _row_card(inner: Control) -> Control:
-	var c := PanelContainer.new()
-	c.add_theme_stylebox_override("panel", UI.box(Color(0.12, 0.10, 0.07, 0.95), 28, Color(0.84, 0.63, 0.24, 0.3), 2))
+	# W4: بطاقة الصف على UI.card_panel("standard") المشترك (نفس الألوان
+	# والحد؛ نصف القطر موحّد 28->30 كما في بقية بطاقات standard).
+	var c := UI.card_panel("standard")
 	c.add_child(inner)
 	return c
 

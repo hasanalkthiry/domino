@@ -1,0 +1,49 @@
+case,screen,size,label,container_l,container_r,text_l,text_r,gap_right,gap_left,criterion,result
+R1,create,360x640,اسم الغرفة,48,1040,918,1038,2.0,870.0,R1,PASS
+R1,create,360x640,النمط,551,1040,975,1038,2.0,424.0,R1,PASS
+R1,create,360x640,هدف النقاط  ·  الافتراضي,48,1040,702,1038,2.0,654.0,R1,PASS
+R7,create,360x640,بوتات الخادم: 0  (تملأ ا,230,858,411,858,0.0,181.0,R1,PASS
+R1,create,360x640,غرفة خاصة,76,856,684,855,1.0,608.0,R1,PASS
+R1,join,360x640,أدخل كود الغرفة (6 خانات,88,992,714,990,2.0,626.0,R1,PASS
+R1,join,360x640,الغرف العامة,220,1040,852,1038,2.0,632.0,R1,PASS
+LTR,join,360x640,code field,,,,,,,behaviour+props,PASS
+R1,lobby,360x640,كود الغرفة,76,810,714,810,0.0,638.0,R1,PASS
+R1,lobby,360x640,فريقنا,48,910,825,909,1.0,777.0,R1,PASS
+R1,lobby,360x640,دردشة سريعة,48,1040,891,1038,2.0,843.0,R1,PASS
+R9,lobby,360x640,qa,593,998,774,819,179.0,181.0,R9C,PASS
+R1,create,412x915,اسم الغرفة,40,1040,917,1038,1.9,877.5,R1,PASS
+R1,create,412x915,النمط,547,1040,975,1038,1.9,428.1,R1,PASS
+R1,create,412x915,هدف النقاط  ·  الافتراضي,40,1040,703,1038,1.9,662.5,R1,PASS
+R7,create,412x915,بوتات الخادم: 0  (تملأ ا,222,858,412,857,0.8,189.6,R1,PASS
+R1,create,412x915,غرفة خاصة,68,856,684,855,1.4,616.2,R1,PASS
+R1,join,412x915,أدخل كود الغرفة (6 خانات,88,992,716,991,1.1,627.6,R1,PASS
+R1,join,412x915,الغرف العامة,220,1040,852,1038,1.9,631.9,R1,PASS
+LTR,join,412x915,code field,,,,,,,behaviour+props,PASS
+R1,lobby,412x915,كود الغرفة,68,810,713,810,-0.0,645.0,R1,PASS
+R1,lobby,412x915,فريقنا,40,910,826,910,0.4,785.7,R1,PASS
+R1,lobby,412x915,دردشة سريعة,40,1040,891,1038,1.9,851.3,R1,PASS
+R9,lobby,412x915,qa,589,998,771,815,182.8,181.7,R9C,PASS
+R1,create,1080x1920,اسم الغرفة,48,1040,918,1038,2.0,870.0,R1,PASS
+R1,create,1080x1920,النمط,551,1040,978,1039,1.0,427.0,R1,PASS
+R1,create,1080x1920,هدف النقاط  ·  الافتراضي,48,1040,703,1039,1.0,655.0,R1,PASS
+R7,create,1080x1920,بوتات الخادم: 0  (تملأ ا,230,858,412,857,1.0,182.0,R1,PASS
+R1,create,1080x1920,غرفة خاصة,76,856,685,856,0.0,609.0,R1,PASS
+R1,join,1080x1920,أدخل كود الغرفة (6 خانات,88,992,715,992,0.0,627.0,R1,PASS
+R1,join,1080x1920,الغرف العامة,220,1040,854,1038,2.0,634.0,R1,PASS
+LTR,join,1080x1920,code field,,,,,,,behaviour+props,PASS
+R1,lobby,1080x1920,كود الغرفة,76,810,714,811,-1.0,638.0,R1,PASS
+R1,lobby,1080x1920,فريقنا,48,910,828,909,1.0,780.0,R1,PASS
+R1,lobby,1080x1920,دردشة سريعة,48,1040,893,1039,1.0,845.0,R1,PASS
+R9,lobby,1080x1920,qa,593,998,774,817,181.0,181.0,R9C,PASS
+phase,case,screen,size,item,width_units,height_units,dp360,result
+after,join,360x640,row-join-button,190,144,48.0,PASS
+after,lobby,360x640,copy-button,190,162,54.0,PASS
+after,lobby,360x640,kick-button,409,144,48.0,PASS
+after,join,412x915,row-join-button,190,144,48.0,PASS
+after,lobby,412x915,copy-button,190,158,52.7,PASS
+after,lobby,412x915,kick-button,409,144,48.0,PASS
+after,join,1080x1920,row-join-button,190,144,48.0,PASS
+after,lobby,1080x1920,copy-button,190,155,51.7,PASS
+after,lobby,1080x1920,kick-button,409,144,48.0,PASS
+before,join,360x640,row-join-button,190,108,36.0,FAIL
+before,lobby,360x640,copy-button,190,162,54.0,PASS

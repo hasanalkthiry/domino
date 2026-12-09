@@ -3,8 +3,7 @@ var code_edit: LineEdit
 var list: VBoxContainer
 func _setup(_a: Dictionary) -> void:
 	title_label.text = "الانضمام لغرفة"
-	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UI.box(Color(0.12, 0.10, 0.07, 0.95), 30, Color(0.84, 0.63, 0.24, 0.3), 2))
+	var card := UI.card_panel("standard")
 	var cv := UI.vbox(14)
 	var m := MarginContainer.new()
 	for k in ["left", "right", "top", "bottom"]:
@@ -12,7 +11,7 @@ func _setup(_a: Dictionary) -> void:
 	m.add_child(cv)
 	card.add_child(m)
 	cv.add_child(UI.lbl("أدخل كود الغرفة (6 خانات)", 28, UI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
-	code_edit = UI.edit("ABC123", 6)
+	code_edit = UI.field("ABC123", 6)
 	code_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	code_edit.add_theme_font_size_override("font_size", 72)
 	code_edit.custom_minimum_size = Vector2(0, 130)
@@ -74,14 +73,6 @@ func _load() -> void:
 		var code := str(rm.code)
 		var cnt := int(rm.get("players", rm.get("count", 0)))
 		var mx := int(rm.maxPlayers)
-		var c := PanelContainer.new()
-		c.add_theme_stylebox_override("panel", UI.box(Color(0.12, 0.10, 0.07, 0.95), 28, Color(0.84, 0.63, 0.24, 0.3), 2))
-		var h := UI.hbox(14)
-		var mg := MarginContainer.new()
-		for k in ["left", "right", "top", "bottom"]:
-			mg.add_theme_constant_override("margin_" + k, 16)
-		mg.add_child(h)
-		c.add_child(mg)
 		var info := UI.vbox(4)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_child(UI.lbl(str(rm.name), 38, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, true))
@@ -95,8 +86,16 @@ func _load() -> void:
 		cv2.add_child(n2)
 		var b := UI.btn("انضم", func(): await app.join_by_code(code), "primary", 84)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_END
-		b.custom_minimum_size = Vector2(190, 84)
-		h.add_child(info)
-		h.add_child(cv2)
-		h.add_child(b)
+		# W4 (B3): كان الارتفاع الأدنى 84u (قيس فعليًا 108u/36dp داخل الصف)
+		# — رُفع إلى 144u (48dp)؛ نفس الرجعة والعرض 190.
+		b.custom_minimum_size = Vector2(190, UI.TOUCH)
+		# W4: صف الغرفة على UI.list_row المشترك؛ هوامش المحتوى 16 كما كانت
+		# (تُضبط على صندوق نمط البطاقة نفسه)، وفاصل الصف 18 بدل 14 (توحيد المصنع).
+		var c := UI.list_row([info, cv2, b])
+		var sb := c.get_theme_stylebox("panel") as StyleBoxFlat
+		if sb:
+			sb.content_margin_left = 16
+			sb.content_margin_right = 16
+			sb.content_margin_top = 16
+			sb.content_margin_bottom = 16
 		list.add_child(c)

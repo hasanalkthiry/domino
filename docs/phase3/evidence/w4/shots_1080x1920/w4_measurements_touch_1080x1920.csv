@@ -1,0 +1,3 @@
+defect,join,1080x1920,row-join-button,190,144,48.0,PASS
+defect,lobby,1080x1920,copy-button,190,155,51.7,PASS
+defect,lobby,1080x1920,kick-button,409,144,48.0,PASS
