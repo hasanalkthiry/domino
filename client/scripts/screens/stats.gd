@@ -5,17 +5,14 @@ func _setup(_a: Dictionary) -> void:
 	var s: Dictionary = Net.stats
 	var lvl := int(s.get("level", 1))
 	var xp := int(s.get("xp", 0))
-	var c := UI.card()
+	# W5: بطاقة المستوى على UI.card_panel وشريط الخبرة على UI.progress_bar
+	# المشتركين (نفس قيم profile؛ الارتفاع 26 بدل 40 توحيد مصنع موثّق).
+	# Q14: المعادلة xp % 250 كما هي — التغيير بصري فقط.
+	var c := UI.card_panel("standard")
 	var v := UI.vbox(12)
 	c.add_child(v)
 	v.add_child(UI.lbl("المستوى %d" % lvl, 70, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true))
-	var pb := ProgressBar.new()
-	pb.min_value = 0
-	pb.max_value = 250
-	pb.value = xp % 250
-	pb.custom_minimum_size = Vector2(0, 40)
-	pb.show_percentage = false
-	v.add_child(pb)
+	v.add_child(UI.progress_bar(xp % 250, 250))
 	v.add_child(UI.lbl("خبرة %d  (%d / 250 للمستوى التالي)" % [xp, xp % 250], 32, UI.MUTED))
 	body.add_child(c)
 	var played := int(s.get("matchesPlayed", 0))

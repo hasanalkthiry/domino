@@ -19,7 +19,9 @@ func _setup(_a: Dictionary) -> void:
 		var mode := "Block" if str(m.mode) == "block" else "Classic Draw"
 		var lay := " · فريقان" if str(m.get("layout", "")) == "2v2" else " · لاعبان"
 		var when := str(m.ended_at).substr(0, 16).replace("T", " ")
-		var c := PanelContainer.new()
+		# W5: حاوية الصف من UI.card_panel المشترك؛ حدّ لون الحالة (فوز/خسارة/
+		# انسحاب) تجاوز بيانات كما هو — ألوان المصنع الثابتة لا تحمل لون النتيجة.
+		var c := UI.card_panel("standard")
 		c.add_theme_stylebox_override("panel", UI.box(UI.PANEL, 28, Color(col, 0.55), 2))
 		var hb := UI.hbox(18)
 		c.add_child(hb)
@@ -36,7 +38,13 @@ func _setup(_a: Dictionary) -> void:
 		badge.custom_minimum_size = Vector2(200, 0)
 		var rc := UI.vbox(4)
 		rc.add_child(UI.lbl("%s%s" % [mode, lay], 38, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, true))
-		rc.add_child(UI.lbl(when, 28, UI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
+		# W5: التاريخ سلسلة LTR خالصة («2026-12-09 18:51») — باتجاه نص RTL
+		# تُبدّل خوارزمية Bidi ترتيب مقطعيها بصريًا (قاسه w5_probe بالبكسل:
+		# ظهرت «18:51 2026-12-09»). تثبيت اتجاه نص التسمية LTR يعرضها
+		# بترتيب ISO المقصود، والمحاذاة RIGHT واللون والحجم كما هي.
+		var dl := UI.lbl(when, 28, UI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
+		dl.text_direction = Control.TEXT_DIRECTION_LTR
+		rc.add_child(dl)
 		rc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hb.add_child(rc)
 		hb.add_child(badge)

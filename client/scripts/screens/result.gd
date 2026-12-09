@@ -40,7 +40,17 @@ func _setup(_a: Dictionary) -> void:
 	var names := {}
 	for p in Net.match_state.get("players", []):
 		names[str(p.id)] = str(p.displayName)
-	body.add_child(Crown.new())
+	# W5 (Q4): التاج للفوز المُحرَز باللعب فقط. الخسارة والانسحاب بنفس الهيكل
+	# ونبرة هادئة وبلا تاج. إشارة الانسحاب الموثوقة هي علامة QUIT في الحمولة
+	# نفسها (الخادم يضعها لمقعد المنسحب في finishBySide) — لا نص winReason:
+	# قيمه الحقيقية عربية حرة («انسحاب <اسم>» / «وصل لنقاط الهدف …») فلا
+	# تطابق مفاتيح إنجليزية أبدًا، والفوز بانسحاب الخصم له QUIT في الحمولة.
+	var withdrawal := false
+	for p in r.get("players", []):
+		if str(p.result) == "QUIT":
+			withdrawal = true
+	if win and not withdrawal:
+		body.add_child(Crown.new())
 	body.add_child(UI.lbl(("فزتم!" if pc == 4 else "فزت!") if win else "انتهت المباراة", 96, UI.GOLD_L if win else UI.IVORY, HORIZONTAL_ALIGNMENT_CENTER, true))
 	var partner := ""
 	if win and pc == 4:
@@ -59,7 +69,8 @@ func _setup(_a: Dictionary) -> void:
 			us = int(p.finalScore)
 		else:
 			them = int(p.finalScore)
-	var sc := UI.card()
+	# W5: بطاقة النتيجة على UI.card_panel المشترك (الهوية الموحدة).
+	var sc := UI.card_panel("standard")
 	var sr := UI.hbox(12)
 	sc.add_child(sr)
 	# T1: التشغيل الوحيد المسموح من هذه الشاشة — بنفس مفتاح نافذة النهاية.
@@ -81,7 +92,7 @@ func _setup(_a: Dictionary) -> void:
 	# سجل الجولات
 	var rounds: Array = r.get("rounds", [])
 	if rounds.size() > 0:
-		var lc := UI.card()
+		var lc := UI.card_panel("standard")
 		var lv := UI.vbox(6)
 		lc.add_child(lv)
 		lv.add_child(UI.lbl("سجل الجولات", 32, UI.GOLD_L, HORIZONTAL_ALIGNMENT_RIGHT, true))

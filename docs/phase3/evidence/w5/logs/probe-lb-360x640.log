@@ -1,0 +1,30 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:247)
+
+W5|lb|boot|PASS|session -> home as qa
+W5|lb|lb:fetch|PASS|independent fetch ok
+W5|lb|lb:rows-count|PASS|screen rows=1 server players=1
+W5|lb|lb:ordering|PASS|screen order == server order (rank/name/wins), 1 rows
+W5|lb|lb:me-row-present|PASS|
+W5|lb|lb:me-highlight|PASS|border=(0.9137, 0.7412, 0.4078, 1) bg=(0.8392, 0.6314, 0.2392, 0.15)
+W5|lb|lb:footer-absent-consistent|PASS|my rank=1 (<=50) - no footer, as coded
+W5|lb|lb:footer-rank>50|NCOVERED|staged account ranks <=50; the >50 footer branch is code-preserved but not exercised with server data
+W5|lb|lb:R10-name|PASS|name cols=672..813 right=812 gap=-1
+W5|lb|touch:leaderboard|PASS|controls=5 sub48=0 overlaps=0 (touch.gd convention, wdp=360 vw=1080)
+W5 SUMMARY mode=lb size=360x640 checks=9 fails=0
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2284)

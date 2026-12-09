@@ -23,7 +23,9 @@ func _load() -> void:
 		body.add_child(UI.empty_state("empty", "لا يوجد متصدرون بعد. العب مباراة لتظهر في الترتيب."))
 		return
 	for p in players:
-		var c := PanelContainer.new()
+		# W5: حاوية الصف من UI.card_panel المشترك؛ ألوان الحالة (تمييز «أنا»/
+		# المراكز الثلاثة) تجاوز بيانات بنفس القيم كما هي.
+		var c := UI.card_panel("standard")
 		var me: bool = p.isMe
 		var rank := int(p.rank)
 		var border := UI.GOLD_L if me else (UI.GOLD if rank <= 3 else Color(UI.GOLD, 0.25))
