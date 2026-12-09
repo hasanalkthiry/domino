@@ -1,0 +1,125 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:247)
+
+TOUCH|home|Button|العب الحين|944x144@68,509|dp360=54.9|dp411=54.8|ok
+TOUCH|home|Button|+ إنشاء غرفة|323x190@717,693|dp360=72.5|dp411=72.3|ok
+TOUCH|home|Button|# انضمام بكود|323x190@378,693|dp360=72.5|dp411=72.3|ok
+TOUCH|home|Button|♟ الأصدقاء|322x190@40,693|dp360=72.5|dp411=72.3|ok
+TOUCH|home|Button|إحصائياتي|492x144@548,981|dp360=54.9|dp411=54.8|ok
+TOUCH|home|Button|سجلّ المباريات|492x144@40,981|dp360=54.9|dp411=54.8|ok
+TOUCH|home|Button|ملفي|492x144@548,1147|dp360=54.9|dp411=54.8|ok
+TOUCH|home|Button|الإعدادات|492x144@40,1147|dp360=54.9|dp411=54.8|ok
+TOUCH|home|Button|الرئيسية|184x144@828,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|home|Button|الأصدقاء|184x144@638,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|home|Button|المتصدرون|184x144@448,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|home|Button|حسابي|184x144@258,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|home|Button|الإعدادات|184x144@68,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|profile|Button|المعرّف  021876   نسخ|520x144@284,484|dp360=54.9|dp411=54.8|ok
+TOUCH|profile|Button|السجل الكامل|491x144@549,1615|dp360=54.9|dp411=54.8|ok
+TOUCH|profile|Button|الإحصائيات|491x144@48,1615|dp360=54.9|dp411=54.8|ok
+TOUCH|profile|LineEdit||992x144@48,1850|dp360=54.9|dp411=54.8|ok
+TOUCH|profile|Button|حفظ الاسم|992x144@48,2016|dp360=54.9|dp411=54.8|ok
+TOUCH|profile|Button|الرئيسية|184x144@828,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|profile|Button|الأصدقاء|184x144@638,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|profile|Button|المتصدرون|184x144@448,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|profile|Button|حسابي|184x144@258,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|profile|Button|الإعدادات|184x144@68,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|stats|Button|رجوع|220x144@820,70|dp360=54.9|dp411=54.8|ok
+TOUCH|history|Button|رجوع|220x144@820,70|dp360=54.9|dp411=54.8|ok
+TOUCH|settings|CenterContainer||144x144@846,279|dp360=54.9|dp411=54.8|ok
+TOUCH|settings|CenterContainer||144x144@846,455|dp360=54.9|dp411=54.8|ok
+TOUCH|settings|Button|المحظورون|900x144@90,901|dp360=54.9|dp411=54.8|ok
+TOUCH|settings|Button|الخصوصية والشروط|900x144@90,1077|dp360=54.9|dp411=54.8|ok
+TOUCH|settings|Button|الرئيسية|184x144@828,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|settings|Button|الأصدقاء|184x144@638,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|settings|Button|المتصدرون|184x144@448,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|settings|Button|حسابي|184x144@258,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|settings|Button|الإعدادات|184x144@68,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|blocked|Button|رجوع|220x144@820,70|dp360=54.9|dp411=54.8|ok
+TOUCH|friends|LineEdit||688x144@312,208|dp360=54.9|dp411=54.8|ok
+TOUCH|friends|Button|إضافة|220x144@80,208|dp360=54.9|dp411=54.8|ok
+TOUCH|friends|Button|الرئيسية|184x144@828,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|friends|Button|الأصدقاء|184x144@638,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|friends|Button|المتصدرون|184x144@448,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|friends|Button|حسابي|184x144@258,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|friends|Button|الإعدادات|184x144@68,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|join|Button|رجوع|220x144@820,70|dp360=54.9|dp411=54.8|ok
+TOUCH|join|LineEdit||904x148@88,335|dp360=56.5|dp411=56.3|ok
+TOUCH|join|Button|انضم|446x144@546,497|dp360=54.9|dp411=54.8|ok
+TOUCH|join|Button|لصق|446x144@88,497|dp360=54.9|dp411=54.8|ok
+TOUCH|join|Button|تحديث|170x144@40,701|dp360=54.9|dp411=54.8|ok
+TOUCH|join|Button|لعب سريع Classic|494x144@546,943|dp360=54.9|dp411=54.8|ok
+TOUCH|join|Button|لعب سريع Block|494x144@40,943|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|رجوع|220x144@820,70|dp360=54.9|dp411=54.8|ok
+TOUCH|create|LineEdit||1000x144@40,307|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|Classic|215x144@797,546|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|Block|216x144@575,546|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|2|215x144@290,546|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|4|216x144@68,546|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|20|172x144@822,799|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|50|172x144@638,799|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|100|172x144@454,799|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|150|172x144@270,799|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|200|172x144@86,799|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|250|172x144@822,955|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|300|172x144@638,955|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|350|172x144@454,955|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|400|172x144@270,955|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|450|172x144@86,955|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|500|172x144@454,1111|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|بلا|231x144@781,1350|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|20 ث|232x144@543,1350|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|30 ث|231x144@306,1350|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|60 ث|232x144@68,1350|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|+|144x144@868,1552|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|−|144x144@68,1552|dp360=54.9|dp411=54.8|ok
+TOUCH|create|CenterContainer||144x144@868,1754|dp360=54.9|dp411=54.8|ok
+TOUCH|create|Button|إنشاء الغرفة  +|1000x144@40,2005|dp360=54.9|dp411=54.8|ok
+TOUCH|leaderboard|Button|الرئيسية|184x144@828,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|leaderboard|Button|الأصدقاء|184x144@638,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|leaderboard|Button|المتصدرون|184x144@448,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|leaderboard|Button|حسابي|184x144@258,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|leaderboard|Button|الإعدادات|184x144@68,2196|dp360=54.9|dp411=54.8|ok
+TOUCH|login|Button|المتابعة بحساب Google|984x144@48,2034|dp360=54.9|dp411=54.8|ok
+TOUCH|lobby|Button|نسخ|190x158@822,196|dp360=60.3|dp411=60.1|ok
+TOUCH|lobby|Button|دعوة صديق|494x144@546,955|dp360=54.9|dp411=54.8|ok
+TOUCH|lobby|Button|نسخ رابط الدعوة|494x144@40,955|dp360=54.9|dp411=54.8|ok
+TOUCH|lobby|Button|أحسنت!|158x144@882,1186|dp360=54.9|dp411=54.8|ok
+TOUCH|lobby|Button|لعبة حلوة|172x144@700,1186|dp360=54.9|dp411=54.8|ok
+TOUCH|lobby|Button|استعجل شوي|221x144@469,1186|dp360=54.9|dp411=54.8|ok
+TOUCH|lobby|Button|مرة ثانية؟|170x144@289,1186|dp360=54.9|dp411=54.8|ok
+TOUCH|lobby|Button|شكراً|144x144@135,1186|dp360=54.9|dp411=54.8|ok
+TOUCH|lobby|Button|بدء المباراة|1000x144@40,1350|dp360=54.9|dp411=54.8|ok
+TOUCH|lobby|Button|مغادرة الغرفة|1000x144@40,1514|dp360=54.9|dp411=54.8|ok
+TOUCH|match|Button|خروج|170x147@886,24|dp360=56.1|dp411=55.9|ok
+TOUCH|match|Button|دردشة|144x144@912,1888|dp360=54.9|dp411=54.8|ok
+TOUCH|match|Button|رموز تعبيرية|144x144@756,1888|dp360=54.9|dp411=54.8|ok
+TOUCH|match|Button|اسحب (14)|354x144@390,1888|dp360=54.9|dp411=54.8|ok
+TOUCH|match|Button|مرّر الدور|354x144@24,1888|dp360=54.9|dp411=54.8|ok
+TOUCH|match|TileView||136x272@40,2042|dp360=51.9|dp411=51.8|ok
+TOUCH|match|TileView||136x272@184,2042|dp360=51.9|dp411=51.8|ok
+TOUCH|match|TileView||136x272@328,2042|dp360=51.9|dp411=51.8|ok
+TOUCH|match|TileView||136x272@472,2042|dp360=51.9|dp411=51.8|ok
+TOUCH|match|TileView||136x272@616,2042|dp360=51.9|dp411=51.8|ok
+TOUCH|match|TileView||136x272@760,2042|dp360=51.9|dp411=51.8|ok
+TOUCH|match|TileView||136x272@904,2042|dp360=51.9|dp411=51.8|ok
+PERF|match|fps=33|mem_static=68.1MB|objects=1887|draw_calls=118
+TOUCH SUMMARY controls=102 under_48dp_at_360=0 overlaps=0
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2284)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:604)

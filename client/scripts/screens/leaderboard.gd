@@ -10,16 +10,17 @@ func _setup(_a: Dictionary) -> void:
 
 func _load() -> void:
 	UI.clear(body)
-	body.add_child(UI.lbl("جارٍ التحميل…", 34, UI.MUTED))
+	# W1: حالات التحميل/الخطأ/الفراغ عبر UI.empty_state (نفس النصوص؛ زر إعادة المحاولة كما هو).
+	body.add_child(UI.empty_state("loading", "جارٍ التحميل…"))
 	var r := await Net.req("leaderboard")
 	UI.clear(body)
 	if not r.ok:
-		body.add_child(UI.lbl(r.error, 34, UI.RED))
+		body.add_child(UI.empty_state("error", r.error))
 		body.add_child(UI.btn("إعادة المحاولة", _load, "secondary"))
 		return
 	var players: Array = r.data.players
 	if players.is_empty():
-		body.add_child(UI.lbl("لا يوجد متصدرون بعد. العب مباراة لتظهر في الترتيب.", 36, UI.MUTED))
+		body.add_child(UI.empty_state("empty", "لا يوجد متصدرون بعد. العب مباراة لتظهر في الترتيب."))
 		return
 	for p in players:
 		var c := PanelContainer.new()

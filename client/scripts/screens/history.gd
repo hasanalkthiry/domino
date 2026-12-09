@@ -1,16 +1,16 @@
 extends Screen
 func _setup(_a: Dictionary) -> void:
 	title_label.text = "سجلّ المباريات"
-	var l := UI.lbl("جارٍ التحميل…", 36, UI.MUTED)
-	body.add_child(l)
+	# W1: حالات التحميل/الخطأ/الفراغ عبر UI.empty_state (نفس النصوص حرفيًا).
+	body.add_child(UI.empty_state("loading", "جارٍ التحميل…"))
 	var r := await Net.req("history")
 	UI.clear(body)
 	if not r.ok:
-		body.add_child(UI.lbl(r.error, 36, UI.RED))
+		body.add_child(UI.empty_state("error", r.error))
 		return
 	var ms: Array = r.data.matches
 	if ms.is_empty():
-		body.add_child(UI.lbl("لا توجد مباريات منتهية بعد. العب أول مباراة!", 38, UI.MUTED))
+		body.add_child(UI.empty_state("empty", "لا توجد مباريات منتهية بعد. العب أول مباراة!"))
 		return
 	for m in ms:
 		var res := str(m.get("result", ""))

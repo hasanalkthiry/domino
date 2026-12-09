@@ -4,7 +4,7 @@ func _init() -> void:
 	show_back = false
 
 func _section(t: String) -> void:
-	body.add_child(UI.lbl(t, 28, UI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
+	body.add_child(UI.section_label(t, 28))
 
 func _group() -> VBoxContainer:
 	var c := PanelContainer.new()
@@ -23,37 +23,15 @@ func _pad(n: Control) -> Control:
 	m.add_child(n)
 	return m
 
-func _switch(on: bool, cb: Callable) -> Button:
-	var sw := Button.new()
-	sw.toggle_mode = true
-	sw.custom_minimum_size = Vector2(120, 64)
-	sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var off := UI.box(Color(0.08, 0.07, 0.05, 1), 32, Color(0.84, 0.63, 0.24, 0.35), 2)
-	var onb := UI.box(Color(0.12, 0.42, 0.30, 1), 32, Color(0.30, 0.68, 0.48, 0.8), 2)
-	for k in ["normal", "hover", "focus"]:
-		sw.add_theme_stylebox_override(k, off)
-	for k in ["pressed", "hover_pressed"]:
-		sw.add_theme_stylebox_override(k, onb)
-	sw.text = "●"
-	sw.add_theme_font_size_override("font_size", 40)
-	for k in ["font_color", "font_hover_color"]:
-		sw.add_theme_color_override(k, UI.MUTED)
-	for k in ["font_pressed_color", "font_hover_pressed_color"]:
-		sw.add_theme_color_override(k, UI.GOLD_L)
-	sw.button_pressed = on
-	sw.alignment = HORIZONTAL_ALIGNMENT_RIGHT if on else HORIZONTAL_ALIGNMENT_LEFT
-	sw.toggled.connect(func(v):
-		sw.alignment = HORIZONTAL_ALIGNMENT_RIGHT if v else HORIZONTAL_ALIGNMENT_LEFT
-		cb.call(v))
-	return sw
-
+# W1: حُذفت دالة المفتاح المحلية — UI.switch المشترك بديلها (مسار موحّد
+# 130x70 كما في create_room، وكان هنا 120x64/خط 40؛ موثّق في W1_COMPONENTS).
 func _toggle_row(g: VBoxContainer, title: String, sub: String, on: bool, cb: Callable) -> void:
 	var h := UI.hbox(14)
 	var col := UI.vbox(2)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_child(UI.lbl(title, 38, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT, true))
 	col.add_child(UI.lbl(sub, 26, UI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
-	h.add_child(UI.hit_wrap(_switch(on, cb)))
+	h.add_child(UI.switch(on, cb))
 	h.add_child(col)
 	g.add_child(_pad(h))
 
@@ -78,13 +56,8 @@ func _setup(_a: Dictionary) -> void:
 	_toggle_row(g, "الاهتزاز", "عند وضع الحجر ودورك", Fx.haptic_on, func(v): Fx.haptic_on = v; Fx.save(); Fx.buzz(60))
 	var vh := UI.vbox(6)
 	vh.add_child(UI.lbl("مستوى الصوت", 32, UI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
-	var sl := HSlider.new()
-	sl.min_value = 0.1
-	sl.max_value = 1.0
-	sl.step = 0.05
-	sl.value = Fx.volume
-	sl.custom_minimum_size = Vector2(0, 56)
-	sl.value_changed.connect(func(x): Fx.volume = x; Fx.save())
+	# W1: UI.slider المشترك (نفس الدلالات 0.1..1.0/0.05)؛ موقع drag_ended كما هو.
+	var sl := UI.slider(Fx.volume, func(x): Fx.volume = x; Fx.save())
 	sl.drag_ended.connect(func(_c): Fx.play("place"))
 	vh.add_child(sl)
 	g.add_child(_pad(vh))

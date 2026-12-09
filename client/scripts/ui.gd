@@ -318,3 +318,316 @@ static func avatar(name: String, size := 96, bg := FELT, border := GOLD) -> Cont
 	l.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	p.add_child(l)
 	return p
+
+# =====================================================================
+# W1 — مكتبة المكونات المشتركة (إضافة فقط؛ لا تعديل على أي دالة سابقة).
+# كل القيم الأسلوبية منسوخة من التنفيذات الحالية داخل الشاشات لضمان
+# التطابق البصري عند التبنّي (سجل القبول: docs/phase3/W1_COMPONENTS.md).
+# =====================================================================
+
+## سلم الكتابة المقاس من شاشة المباراة المقبولة (match.gd — استدعاءات UI.lbl):
+## 72 عنوان البطاقة الكبير (:220)، 44 حرف الأفاتار (:327)، 40 المؤقت (:79)،
+## 36 التلميح (:177)، 34 أعلى/مخزون/شارة/دردشة (:62,:148,:160,:679)،
+## 28 الشارة/الاسم (:160,:703)، 26 الجولة/النقاط الفرعية (:124,:344)،
+## 22 الفريق/النقاط المصغرة (:708,:715).
+const FS_HERO := 72
+const FS_AVATAR := 44
+const FS_TIMER := 40
+const FS_BODY := 36
+const FS_LABEL := 34
+const FS_SMALL := 28
+const FS_META := 26
+const FS_TINY := 22
+
+static func type_scale() -> Dictionary:
+	return {
+		"hero": FS_HERO, "avatar": FS_AVATAR, "timer": FS_TIMER,
+		"body": FS_BODY, "label": FS_LABEL, "small": FS_SMALL,
+		"meta": FS_META, "tiny": FS_TINY,
+	}
+
+## عنوان قسم — مطابق حرفيًا لعناوين أقسام create_room الحالية
+## (lbl بالحجم 30 ولون MUTED ومحاذاة RIGHT). إصلاح RTL المركزي (W2) سيغيّر
+## lbl نفسه لاحقًا، لا هذه الدالة.
+static func section_label(text: String, size := 30) -> Label:
+	return lbl(text, size, MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
+
+## بطاقة لوحة بأربعة أنماط:
+## standard = بطاقة profile/settings الحالية؛ featured = panel_box بحد ذهبي؛
+## selected = خلفية PANEL2 بحد GOLD كامل؛ empty = خلفية داكنة شفافة بحد LINE_SOFT.
+static func card_panel(variant := "standard") -> PanelContainer:
+	var p := PanelContainer.new()
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	match variant:
+		"featured":
+			p.add_theme_stylebox_override("panel", panel_box(32, Color(GOLD, 0.45), 2))
+		"selected":
+			p.add_theme_stylebox_override("panel", box(PANEL2, 30, GOLD, 3))
+		"empty":
+			p.add_theme_stylebox_override("panel", box(Color(0, 0, 0, 0.25), 30, LINE_SOFT, 2))
+		_:
+			p.add_theme_stylebox_override("panel", box(Color(0.12, 0.10, 0.07, 0.95), 30, Color(0.84, 0.63, 0.24, 0.3), 2))
+	return p
+
+## مفتاح تبديل موحّد من create_room._privacy_card و settings._switch:
+## المسار 130x70 (مقاس create_room؛ كان settings يستخدم 120x64 وخط 40 —
+## التوحيد موثّق في W1_COMPONENTS)، ملفوف بـ hit_wrap فتكون منطقة اللمس ≥144.
+## لا Fx.tap هنا: المستدعي يحتفظ برجعته الصوتية كما هي اليوم تمامًا.
+static func switch(on: bool, cb: Callable) -> Control:
+	var sw := Button.new()
+	sw.toggle_mode = true
+	sw.custom_minimum_size = Vector2(130, 70)
+	sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var track_off := box(Color(0.08, 0.07, 0.05, 1), 35, Color(0.84, 0.63, 0.24, 0.35), 2)
+	var track_on := box(Color(0.12, 0.42, 0.30, 1), 35, Color(0.30, 0.68, 0.48, 0.8), 2)
+	for st in ["normal", "hover", "focus"]:
+		sw.add_theme_stylebox_override(st, track_off)
+	for st in ["pressed", "hover_pressed"]:
+		sw.add_theme_stylebox_override(st, track_on)
+	sw.text = "●"
+	sw.add_theme_font_size_override("font_size", 44)
+	sw.add_theme_color_override("font_color", MUTED)
+	sw.add_theme_color_override("font_hover_color", MUTED)
+	sw.add_theme_color_override("font_pressed_color", GOLD_L)
+	sw.add_theme_color_override("font_hover_pressed_color", GOLD_L)
+	sw.button_pressed = on
+	sw.alignment = HORIZONTAL_ALIGNMENT_RIGHT if on else HORIZONTAL_ALIGNMENT_LEFT
+	sw.toggled.connect(func(v: bool):
+		sw.alignment = HORIZONTAL_ALIGNMENT_RIGHT if v else HORIZONTAL_ALIGNMENT_LEFT
+		cb.call(v))
+	return hit_wrap(sw)
+
+## أسلوب أزرار الشريط المقطعي (منسوخ من create_room._seg_style).
+static func seg_style(b: Button, r: int) -> void:
+	var off := box(Color(0, 0, 0, 0), r)
+	b.add_theme_stylebox_override("normal", off)
+	b.add_theme_stylebox_override("hover", off)
+	b.add_theme_stylebox_override("focus", off)
+	var on := box(GOLD_L, r)
+	on.shadow_color = Color(0, 0, 0, 0.45)
+	on.shadow_size = 8
+	on.shadow_offset = Vector2(0, 4)
+	b.add_theme_stylebox_override("pressed", on)
+	b.add_theme_stylebox_override("hover_pressed", on)
+	b.add_theme_color_override("font_color", MUTED)
+	b.add_theme_color_override("font_hover_color", MUTED)
+	b.add_theme_color_override("font_pressed_color", Color("1a1408"))
+	b.add_theme_color_override("font_hover_pressed_color", Color("1a1408"))
+
+## شريط مقاطع (منسوخ من create_room._seg): عنوان + مسار داكن + أزرار متبادلة.
+## opts: [[نص, قيمة], ...]. الضغط يُطلق Fx.tap() مرة واحدة ثم cb بالقيمة —
+## مطابق لموقعي الاستدعاء الحاليين (_seg و_target_chips كلٌّ ينقر مرة).
+static func segmented(label: String, opts: Array, default_idx: int, cb: Callable, font_size := 0) -> Control:
+	var col := vbox(8)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(lbl(label, 30, MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
+	var track := PanelContainer.new()
+	track.add_theme_stylebox_override("panel", box(Color(0, 0, 0, 0.55), 30, Color(0.84, 0.63, 0.24, 0.35), 2))
+	var row := hbox(6)
+	track.add_child(row)
+	var grp := ButtonGroup.new()
+	for i in opts.size():
+		var o: Array = opts[i]
+		var b := Button.new()
+		b.text = o[0]
+		b.toggle_mode = true
+		b.button_group = grp
+		b.custom_minimum_size = Vector2(0, TOUCH)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", font_size if font_size > 0 else (34 if opts.size() <= 2 else 28))
+		seg_style(b, 24)
+		b.button_pressed = (i == default_idx)
+		var val: String = o[1]
+		b.pressed.connect(func(): Fx.tap(); cb.call(val))
+		row.add_child(b)
+	col.add_child(track)
+	return col
+
+## رقائق متدفقة (منسوخة من create_room._target_chips): opts قيم صحيحة،
+## والرجعة تستلم القيمة المضغوطة. Fx.tap() مرة واحدة عند الضغط كما اليوم.
+static func chip_flow(opts: Array, default_idx: int, cb: Callable) -> Control:
+	var g := HFlowContainer.new()
+	g.add_theme_constant_override("h_separation", 12)
+	g.add_theme_constant_override("v_separation", 12)
+	g.alignment = FlowContainer.ALIGNMENT_CENTER
+	var grp := ButtonGroup.new()
+	for i in opts.size():
+		var t: int = int(opts[i])
+		var b := Button.new()
+		b.text = str(t)
+		b.toggle_mode = true
+		b.button_group = grp
+		b.custom_minimum_size = Vector2(172, TOUCH)
+		b.add_theme_font_size_override("font_size", 32)
+		var off := box(Color(0.23, 0.17, 0.08, 0.9), 42, Color(0.84, 0.63, 0.24, 0.45), 2)
+		b.add_theme_stylebox_override("normal", off)
+		b.add_theme_stylebox_override("hover", off)
+		b.add_theme_stylebox_override("focus", off)
+		var on := box(GOLD_L, 42)
+		on.shadow_color = Color(0, 0, 0, 0.45)
+		on.shadow_size = 8
+		on.shadow_offset = Vector2(0, 4)
+		b.add_theme_stylebox_override("pressed", on)
+		b.add_theme_stylebox_override("hover_pressed", on)
+		b.add_theme_color_override("font_color", GOLD_L)
+		b.add_theme_color_override("font_hover_color", GOLD_L)
+		b.add_theme_color_override("font_pressed_color", Color("1a1408"))
+		b.add_theme_color_override("font_hover_pressed_color", Color("1a1408"))
+		b.button_pressed = (i == default_idx)
+		var val: int = t
+		b.pressed.connect(func(): Fx.tap(); cb.call(val))
+		g.add_child(b)
+	return g
+
+## بلاطة إحصائية (منسوخة من profile._tile): قيمة ذهبية 50 عريضة + تسمية 24،
+## داخل card_panel standard بحاشية 12.
+static func stat_tile(val: String, cap: String) -> Control:
+	var v := vbox(2)
+	var a := lbl(val, 50, GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
+	a.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var b := lbl(cap, 24, MUTED)
+	b.autowrap_mode = TextServer.AUTOWRAP_OFF
+	v.add_child(a)
+	v.add_child(b)
+	var t := card_panel("standard")
+	var m := MarginContainer.new()
+	for k in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + k, 12)
+	m.add_child(v)
+	t.add_child(m)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return t
+
+## صف قائمة (نمط Screen.row_card لكن على card_panel standard): hbox(18)،
+## وكل Label طفل يتمدد أفقيًا.
+static func list_row(children: Array) -> PanelContainer:
+	var c := card_panel("standard")
+	var h := hbox(18)
+	c.add_child(h)
+	for x in children:
+		if x is Label:
+			(x as Label).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(x)
+	return c
+
+## حقل سطر واحد: مطابق تمامًا لـ edit().
+static func field(placeholder: String, max_len := 40) -> LineEdit:
+	return edit(placeholder, max_len)
+
+## حقل نص متعدد الأسطر بأسلوب report.details الحالي + حد أقصى مفروض برمجيًا
+## (TextEdit بلا خاصية max_length في Godot 4).
+static func field_area(placeholder: String, max_len := 500) -> TextEdit:
+	var e := TextEdit.new()
+	e.placeholder_text = placeholder
+	e.custom_minimum_size = Vector2(0, TOUCH)
+	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	e.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	e.add_theme_stylebox_override("normal", box(Color(0, 0, 0, 0.45), 24, GOLD, 2))
+	e.add_theme_stylebox_override("focus", box(Color(0, 0, 0, 0.55), 24, GOLD_L, 3))
+	e.add_theme_color_override("font_color", IVORY)
+	e.add_theme_color_override("font_placeholder_color", MUTED)
+	e.add_theme_color_override("caret_color", GOLD)
+	e.set_meta("max_len", max_len)
+	e.text_changed.connect(func():
+		var ml: int = int(e.get_meta("max_len", 500))
+		if e.text.length() > ml:
+			var col := e.get_caret_column()
+			e.text = e.text.substr(0, ml)
+			e.set_caret_line(e.get_line_count() - 1)
+			e.set_caret_column(mini(col, ml)))
+	return e
+
+## حالة خطأ بصرية للحقول: حد DANGER بسماكة 3 عند التفعيل، واستعادة الأسلوب
+## القياسي عند الإلغاء. لا يغيّر أي سلوك أو تحقق.
+static func set_field_error(e: Control, on: bool) -> void:
+	e.set_meta("err_on", on)
+	if on:
+		e.add_theme_stylebox_override("normal", box(Color(0, 0, 0, 0.45), 24, DANGER, 3))
+	else:
+		e.add_theme_stylebox_override("normal", box(Color(0, 0, 0, 0.45), 24, GOLD, 2))
+
+## شريط تقدم بأسلوب profile الحالي حرفيًا (خلفية داكنة بحد ذهبي خفيف، ملء GOLD_L).
+static func progress_bar(value: float, maxv: float) -> ProgressBar:
+	var pb := ProgressBar.new()
+	pb.min_value = 0
+	pb.max_value = maxv
+	pb.value = value
+	pb.custom_minimum_size = Vector2(0, 26)
+	pb.show_percentage = false
+	pb.add_theme_stylebox_override("background", box(Color(0, 0, 0, 0.6), 13, Color(0.84, 0.63, 0.24, 0.35), 2))
+	pb.add_theme_stylebox_override("fill", box(GOLD_L, 13))
+	return pb
+
+static var _grabber_tex: Texture2D
+
+static func _grabber_icon() -> Texture2D:
+	if _grabber_tex != null:
+		return _grabber_tex
+	const S := 36
+	var img := Image.create(S, S, false, Image.FORMAT_RGBA8)
+	for y in range(S):
+		for x in range(S):
+			var d := Vector2(x - S / 2.0 + 0.5, y - S / 2.0 + 0.5).length()
+			if d <= 15.0:
+				img.set_pixel(x, y, GOLD_L)
+			elif d <= 17.5:
+				img.set_pixel(x, y, GOLD600)
+	_grabber_tex = ImageTexture.create_from_image(img)
+	return _grabber_tex
+
+## منزلق مستوى الصوت (دلالات settings): 0.1..1.0 بخطوة 0.05 وارتفاع 56 على الأقل.
+## drag_ended يبقى للمستدعي (موقع Fx.play("place") في settings لا يتحرك).
+static func slider(value: float, cb: Callable) -> HSlider:
+	var sl := HSlider.new()
+	sl.min_value = 0.1
+	sl.max_value = 1.0
+	sl.step = 0.05
+	sl.value = value
+	sl.custom_minimum_size = Vector2(0, 56)
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var track := box(Color(0, 0, 0, 0.55), 8, LINE_SOFT, 2)
+	track.content_margin_left = 0
+	track.content_margin_right = 0
+	track.content_margin_top = 9
+	track.content_margin_bottom = 9
+	sl.add_theme_stylebox_override("slider", track)
+	var ga := box(GOLD, 8)
+	ga.content_margin_left = 0
+	ga.content_margin_right = 0
+	ga.content_margin_top = 9
+	ga.content_margin_bottom = 9
+	sl.add_theme_stylebox_override("grabber_area", ga)
+	var gah := box(GOLD_L, 8)
+	gah.content_margin_left = 0
+	gah.content_margin_right = 0
+	gah.content_margin_top = 9
+	gah.content_margin_bottom = 9
+	sl.add_theme_stylebox_override("grabber_area_highlight", gah)
+	sl.add_theme_icon_override("grabber", _grabber_icon())
+	sl.add_theme_icon_override("grabber_highlight", _grabber_icon())
+	sl.value_changed.connect(func(x: float): cb.call(x))
+	return sl
+
+## حالة فراغ/تحميل/خطأ: أيقونة + عنوان + سطر فرعي اختياري، بلا أزرار
+## (أزرار إعادة المحاولة إضافة وظيفية لوحدة لاحقة — موثّق في W1_COMPONENTS).
+static func empty_state(kind: String, title: String, sub := "") -> Control:
+	var icon_kind := "chat"
+	match kind:
+		"loading":
+			icon_kind = "refresh"
+		"error":
+			icon_kind = "flag"
+	var v := vbox(14)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	var ic := ActionIcon.new(icon_kind)
+	ic.custom_minimum_size = Vector2(96, 96)
+	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(ic)
+	var t := lbl(title, 34, IVORY, HORIZONTAL_ALIGNMENT_CENTER)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(t)
+	if sub != "":
+		var s := lbl(sub, 28, MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+		s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_child(s)
+	return v

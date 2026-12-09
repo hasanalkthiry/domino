@@ -31,14 +31,5 @@ func _setup(_a: Dictionary) -> void:
 	grid.add_theme_constant_override("v_separation", 20)
 	body.add_child(grid)
 	for row in rows:
-		var t := PanelContainer.new()
-		t.add_theme_stylebox_override("panel", UI.box(UI.PANEL, 28, Color(UI.GOLD, 0.3), 2))
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var tv := UI.vbox(2)
-		var a := UI.lbl(str(row[1]), 60, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
-		a.autowrap_mode = TextServer.AUTOWRAP_OFF
-		var b := UI.lbl(str(row[0]), 30, UI.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
-		tv.add_child(a)
-		tv.add_child(b)
-		t.add_child(tv)
-		grid.add_child(t)
+		# W1: UI.stat_tile المشترك (القيم والتسميات كما هي؛ الأسلوب موحّد مع profile).
+		grid.add_child(UI.stat_tile(str(row[1]), str(row[0])))

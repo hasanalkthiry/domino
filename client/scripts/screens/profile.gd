@@ -15,16 +15,8 @@ func _card(inner: Control, pad := 18) -> Control:
 	return c
 
 func _tile(val: String, cap: String) -> Control:
-	var v := UI.vbox(2)
-	var a := UI.lbl(val, 50, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
-	a.autowrap_mode = TextServer.AUTOWRAP_OFF
-	var b := UI.lbl(cap, 24, UI.MUTED)
-	b.autowrap_mode = TextServer.AUTOWRAP_OFF
-	v.add_child(a)
-	v.add_child(b)
-	var t := _card(v, 12)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return t
+	# W1: UI.stat_tile المشترك (نفس القيم 50/24 ونفس بطاقة _card بحاشية 12).
+	return UI.stat_tile(val, cap)
 
 func _setup(_a: Dictionary) -> void:
 	title_label.text = "الملف الشخصي"
@@ -54,15 +46,8 @@ func _setup(_a: Dictionary) -> void:
 	top.add_child(ll)
 	top.add_child(xl)
 	lv.add_child(top)
-	var pb := ProgressBar.new()
-	pb.min_value = 0
-	pb.max_value = 250
-	pb.value = xp % 250
-	pb.custom_minimum_size = Vector2(0, 26)
-	pb.show_percentage = false
-	pb.add_theme_stylebox_override("background", UI.box(Color(0, 0, 0, 0.6), 13, Color(0.84, 0.63, 0.24, 0.35), 2))
-	pb.add_theme_stylebox_override("fill", UI.box(UI.GOLD_L, 13))
-	lv.add_child(pb)
+	# W1: UI.progress_bar المشترك (نفس الأسلوب حرفيًا).
+	lv.add_child(UI.progress_bar(xp % 250, 250))
 	body.add_child(_card(lv))
 	var played := int(st.get("matchesPlayed", 0))
 	var wins := int(st.get("wins", 0))
@@ -88,10 +73,8 @@ func _setup(_a: Dictionary) -> void:
 		info.add_child(UI.lbl("%s · %s" % ["Block" if str(m.mode) == "block" else "Classic Draw", ("فريقان" if str(m.get("layout", "")) == "2v2" else "لاعبان")], 26, UI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
 		var pts := UI.lbl("%d نقطة" % int(m.get("final_score", 0)), 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_LEFT, true)
 		pts.autowrap_mode = TextServer.AUTOWRAP_OFF
-		var row := UI.hbox(12)
-		row.add_child(info)
-		row.add_child(pts)
-		body.add_child(_card(row, 14))
+		# W1: UI.list_row المشترك لصفوف آخر المباريات (يبقى _card لبطاقة المستوى/البطل).
+		body.add_child(UI.list_row([info, pts]))
 	var more := UI.hbox(10)
 	more.add_child(UI.btn("السجل الكامل", func(): app.go("history"), "secondary", 84))
 	more.add_child(UI.btn("الإحصائيات", func(): app.go("stats"), "secondary", 84))

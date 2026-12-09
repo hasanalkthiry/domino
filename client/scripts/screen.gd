@@ -118,3 +118,7 @@ func row_card(children: Array) -> PanelContainer:
 			x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(x)
 	return c
+
+## W1 (إضافة فقط): عنوان قسم عبر مصنع UI.section_label المشترك.
+func add_section(t: String, size := 30) -> void:
+	body.add_child(UI.section_label(t, size))

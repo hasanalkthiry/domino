@@ -1,0 +1,97 @@
+A6 FREEZE PROOF — W1 (2026-12-09)
+Pattern: Fx.(tap|play|buzz|play_result) in client/scripts/**/*.gd
+BEFORE = git worktree of tag phase2-accepted (0f2d6df); AFTER = W1 working tree.
+
+== Per-file CODE call-site counts (comment-only mentions excluded) ==
+file | before | after
+main.gd | 3 | 3
+screen.gd | 1 | 1
+ui.gd | 1 | 3
+screens/create_room.gd | 3 | 1
+screens/dm.gd | 1 | 1
+screens/lobby.gd | 1 | 1
+screens/match.gd | 10 | 10
+screens/result.gd | 1 | 1
+screens/settings.gd | 4 | 4
+TOTAL code sites: before 26 | after 26
+
+== Arithmetic of the only delta ==
+create_room.gd 3 -> 1: the Fx.tap() sites inside the deleted local helpers
+  _seg (pressed -> tap) and _target_chips (pressed -> tap) were removed;
+  the privacy-toggle tap remains in create_room (UI.switch callback) unchanged.
+ui.gd 1 -> 3: UI.btn tap (pre-existing) + one tap inside UI.segmented +
+  one tap inside UI.chip_flow — the same two taps, moved into the factories.
+Per-press counts are therefore IDENTICAL: segmented press = 1 tap (was 1),
+chip press = 1 tap (was 1), privacy toggle = 1 tap (was 1, same site),
+settings toggles/slider: callbacks unchanged (click/buzz(60)/place sites in
+settings.gd untouched, count 4 before and after).
+match.gd / fx.gd / win_overlay.gd / net.gd: NOT modified in W1 (see commit diff).
+CONCLUSION: A6 freeze holds — no trigger site, count, or order changed.
+
+== Full BEFORE listing ==
+tag-ref/client/scripts/main.gd:115:		Fx.play("error")
+tag-ref/client/scripts/main.gd:117:		Fx.play("msg")
+tag-ref/client/scripts/main.gd:138:			Fx.play("turn")
+tag-ref/client/scripts/screen.gd:94:			Fx.tap()
+tag-ref/client/scripts/screens/create_room.gd:59:		b.pressed.connect(func(): Fx.tap(); cb.call(val))
+tag-ref/client/scripts/screens/create_room.gd:111:		b.pressed.connect(func(): Fx.tap(); target = val)
+tag-ref/client/scripts/screens/create_room.gd:155:	sw.toggled.connect(func(on): Fx.tap(); private_room = on; sw.alignment = HORIZONTAL_ALIGNMENT_RIGHT if on else HORIZONTAL_ALIGNMENT_LEFT; _refresh())
+tag-ref/client/scripts/screens/dm.gd:62:		Fx.play("msg")
+tag-ref/client/scripts/screens/lobby.gd:180:			Fx.play("msg")
+tag-ref/client/scripts/screens/match.gd:403:			Fx.play("turn")
+tag-ref/client/scripts/screens/match.gd:404:			Fx.buzz(40)
+tag-ref/client/scripts/screens/match.gd:431:	b.pressed.connect(func(): Fx.tap(); cb.call())
+tag-ref/client/scripts/screens/match.gd:506:	Fx.tap()
+tag-ref/client/scripts/screens/match.gd:520:		Fx.play("pickup")
+tag-ref/client/scripts/screens/match.gd:534:		Fx.play("place")
+tag-ref/client/scripts/screens/match.gd:535:		Fx.buzz(25)
+tag-ref/client/scripts/screens/match.gd:604:	# T1: صوت النتيجة من هنا فقط (المالك الوحيد) — عبر Fx.play_result المُحصَّن
+tag-ref/client/scripts/screens/match.gd:606:	Fx.play_result(win, _result_sound_key())
+tag-ref/client/scripts/screens/match.gd:627:		Fx.play("draw")
+tag-ref/client/scripts/screens/match.gd:683:			Fx.play("msg")
+tag-ref/client/scripts/screens/result.gd:38:	# Fx.play_result؛ الاستدعاء هنا بنفس المفتاح يُتجاهل إن سبق التشغيل،
+tag-ref/client/scripts/screens/result.gd:66:	Fx.play_result(win, str(Net.lobby.get("code", "")) + "|" + str(Net.last_result))
+tag-ref/client/scripts/screens/settings.gd:70:	b.pressed.connect(func(): Fx.tap(); cb.call())
+tag-ref/client/scripts/screens/settings.gd:77:	_toggle_row(g, "المؤثرات الصوتية", "نقر الأحجار والتنبيهات", Fx.sound_on, func(v): Fx.sound_on = v; Fx.save(); Fx.play("click"))
+tag-ref/client/scripts/screens/settings.gd:78:	_toggle_row(g, "الاهتزاز", "عند وضع الحجر ودورك", Fx.haptic_on, func(v): Fx.haptic_on = v; Fx.save(); Fx.buzz(60))
+tag-ref/client/scripts/screens/settings.gd:88:	sl.drag_ended.connect(func(_c): Fx.play("place"))
+tag-ref/client/scripts/ui.gd:229:	b.pressed.connect(func(): Fx.tap(); cb.call())
+
+== Full AFTER listing ==
+work/friends-group/client/scripts/ui.gd:229:	b.pressed.connect(func(): Fx.tap(); cb.call())
+work/friends-group/client/scripts/ui.gd:375:## لا Fx.tap هنا: المستدعي يحتفظ برجعته الصوتية كما هي اليوم تمامًا.
+work/friends-group/client/scripts/ui.gd:418:## opts: [[نص, قيمة], ...]. الضغط يُطلق Fx.tap() مرة واحدة ثم cb بالقيمة —
+work/friends-group/client/scripts/ui.gd:441:		b.pressed.connect(func(): Fx.tap(); cb.call(val))
+work/friends-group/client/scripts/ui.gd:447:## والرجعة تستلم القيمة المضغوطة. Fx.tap() مرة واحدة عند الضغط كما اليوم.
+work/friends-group/client/scripts/ui.gd:478:		b.pressed.connect(func(): Fx.tap(); cb.call(val))
+work/friends-group/client/scripts/ui.gd:579:## drag_ended يبقى للمستدعي (موقع Fx.play("place") في settings لا يتحرك).
+work/friends-group/client/scripts/screens/create_room.gd:65:	var sw := UI.switch(private_room, func(on): Fx.tap(); private_room = on; _refresh())
+work/friends-group/client/scripts/screens/dm.gd:62:		Fx.play("msg")
+work/friends-group/client/scripts/screens/match.gd:403:			Fx.play("turn")
+work/friends-group/client/scripts/screens/match.gd:404:			Fx.buzz(40)
+work/friends-group/client/scripts/screens/match.gd:431:	b.pressed.connect(func(): Fx.tap(); cb.call())
+work/friends-group/client/scripts/screens/match.gd:506:	Fx.tap()
+work/friends-group/client/scripts/screens/match.gd:520:		Fx.play("pickup")
+work/friends-group/client/scripts/screens/match.gd:534:		Fx.play("place")
+work/friends-group/client/scripts/screens/match.gd:535:		Fx.buzz(25)
+work/friends-group/client/scripts/screens/match.gd:604:	# T1: صوت النتيجة من هنا فقط (المالك الوحيد) — عبر Fx.play_result المُحصَّن
+work/friends-group/client/scripts/screens/match.gd:606:	Fx.play_result(win, _result_sound_key())
+work/friends-group/client/scripts/screens/match.gd:627:		Fx.play("draw")
+work/friends-group/client/scripts/screens/match.gd:683:			Fx.play("msg")
+work/friends-group/client/scripts/screens/settings.gd:48:	b.pressed.connect(func(): Fx.tap(); cb.call())
+work/friends-group/client/scripts/screens/settings.gd:55:	_toggle_row(g, "المؤثرات الصوتية", "نقر الأحجار والتنبيهات", Fx.sound_on, func(v): Fx.sound_on = v; Fx.save(); Fx.play("click"))
+work/friends-group/client/scripts/screens/settings.gd:56:	_toggle_row(g, "الاهتزاز", "عند وضع الحجر ودورك", Fx.haptic_on, func(v): Fx.haptic_on = v; Fx.save(); Fx.buzz(60))
+work/friends-group/client/scripts/screens/settings.gd:61:	sl.drag_ended.connect(func(_c): Fx.play("place"))
+work/friends-group/client/scripts/screens/lobby.gd:180:			Fx.play("msg")
+work/friends-group/client/scripts/screens/result.gd:38:	# Fx.play_result؛ الاستدعاء هنا بنفس المفتاح يُتجاهل إن سبق التشغيل،
+work/friends-group/client/scripts/screens/result.gd:66:	Fx.play_result(win, str(Net.lobby.get("code", "")) + "|" + str(Net.last_result))
+work/friends-group/client/scripts/main.gd:115:		Fx.play("error")
+work/friends-group/client/scripts/main.gd:117:		Fx.play("msg")
+work/friends-group/client/scripts/main.gd:138:			Fx.play("turn")
+work/friends-group/client/scripts/screen.gd:94:			Fx.tap()
+
+== Local helpers removed (function definitions) ==
+grep 'func (_seg|_seg_style|_target_chips|_switch)' in create_room/settings AFTER:
+  (none)
+profile._tile remains as a one-line delegate to UI.stat_tile (documented);
+stats tile construction replaced inline by UI.stat_tile (no helper existed).

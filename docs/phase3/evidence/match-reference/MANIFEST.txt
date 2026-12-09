@@ -1,0 +1,28 @@
+A1 match-screen reference captures — Phase 3 W1
+Captured: 2026-12-09
+Source: git worktree of tag phase2-accepted (commit 0f2d6df) — the accepted match screen itself, unmodified.
+Harness: client/qa/match_regression.tscn (staged, no server) — real match.gd built via build(FakeApp, {})
+  with fixed state: draw, 2 players, board [{6,6},{6,3},{3,4},{4,4}], leftEnd 6, rightEnd 4,
+  yourHand [[0,0],[1,1],[2,2],[5,5]], yourSeat 0, currentTurnSeat 0, boneyardCount 6,
+  NO turnDeadlineAt (timer pill hidden). End-overlay state: Net.last_result fixed
+  (winReason "domino", me WIN finalScore 20, bot LOSS finalScore 8, rounds []),
+  Fx.reset_result_sound() then scr.show_end_overlay() (real path).
+Environment (amended plan M1): Godot 4.3.stable.official.77dcf97d8, Linux, xvfb-run -a + llvmpipe,
+  GL Compatibility, window 1080x1920 (= the project viewport 1080x1920; FG_WIN default in
+  match_regression.gd), locale ar, project fonts only.
+  NOTE: an earlier capture round at 540x960 (window = half scale) was superseded by this
+  1080x1920 round to match the M1 environment exactly; the scene now defaults to 1080x1920.
+Settle + freeze method: mid state waits 2.5s after build; overlay waits 1.6s after show_end_overlay();
+  then every BoardView is frozen (set_process(false), _pulse=0.0), every PulseRing frozen
+  (set_process(false), _t=0.3), WinOverlay frozen (set_process(false), particles cleared),
+  two process frames + RenderingServer.frame_post_draw before capture.
+Mask list: NONE (empty). The staged state is fully deterministic; no masking was needed.
+Fx check during capture: win_count=1, result_plays=1 (result sound exactly once).
+Files:
+  mid_match.png   1080x1920  1,778,090 bytes
+  end_overlay.png 1080x1920  705,839 bytes
+Sanity: compare mode against the earlier 540x960 references in the unmodified main repo
+  (HEAD aeb08ec) reported diff_pixels=0 for BOTH states (log: matchreg-sanity).
+Final gate: compare mode at 1080x1920 against THESE references on the final W1 tree
+  reported diff_pixels=0 for BOTH states, win_count=1 result_plays=1, exit 0
+  (log: matchreg-compare-1080; capture log: matchreg-capture-1080).
