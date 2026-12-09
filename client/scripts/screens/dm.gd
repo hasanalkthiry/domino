@@ -15,7 +15,10 @@ func _setup(a: Dictionary) -> void:
 	bar.add_child(input)
 	var sb := UI.btn("إرسال", _send, "primary", 100)
 	sb.size_flags_horizontal = Control.SIZE_SHRINK_END
-	sb.custom_minimum_size = Vector2(230, 100)
+	# W6: كان التجاوز (230, 100) يهزم حد المصنع الأدنى فيرسم الزر بارتفاع
+	# 101u (33.7dp عند 360) — نفس فئة عيب blocked المسجّل. صار الارتفاع 144
+	# (48dp)؛ العرض والنص والرجعة كما هي.
+	sb.custom_minimum_size = Vector2(230, UI.TOUCH)
 	bar.add_child(sb)
 	var root: VBoxContainer = scroller.get_parent()
 	root.add_child(bar)
@@ -23,7 +26,13 @@ func _setup(a: Dictionary) -> void:
 
 func _bubble(text: String, mine: bool) -> void:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UI.box(Color(UI.GOLD, 0.25) if mine else PANEL_OTHER, 28, UI.GOLD if mine else Color(1, 1, 1, 0.15), 2))
+	# W6: فقاعات grad_box بدل الصندوق المسطح — رسائلي متدرجة بصبغة ذهبية
+	# ورسائل الطرف الآخر متدرجة داكنة، بنفس تعيين الجوانب والألوان المرجعية
+	# (mine ذهبي/بداية، other داكن/نهاية) كما كان قبل إعادة البناء حرفيًا.
+	if mine:
+		p.add_theme_stylebox_override("panel", UI.grad_box(Color(0.32, 0.25, 0.10, 0.98), Color(0.20, 0.15, 0.06, 0.98), 28, UI.GOLD, 2))
+	else:
+		p.add_theme_stylebox_override("panel", UI.grad_box(Color(0.11, 0.10, 0.09, 0.98), Color(0.05, 0.05, 0.04, 0.98), 28, Color(1, 1, 1, 0.15), 2))
 	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if mine else Control.SIZE_SHRINK_END
 	var l := UI.lbl(text, 36, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT)
 	l.custom_minimum_size = Vector2(0, 0)
@@ -31,7 +40,6 @@ func _bubble(text: String, mine: bool) -> void:
 	var h := UI.hbox(0)
 	h.add_child(p)
 	msgs.add_child(h)
-const PANEL_OTHER := Color(0, 0, 0, 0.45)
 
 func _load() -> void:
 	var r := await Net.req("chat:dm-history", {"userId": uid})

@@ -1,0 +1,63 @@
+friends,@LineEdit@124,min_dp=48.0,rect=[P: (312, 208), S: (688, 144)]
+friends,@Button@125,min_dp=48.0,rect=[P: (80, 208), S: (220, 144)]
+friends,@Button@142,min_dp=48.0,rect=[P: (776, 630), S: (220, 144)]
+friends,@Button@146,min_dp=48.0,rect=[P: (545, 630), S: (221, 144)]
+friends,@Button@150,min_dp=48.0,rect=[P: (315, 630), S: (220, 144)]
+friends,@Button@154,min_dp=48.0,rect=[P: (84, 630), S: (221, 144)]
+friends,__screen__,worst_min_dp=48.0,overlaps=0
+friends,header_label,gap_right=5.0
+dm,@LineEdit@169,min_dp=48.0,rect=[P: (282, 1736), S: (758, 144)]
+dm,@Button@170,min_dp=48.0,rect=[P: (40, 1736), S: (230, 144)]
+dm,__screen__,worst_min_dp=48.0,overlaps=0
+report,@CheckBox@263,min_dp=48.0,rect=[P: (40, 325), S: (1000, 144)]
+report,@CheckBox@264,min_dp=48.0,rect=[P: (40, 491), S: (1000, 144)]
+report,@CheckBox@265,min_dp=48.0,rect=[P: (40, 657), S: (1000, 144)]
+report,@CheckBox@266,min_dp=48.0,rect=[P: (40, 823), S: (1000, 144)]
+report,@CheckBox@267,min_dp=48.0,rect=[P: (40, 989), S: (1000, 144)]
+report,@Button@274,min_dp=48.0,rect=[P: (40, 1437), S: (1000, 144)]
+report,__screen__,worst_min_dp=48.0,overlaps=0
+blocked,@Button@288,min_dp=48.0,rect=[P: (712, 256), S: (300, 144)]
+blocked,__screen__,worst_min_dp=48.0,overlaps=0
+blocked,name_label,gap_right=7.0
+friends,@LineEdit@124,min_dp=54.9,rect=[P: (312, 208), S: (688, 144)]
+friends,@Button@125,min_dp=54.9,rect=[P: (80, 208), S: (220, 144)]
+friends,@Button@142,min_dp=54.9,rect=[P: (776, 629), S: (220, 144)]
+friends,@Button@146,min_dp=54.9,rect=[P: (545, 629), S: (221, 144)]
+friends,@Button@150,min_dp=54.9,rect=[P: (315, 629), S: (220, 144)]
+friends,@Button@154,min_dp=54.9,rect=[P: (84, 629), S: (221, 144)]
+friends,__screen__,worst_min_dp=54.9,overlaps=0
+friends,header_label,gap_right=4.6
+dm,@LineEdit@169,min_dp=54.9,rect=[P: (282, 2214), S: (758, 144)]
+dm,@Button@170,min_dp=54.9,rect=[P: (40, 2214), S: (230, 144)]
+dm,__screen__,worst_min_dp=54.9,overlaps=0
+report,@CheckBox@263,min_dp=54.9,rect=[P: (40, 324), S: (1000, 144)]
+report,@CheckBox@264,min_dp=54.9,rect=[P: (40, 490), S: (1000, 144)]
+report,@CheckBox@265,min_dp=54.9,rect=[P: (40, 656), S: (1000, 144)]
+report,@CheckBox@266,min_dp=54.9,rect=[P: (40, 822), S: (1000, 144)]
+report,@CheckBox@267,min_dp=54.9,rect=[P: (40, 988), S: (1000, 144)]
+report,@Button@274,min_dp=54.9,rect=[P: (40, 1436), S: (1000, 144)]
+report,__screen__,worst_min_dp=54.9,overlaps=0
+blocked,@Button@288,min_dp=54.9,rect=[P: (712, 256), S: (300, 144)]
+blocked,__screen__,worst_min_dp=54.9,overlaps=0
+blocked,name_label,gap_right=4.6
+friends,@LineEdit@124,min_dp=144.0,rect=[P: (312, 206), S: (688, 144)]
+friends,@Button@125,min_dp=144.0,rect=[P: (80, 206), S: (220, 144)]
+friends,@Button@142,min_dp=144.0,rect=[P: (776, 621), S: (220, 144)]
+friends,@Button@146,min_dp=144.0,rect=[P: (545, 621), S: (221, 144)]
+friends,@Button@150,min_dp=144.0,rect=[P: (315, 621), S: (220, 144)]
+friends,@Button@154,min_dp=144.0,rect=[P: (84, 621), S: (221, 144)]
+friends,__screen__,worst_min_dp=144.0,overlaps=0
+friends,header_label,gap_right=2.0
+dm,@LineEdit@169,min_dp=144.0,rect=[P: (282, 1736), S: (758, 144)]
+dm,@Button@170,min_dp=144.0,rect=[P: (40, 1736), S: (230, 144)]
+dm,__screen__,worst_min_dp=144.0,overlaps=0
+report,@CheckBox@263,min_dp=144.0,rect=[P: (40, 321), S: (1000, 144)]
+report,@CheckBox@264,min_dp=144.0,rect=[P: (40, 487), S: (1000, 144)]
+report,@CheckBox@265,min_dp=144.0,rect=[P: (40, 653), S: (1000, 144)]
+report,@CheckBox@266,min_dp=144.0,rect=[P: (40, 819), S: (1000, 144)]
+report,@CheckBox@267,min_dp=144.0,rect=[P: (40, 985), S: (1000, 144)]
+report,@Button@274,min_dp=144.0,rect=[P: (40, 1433), S: (1000, 144)]
+report,__screen__,worst_min_dp=144.0,overlaps=0
+blocked,@Button@288,min_dp=144.0,rect=[P: (712, 256), S: (300, 144)]
+blocked,__screen__,worst_min_dp=144.0,overlaps=0
+blocked,name_label,gap_right=4.0

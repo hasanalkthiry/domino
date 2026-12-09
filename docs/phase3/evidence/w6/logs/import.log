@@ -1,0 +1,10 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Cannot infer the type of "outside" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/w6_probe.gd:426)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "vb" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/w6_probe.gd:466)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "at_bottom" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://qa/w6_probe.gd:467)
+ERROR: Failed to load script "res://qa/w6_probe.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)

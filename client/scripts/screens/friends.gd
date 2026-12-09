@@ -10,7 +10,7 @@ func _setup(a: Dictionary) -> void:
 	title_label.text = "الأصدقاء" if not a.has("invite_code") else "دعوة صديق"
 	invite_code = str(a.get("invite_code", ""))
 	var add := UI.hbox(12)
-	tag_edit = UI.edit("معرّف اللاعب (٦ أرقام)", 6)
+	tag_edit = UI.field("معرّف اللاعب (٦ أرقام)", 6)
 	tag_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	add.add_child(tag_edit)
 	var ab := UI.btn("إضافة", _add, "primary", 100)
@@ -60,14 +60,17 @@ func _load() -> void:
 		var items: Array = g[1]
 		if items.is_empty():
 			continue
-		var hd := UI.lbl("%s (%d)" % [g[0], items.size()], 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_RIGHT, true)
+		# W6: عنوان المجموعة عبر UI.section_label المشترك (توحيد مصنع موثّق في
+		# W6_SOCIAL: كان GOLD_L عريض 34، والمصنع يعطي MUTED — نفس توحيد W3).
+		var hd := UI.section_label("%s (%d)" % [g[0], items.size()], 34)
 		list.add_child(hd)
 		for f in items:
 			list.add_child(_card(f))
 
 func _panel(inner: Control, pad := 16) -> Control:
-	var c := PanelContainer.new()
-	c.add_theme_stylebox_override("panel", UI.box(Color(0.12, 0.10, 0.07, 0.95), 28, Color(0.84, 0.63, 0.24, 0.3), 2))
+	# W6: بطاقة المصنع المشتركة بدل الصندوق المحلي (توحيد نصف القطر 28←30
+	# كما في W4/W5؛ نفس الألوان والحد).
+	var c := UI.card_panel("standard")
 	var m := MarginContainer.new()
 	for k in ["left", "right", "top", "bottom"]:
 		m.add_theme_constant_override("margin_" + k, pad)
@@ -75,9 +78,30 @@ func _panel(inner: Control, pad := 16) -> Control:
 	c.add_child(m)
 	return c
 
-func _small(text: String, cb: Callable, kind := "secondary") -> Button:
-	var b := UI.btn(text, cb, kind, 80)
-	b.add_theme_font_size_override("font_size", 32)
+## زر إجراء بأيقونة ActionIcon معبّأة + تسمية نصية تحتها (نمط بلاطات W3 في
+## Home): منطقة لمس 144×144 على الأقل (48dp) وتوزيع متساوٍ للعرض داخل الصف،
+## فلا فيض عند 360dp مهما بلغ عدد الإجراءات. الأيقونة والتسمية بلون يباين نوع
+## الزر (داكن على الذهبي، ذهبي على الداكن). meta: action/uid لأدوات QA.
+func _act(action: String, icon: String, text: String, uid: String, cb: Callable, kind := "secondary") -> Button:
+	var b := UI.btn("", cb, kind, 144)
+	b.tooltip_text = text
+	b.set_meta("action", action)
+	b.set_meta("uid", uid)
+	var col := VBoxContainer.new()
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 6)
+	var ic := ActionIcon.new(icon)
+	ic.custom_minimum_size = Vector2(56, 56)
+	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if kind == "primary":
+		ic.col = Color("1a1408")
+	col.add_child(ic)
+	var l := UI.lbl(text, 26, Color("1a1408") if kind == "primary" else UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(l)
+	b.add_child(col)
 	return b
 
 func _card(f: Dictionary) -> Control:
@@ -103,27 +127,27 @@ func _card(f: Dictionary) -> Control:
 	v.add_child(top)
 	var row := UI.hbox(10)
 	if st == "incoming":
-		row.add_child(_small("قبول", func():
+		row.add_child(_act("accept", "check", "قبول", uid, func():
 			var r := await Net.req("friend:accept", {"userId": uid})
 			if not r.ok: app.toast(r.error, "error")
 			_load(), "primary"))
-		row.add_child(_small("رفض", func(): await _remove(uid)))
+		row.add_child(_act("decline", "x", "رفض", uid, func(): await _remove(uid)))
 	elif st == "sent":
-		row.add_child(_small("إلغاء الطلب", func(): await _remove(uid)))
+		row.add_child(_act("cancel", "x", "إلغاء الطلب", uid, func(): await _remove(uid)))
 	else:
 		if invite_code != "":
-			row.add_child(_small("دعوة", func():
+			row.add_child(_act("invite", "send", "دعوة", uid, func():
 				var r := await Net.req("room:invite", {"code": invite_code, "userId": uid})
 				app.toast("أُرسلت الدعوة" if r.ok else r.error, "ok" if r.ok else "error"), "primary"))
 		else:
-			row.add_child(_small("دردشة", func(): app.go("dm", {"userId": uid, "name": nm}), "primary"))
-		row.add_child(_small("حظر", func():
+			row.add_child(_act("chat", "chat", "دردشة", uid, func(): app.go("dm", {"userId": uid, "name": nm}), "primary"))
+		row.add_child(_act("block", "block", "حظر", uid, func():
 			app.confirm("حظر %s؟ سيُحذف من أصدقائك ولن تصلك رسائله." % nm, func():
 				var r := await Net.req("block", {"userId": uid})
 				app.toast("تم الحظر" if r.ok else r.error, "ok" if r.ok else "error")
 				_load())))
-		row.add_child(_small("إبلاغ", func(): app.go("report", {"userId": uid, "name": nm})))
-		row.add_child(_small("إزالة", func(): app.confirm("إزالة %s من الأصدقاء؟" % nm, func(): await _remove(uid))))
+		row.add_child(_act("report", "flag", "إبلاغ", uid, func(): app.go("report", {"userId": uid, "name": nm})))
+		row.add_child(_act("remove", "x", "إزالة", uid, func(): app.confirm("إزالة %s من الأصدقاء؟" % nm, func(): await _remove(uid))))
 	v.add_child(row)
 	return c
 
