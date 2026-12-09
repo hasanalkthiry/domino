@@ -1,0 +1,27 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:247)
+
+W3|rtl|rtl_R9-centre_splash|PASS|centre_delta=1 gap_left=228 gap_right=231 text=318..759 container=90..990
+W3|rtl|rtl_R9-centre_splash-status|PASS|centre_delta=3 gap_left=327 gap_right=321 text=417..669 container=90..990
+W3|rtl|rtl_boot_to_home|PASS|
+W3|rtl|rtl_R1_home-name|PASS|gap_right=4 gap_left=791 text=831..882 container=40..886
+W3|rtl|rtl_R1_home-info|PASS|gap_right=4 gap_left=467 text=507..882 container=40..886
+W3|rtl|rtl_R1_home-hero|PASS|gap_right=4 gap_left=631 text=699..1008 container=68..1012
+W3|rtl|rtl_R1_home-section|PASS|gap_right=5 gap_left=878 text=918..1035 container=40..1040
+W3|rtl|rtl_R9-centre_login|PASS|centre_delta=3 gap_left=183 gap_right=189 text=231..843 container=48..1032
+W3|rtl|rtl_R9-centre_login-status|PASS|centre_delta=3 gap_left=304 gap_right=310 text=408..666 container=104..976
+W3 SUMMARY mode=rtl size=360x640 checks=9 fails=0

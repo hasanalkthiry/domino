@@ -19,22 +19,25 @@ func _fill() -> void:
 	info = UI.lbl("المعرف: %s   ·   المستوى %d" % [str(u.get("playerTag", "")), int(Net.stats.get("level", 1))], 30, UI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
 	v.add_child(info)
 	body.add_child(hd)
-	# بطاقة البطل
+	# بطاقة البطل — W3: تدرج زمردي UI.grad_box بدل لون FELT_D المسطح
+	# (الحد الذهبي نفسه؛ المحتوى والزر نفسهما).
 	var hero := PanelContainer.new()
-	hero.add_theme_stylebox_override("panel", UI.box(UI.FELT_D, 40, Color(UI.GOLD, 0.55), 3))
+	hero.add_theme_stylebox_override("panel", UI.grad_box(UI.FELT, UI.FELT_D, 40, Color(UI.GOLD, 0.55), 3))
 	var hv := UI.vbox(14)
 	hero.add_child(hv)
 	hv.add_child(UI.lbl("جاهز للطاولة؟", 56, UI.GOLD_L, HORIZONTAL_ALIGNMENT_RIGHT, true))
 	hv.add_child(UI.lbl("العب مباراة سريعة لاعبين اثنين مع لاعب متاح، أو أنشئ غرفتك مع أصحابك.", 30, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT))
 	hv.add_child(UI.btn("العب الحين", _quick, "primary", 120))
 	body.add_child(hero)
-	# ثلاث بطاقات سريعة
+	# ثلاث بطاقات سريعة — W3: أيقونات ActionIcon المعبأة بدل الرموز النصية
+	# ("+" / "#" / "♟"). الوجهات والترتيب كما هما.
 	var row := UI.hbox(16)
-	row.add_child(_tile("إنشاء غرفة", "+", func(): app.go("create")))
-	row.add_child(_tile("انضمام بكود", "#", func(): app.go("join")))
-	row.add_child(_tile("الأصدقاء", "♟", func(): app.go("friends")))
+	row.add_child(_tile("إنشاء غرفة", "plus", func(): app.go("create")))
+	row.add_child(_tile("انضمام بكود", "code", func(): app.go("join")))
+	row.add_child(_tile("الأصدقاء", "users", func(): app.go("friends")))
 	body.add_child(row)
-	body.add_child(UI.lbl("اختصارات", 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_RIGHT, true))
+	# W3: عنوان القسم عبر المصنع المشترك UI.section_label (المقاس 34 نفسه).
+	body.add_child(UI.section_label("اختصارات", 34))
 	var r2 := UI.hbox(16)
 	r2.add_child(UI.btn("إحصائياتي", func(): app.go("stats"), "secondary", 96))
 	r2.add_child(UI.btn("سجلّ المباريات", func(): app.go("history"), "secondary", 96))
@@ -47,8 +50,20 @@ func _fill() -> void:
 		body.add_child(UI.lbl("غير متصل بالخادم، جارٍ إعادة الاتصال…", 32, UI.RED))
 
 func _tile(text: String, icon: String, cb: Callable) -> Button:
-	var b := UI.btn(icon + "\n" + text, cb, "secondary", 190)
-	b.add_theme_font_size_override("font_size", 34)
+	var b := UI.btn("", cb, "secondary", 190)
+	var col := VBoxContainer.new()
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 10)
+	var ic := ActionIcon.new(icon)
+	ic.custom_minimum_size = Vector2(76, 76)
+	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ic)
+	var l := UI.lbl(text, 34, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(l)
+	b.add_child(col)
 	return b
 
 func _quick() -> void:

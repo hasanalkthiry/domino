@@ -156,8 +156,11 @@ hero 72, avatar 44, timer 40, body 36, label 34, small 28, meta 26, tiny 22.
 ## 6. A6 freeze
 
 Full proof in `evidence/w1/a6-freeze.txt`. Summary: code call sites of
-`Fx.(tap|play|buzz|play_result)` in `client/scripts` — **26 before (tag) =
-26 after (W1)**. Per file identical except `create_room.gd` 3→1 and `ui.gd`
+`Fx.(tap|play|buzz|play_result)` in `client/scripts` — **25 before (tag) =
+25 after (W1)**. (Correction 2026-12-09, per the judge's W2 ruling: this
+headline originally read 26 = 26; the audited per-file rows always summed
+to 25 before and 25 after — a documentation arithmetic error only, not a
+sound regression. The audit rows themselves are unchanged.) Per file identical except `create_room.gd` 3→1 and `ui.gd`
 1→3: the two `Fx.tap()` sites that lived in the deleted `_seg`/`_target_chips`
 moved into `UI.segmented`/`UI.chip_flow`. Per-press counts unchanged
 (segmented 1, chip 1, privacy toggle 1 at its original site in create_room's

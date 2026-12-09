@@ -1,0 +1,25 @@
+case,screen,size,text_start,text_end,container_left,container_right,pad_left,pad_right,result,detail
+R1,home-hero,1080x1920,698,1010,68,1012,0,0,PASS,gap_right=2 gap_left=630
+R1,home-info,1080x1920,506,884,40,886,0,0,PASS,gap_right=2 gap_left=466
+R1,home-name,1080x1920,831,883,40,886,0,0,PASS,gap_right=3 gap_left=791
+R1,home-section,1080x1920,918,1037,40,1040,0,0,PASS,gap_right=3 gap_left=878
+R9-centre,login,1080x1920,233,847,48,1032,0,0,PASS,centre_delta=0 gap_left=185 gap_right=185
+R9-centre,login-status,1080x1920,409,671,104,976,0,0,PASS,centre_delta=0 gap_left=305 gap_right=305
+R9-centre,splash,1080x1920,317,761,90,990,0,0,PASS,centre_delta=1 gap_left=227 gap_right=229
+R9-centre,splash-status,1080x1920,407,674,90,990,0,0,PASS,centre_delta=0 gap_left=317 gap_right=316
+R1,home-hero,360x640,699,1008,68,1012,0,0,PASS,gap_right=4 gap_left=631
+R1,home-info,360x640,507,882,40,886,0,0,PASS,gap_right=4 gap_left=467
+R1,home-name,360x640,831,882,40,886,0,0,PASS,gap_right=4 gap_left=791
+R1,home-section,360x640,918,1035,40,1040,0,0,PASS,gap_right=5 gap_left=878
+R9-centre,login,360x640,231,843,48,1032,0,0,PASS,centre_delta=3 gap_left=183 gap_right=189
+R9-centre,login-status,360x640,408,666,104,976,0,0,PASS,centre_delta=3 gap_left=304 gap_right=310
+R9-centre,splash,360x640,318,759,90,990,0,0,PASS,centre_delta=1 gap_left=228 gap_right=231
+R9-centre,splash-status,360x640,417,669,90,990,0,0,PASS,centre_delta=3 gap_left=327 gap_right=321
+R1,home-hero,412x915,697.281553398058,1009.22330097087,68,1012,0,0,PASS,gap_right=2 gap_left=629
+R1,home-info,412x915,505.922330097087,880.776699029126,40,886,0,0,PASS,gap_right=5 gap_left=465
+R1,home-name,412x915,830.970873786408,880.776699029126,40,886,0,0,PASS,gap_right=5 gap_left=790
+R1,home-section,412x915,917.47572815534,1035.43689320388,40,1040,0,0,PASS,gap_right=4 gap_left=877
+R9-centre,login,412x915,230.679611650485,844.077669902913,48,1032,0,0,PASS,centre_delta=2 gap_left=182 gap_right=187
+R9-centre,login-status,412x915,408.932038834951,668.446601941748,104,976,0,0,PASS,centre_delta=1 gap_left=304 gap_right=307
+R9-centre,splash,412x915,317.184466019417,760.194174757282,90,990,0,0,PASS,centre_delta=1 gap_left=227 gap_right=229
+R9-centre,splash-status,412x915,406.31067961165,671.067961165049,90,990,0,0,PASS,centre_delta=1 gap_left=316 gap_right=318

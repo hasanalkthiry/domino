@@ -1,0 +1,43 @@
+A6 FREEZE RE-CHECK — W3 (2026-12-09)
+Pattern: Fx.(tap|play|buzz|play_result) in client/scripts/**/*.gd — same scope/method as W1 (corrected) and W2.
+
+== Raw grep (all hits incl. comments) ==
+client/scripts/ui.gd:241:	b.pressed.connect(func(): Fx.tap(); cb.call())
+client/scripts/ui.gd:387:## لا Fx.tap هنا: المستدعي يحتفظ برجعته الصوتية كما هي اليوم تمامًا.
+client/scripts/ui.gd:430:## opts: [[نص, قيمة], ...]. الضغط يُطلق Fx.tap() مرة واحدة ثم cb بالقيمة —
+client/scripts/ui.gd:453:		b.pressed.connect(func(): Fx.tap(); cb.call(val))
+client/scripts/ui.gd:459:## والرجعة تستلم القيمة المضغوطة. Fx.tap() مرة واحدة عند الضغط كما اليوم.
+client/scripts/ui.gd:490:		b.pressed.connect(func(): Fx.tap(); cb.call(val))
+client/scripts/ui.gd:591:## drag_ended يبقى للمستدعي (موقع Fx.play("place") في settings لا يتحرك).
+client/scripts/screens/create_room.gd:65:	var sw := UI.switch(private_room, func(on): Fx.tap(); private_room = on; _refresh())
+client/scripts/screens/dm.gd:62:		Fx.play("msg")
+client/scripts/screens/match.gd:403:			Fx.play("turn")
+client/scripts/screens/match.gd:404:			Fx.buzz(40)
+client/scripts/screens/match.gd:431:	b.pressed.connect(func(): Fx.tap(); cb.call())
+client/scripts/screens/match.gd:506:	Fx.tap()
+client/scripts/screens/match.gd:520:		Fx.play("pickup")
+client/scripts/screens/match.gd:534:		Fx.play("place")
+client/scripts/screens/match.gd:535:		Fx.buzz(25)
+client/scripts/screens/match.gd:604:	# T1: صوت النتيجة من هنا فقط (المالك الوحيد) — عبر Fx.play_result المُحصَّن
+client/scripts/screens/match.gd:606:	Fx.play_result(win, _result_sound_key())
+client/scripts/screens/match.gd:627:		Fx.play("draw")
+client/scripts/screens/match.gd:683:			Fx.play("msg")
+client/scripts/screens/settings.gd:48:	b.pressed.connect(func(): Fx.tap(); cb.call())
+client/scripts/screens/settings.gd:55:	_toggle_row(g, "المؤثرات الصوتية", "نقر الأحجار والتنبيهات", Fx.sound_on, func(v): Fx.sound_on = v; Fx.save(); Fx.play("click"))
+client/scripts/screens/settings.gd:56:	_toggle_row(g, "الاهتزاز", "عند وضع الحجر ودورك", Fx.haptic_on, func(v): Fx.haptic_on = v; Fx.save(); Fx.buzz(60))
+client/scripts/screens/settings.gd:61:	sl.drag_ended.connect(func(_c): Fx.play("place"))
+client/scripts/screens/lobby.gd:180:			Fx.play("msg")
+client/scripts/screens/result.gd:38:	# Fx.play_result؛ الاستدعاء هنا بنفس المفتاح يُتجاهل إن سبق التشغيل،
+client/scripts/screens/result.gd:66:	Fx.play_result(win, str(Net.lobby.get("code", "")) + "|" + str(Net.last_result))
+client/scripts/main.gd:115:		Fx.play("error")
+client/scripts/main.gd:117:		Fx.play("msg")
+client/scripts/main.gd:138:			Fx.play("turn")
+client/scripts/screen.gd:94:			Fx.tap()
+
+== Classification ==
+Raw hits: 31 (incl. header lines of this file's own grep output? no — grep ran on client/scripts only).
+Comment-only mentions excluded: 6 (ui.gd x4, match.gd x1, result.gd x1 — same as W2).
+Code call sites: 25 — main.gd 3 | screen.gd 1 | ui.gd 3 | create_room.gd 1 | dm.gd 1 | lobby.gd 1 | match.gd 10 | result.gd 1 | settings.gd 4.
+IDENTICAL to the corrected W1 table (25 before / 25 after) and to W2's re-check, row for row.
+splash.gd / login.gd direct Fx call sites: 0 (unchanged). home.gd: 0 direct sites — its sounds flow through UI.btn (ui.gd tap site) and app.toast (main.gd msg/error sites), both unchanged; the room:quick failure toast path is byte-identical.
+CONCLUSION: A6 freeze holds in W3.
