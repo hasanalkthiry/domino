@@ -1,0 +1,35 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:247)
+
+BTN|primary|hover|mouse_in_rect=true|mouse_vp=(540,892)
+BTN|primary|samples=[[3, 1, 0], [6, 0.99782055616379, 0.14529629051685], [11, 0.99504387378693, 0.33040738105774], [14, 0.99485850334167, 0.3427657186985], [17, 0.99346965551376, 0.43535831570625], [50, 0.99208074808121, 0.52795088291168], [54, 0.99056255817413, 0.6291629076004], [56, 0.98480981588364, 1.01268148422241], [59, 0.98258757591248, 1.16082954406738], [62, 0.98115390539169, 1.25640738010406], [65, 0.97930204868317, 1.37986409664154], [73, 0.97728186845779, 1.51454424858093]]
+BTN|primary|scale_press=0.970 off_press=+2.0 reached_ms=86 reached_scale=0.972 reached_off=+1.9 held_scale=0.970 held_off=+2.0 rest_scale=1.000 rest_off=+0.0 hover=true pressed_fires=1 disabled_fires=0 disabled_scale=1.000 disabled_off=+0.0
+BTN|secondary|hover|mouse_in_rect=true|mouse_vp=(540,1060)
+BTN|secondary|samples=[[5, 1, 0], [10, 0.99538654088974, 0.30755615234375], [15, 0.9937499165535, 0.41667175292969], [19, 0.99213522672653, 0.52432250976562], [23, 0.99063324928284, 0.62445068359375], [27, 0.98923355340958, 0.71775817871094], [61, 0.98798090219498, 0.80126953125], [68, 0.98663121461868, 0.89125061035156], [78, 0.9800797700882, 1.32801818847656], [82, 0.97659313678741, 1.56045532226562], [86, 0.97381538152695, 1.74565124511719], [91, 0.97103756666183, 1.93083190917969]]
+BTN|secondary|scale_press=0.970 off_press=+2.0 reached_ms=91 reached_scale=0.971 reached_off=+1.9 held_scale=0.970 held_off=+2.0 rest_scale=1.000 rest_off=+0.0 hover=true pressed_fires=1 disabled_fires=0 disabled_scale=1.000 disabled_off=+0.0
+BTN|found exit=true chat=true
+BTN|exit|hover|mouse_in_rect=true|mouse_vp=(108,96)
+BTN|exit|samples=[[222, 1, 0], [447, 0.97000002861023, 2], [677, 0.97000002861023, 2], [900, 0.97000002861023, 2], [1125, 0.97000002861023, 2], [1344, 0.97000002861023, 2]]
+BTN|exit|scale_press=0.970 off_press=+2.0 reached_ms=447 reached_scale=0.970 reached_off=+2.0 held_scale=0.970 held_off=+2.0 rest_scale=1.000 rest_off=+0.0 hover=true pressed_fires=1 disabled_fires=0 disabled_scale=1.000 disabled_off=+0.0
+BTN|chat|hover|mouse_in_rect=true|mouse_vp=(96,1482)
+BTN|chat|samples=[[225, 1, 0], [453, 0.97000002861023, 2], [675, 0.97000002861023, 2], [908, 0.97000002861023, 2], [1134, 0.97000002861023, 2], [1355, 0.97000002861023, 2]]
+BTN|chat|scale_press=0.970 off_press=+2.0 reached_ms=453 reached_scale=0.970 reached_off=+2.0 held_scale=0.970 held_off=+2.0 rest_scale=1.000 rest_off=+0.0 hover=true pressed_fires=1 disabled_fires=0 disabled_scale=1.000 disabled_off=+0.0
+BTN_SUMMARY
+BTN|primary|scale_press=0.970 off_press=+2.0 reached_ms=86 reached_scale=0.972 reached_off=+1.9 held_scale=0.970 held_off=+2.0 rest_scale=1.000 rest_off=+0.0 hover=true pressed_fires=1 disabled_fires=0 disabled_scale=1.000 disabled_off=+0.0
+BTN|secondary|scale_press=0.970 off_press=+2.0 reached_ms=91 reached_scale=0.971 reached_off=+1.9 held_scale=0.970 held_off=+2.0 rest_scale=1.000 rest_off=+0.0 hover=true pressed_fires=1 disabled_fires=0 disabled_scale=1.000 disabled_off=+0.0
+BTN|exit|scale_press=0.970 off_press=+2.0 reached_ms=447 reached_scale=0.970 reached_off=+2.0 held_scale=0.970 held_off=+2.0 rest_scale=1.000 rest_off=+0.0 hover=true pressed_fires=1 disabled_fires=0 disabled_scale=1.000 disabled_off=+0.0
+BTN|chat|scale_press=0.970 off_press=+2.0 reached_ms=453 reached_scale=0.970 reached_off=+2.0 held_scale=0.970 held_off=+2.0 rest_scale=1.000 rest_off=+0.0 hover=true pressed_fires=1 disabled_fires=0 disabled_scale=1.000 disabled_off=+0.0

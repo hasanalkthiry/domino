@@ -4,18 +4,8 @@ func _init() -> void:
 	nav_key = "profile"
 	show_back = false
 
-func _card(inner: Control, pad := 18) -> Control:
-	var c := PanelContainer.new()
-	c.add_theme_stylebox_override("panel", UI.box(Color(0.12, 0.10, 0.07, 0.95), 30, Color(0.84, 0.63, 0.24, 0.3), 2))
-	var m := MarginContainer.new()
-	for k in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + k, pad)
-	m.add_child(inner)
-	c.add_child(m)
-	return c
-
 func _tile(val: String, cap: String) -> Control:
-	# W1: UI.stat_tile المشترك (نفس القيم 50/24 ونفس بطاقة _card بحاشية 12).
+	# W1: UI.stat_tile المشترك (نفس القيم 50/24 ونفس البطاقة القياسية بحاشية 12).
 	return UI.stat_tile(val, cap)
 
 func _setup(_a: Dictionary) -> void:
@@ -48,7 +38,15 @@ func _setup(_a: Dictionary) -> void:
 	lv.add_child(top)
 	# W1: UI.progress_bar المشترك (نفس الأسلوب حرفيًا).
 	lv.add_child(UI.progress_bar(xp % 250, 250))
-	body.add_child(_card(lv))
+	# W7: UI.card_panel("standard") المشترك بدل بطاقة _card المحلية المحذوفة
+	# (نفس StyleBox حرفيًا: لون/نصف قطر 30/حدّ — وحاشية 18 كما كانت).
+	var xcard := UI.card_panel("standard")
+	var xm := MarginContainer.new()
+	for k in ["left", "right", "top", "bottom"]:
+		xm.add_theme_constant_override("margin_" + k, 18)
+	xm.add_child(lv)
+	xcard.add_child(xm)
+	body.add_child(xcard)
 	var played := int(st.get("matchesPlayed", 0))
 	var wins := int(st.get("wins", 0))
 	var tiles := UI.hbox(10)
@@ -63,7 +61,10 @@ func _setup(_a: Dictionary) -> void:
 		return
 	var ms: Array = hr.data.matches if hr.ok else []
 	if ms.is_empty():
-		body.add_child(UI.lbl("لا توجد مباريات منتهية بعد.", 30, UI.MUTED))
+		# W7: UI.empty_state المشترك لفرع الفراغ الخاص بهذه الشاشة (نفس النص
+		# حرفيًا؛ ونفس نمط فرع فراغ history في W5). لا فرع خطأ منفصل: فشل
+		# الطلب يعطي قائمة فارغة فيُعرض فرع الفراغ نفسه — كما كان قبل W7.
+		body.add_child(UI.empty_state("empty", "لا توجد مباريات منتهية بعد."))
 	for m in ms.slice(0, 3):
 		var res := str(m.get("result", ""))
 		var win := res == "WIN"
@@ -79,8 +80,10 @@ func _setup(_a: Dictionary) -> void:
 	more.add_child(UI.btn("السجل الكامل", func(): app.go("history"), "secondary", 84))
 	more.add_child(UI.btn("الإحصائيات", func(): app.go("stats"), "secondary", 84))
 	body.add_child(more)
-	body.add_child(UI.lbl("الاسم الظاهر", 30, UI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
-	name_edit = UI.edit("الاسم", 30)
+	# W7: UI.section_label المشترك (مطابق بصريًا: MUTED/يمين/30) وUI.field
+	# المشترك (مطابق تمامًا لـ edit: نفس العنصر النائب وحدّ الطول 30).
+	body.add_child(UI.section_label("الاسم الظاهر", 30))
+	name_edit = UI.field("الاسم", 30)
 	name_edit.text = str(u.get("displayName", ""))
 	body.add_child(name_edit)
 	body.add_child(UI.btn("حفظ الاسم", _save))

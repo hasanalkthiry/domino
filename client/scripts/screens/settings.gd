@@ -7,8 +7,9 @@ func _section(t: String) -> void:
 	body.add_child(UI.section_label(t, 28))
 
 func _group() -> VBoxContainer:
-	var c := PanelContainer.new()
-	c.add_theme_stylebox_override("panel", UI.box(Color(0.12, 0.10, 0.07, 0.95), 30, Color(0.84, 0.63, 0.24, 0.3), 2))
+	# W7: UI.card_panel("standard") المشترك بدل اللوحة المحلية (نفس StyleBox
+	# حرفيًا: لون/نصف قطر 30/حدّ — وهو تعريف المصنع القياسي نفسه).
+	var c := UI.card_panel("standard")
 	var v := UI.vbox(0)
 	c.add_child(v)
 	body.add_child(c)
