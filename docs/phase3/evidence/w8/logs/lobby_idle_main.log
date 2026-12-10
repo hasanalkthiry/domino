@@ -1,0 +1,2 @@
+lobby idle2 :: W4 SUMMARY mode=lobby size=540x960 checks=25 fails=1 :: W4|lobby|invite-button-present|FAIL|
+IDLE-DONE

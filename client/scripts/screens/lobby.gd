@@ -18,7 +18,7 @@ func _team_text(seat: int, lb: Dictionary) -> String:
 func _chip(text: String, green := false) -> Control:
 	var c := PanelContainer.new()
 	var bg := Color(0.12, 0.34, 0.25, 0.9) if green else Color(0.23, 0.17, 0.08, 0.9)
-	c.add_theme_stylebox_override("panel", UI.box(bg, 30, Color(0.84, 0.63, 0.24, 0.45), 2))
+	c.add_theme_stylebox_override("panel", UI.box(bg, 30, Color(UI.GOLD, 0.45), 2))
 	var l := UI.lbl(text, 28, UI.GOLD_L if not green else UI.GREEN, HORIZONTAL_ALIGNMENT_CENTER, true)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var m := MarginContainer.new()

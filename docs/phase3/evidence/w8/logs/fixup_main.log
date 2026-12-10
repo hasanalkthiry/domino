@@ -1,0 +1,18 @@
+=== W8 FIXUPS START ===
+w5_rreal2 :: W5 SUMMARY mode=rreal size=540x960 checks=19 fails=0
+w5_history2 :: W5 SUMMARY mode=history size=1080x1920 checks=13 fails=0
+w5_stats2 :: W5 SUMMARY mode=stats size=1080x1920 checks=9 fails=0
+w5_lb2 :: W5 SUMMARY mode=lb size=1080x1920 checks=9 fails=0
+w4_lobby2 :: W4 SUMMARY mode=lobby size=1080x1920 checks=25 fails=2
+w6_friends-2 :: W6 SUMMARY mode=friends size=(1080, 1920) checks=9 fails=0
+w6_prep_d :: W6 SUMMARY mode=prep size=(540, 960) checks=0 fails=0
+w6_dm-2 :: W6 SUMMARY mode=dm size=(1080, 1920) checks=15 fails=0
+w6_prep_b :: W6 SUMMARY mode=prep size=(540, 960) checks=0 fails=0
+w6_blocked-2 :: W6 SUMMARY mode=blocked size=(1080, 1920) checks=15 fails=0
+w6_prep_r :: W6 SUMMARY mode=prep size=(540, 960) checks=0 fails=0
+w6_report-2 :: W6 SUMMARY mode=report size=(1080, 1920) checks=9 fails=0
+w7_profile3_1080 :: W7 SUMMARY mode=profile3 size=(1080, 1920) checks=8 fails=0
+w7_rows_1080 :: W7 SUMMARY mode=rows size=(1080, 1920) checks=2 fails=0
+w7_settings2 :: W7 SUMMARY mode=settings size=(1080, 1920) checks=21 fails=0
+w7_settings_verify2 :: W7 SUMMARY mode=settings_verify size=(1080, 1920) checks=6 fails=0
+=== W8 FIXUPS END ===

@@ -2,7 +2,7 @@ extends Screen
 func _init() -> void:
 	show_back = false
 class Crown extends Control:
-	var col := Color("e9bd68")
+	var col := UI.GOLD_L
 	func _init() -> void:
 		custom_minimum_size = Vector2(220, 170)
 		size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -14,7 +14,7 @@ class Crown extends Control:
 		for p in pts:
 			p2.append(o + p)
 		p2.append(o + pts[0])
-		draw_circle(o + Vector2(100, 80), 120, Color(0.84, 0.63, 0.24, 0.10))
+		draw_circle(o + Vector2(100, 80), 120, Color(UI.GOLD, 0.10))
 		draw_polyline(p2, col, 8.0, true)
 		draw_line(o + Vector2(0, 150), o + Vector2(200, 150), col, 8.0, true)
 		for c in [Vector2(0, 40), Vector2(100, 0), Vector2(200, 40)]:

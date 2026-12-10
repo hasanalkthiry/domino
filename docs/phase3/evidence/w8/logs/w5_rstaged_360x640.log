@@ -1,0 +1,70 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:247)
+
+W5|rstaged|boot|PASS|session -> home as w8-w5-rstaged-360x640
+W5|rstaged|staged-win:open|PASS|
+W5|rstaged|staged-win:crown-struct|PASS|present=true expected=true (win=true reason=وصل لنقاط الهدف بدومينو)
+W5|rstaged|staged-win:crown-pixels|PASS|gold_px=782 thr=40
+W5|rstaged|staged-win:headline|PASS|expected 'فزت!'
+W5|rstaged|staged-win:score-values|PASS|screen=[35,20] expected us=35 them=20
+W5|rstaged|staged-win:rounds-header|PASS|
+W5|rstaged|staged-win:rounds-count|PASS|rows=3 expected=3
+W5|rstaged|staged-win:rounds-rows|PASS|all 3 rows match payload
+W5|rstaged|staged-win:R8|PASS|us_cx=814 them_cx=267 us_score_cols=618..741 them_score_cols=339..462 card=40..1040
+W5|rstaged|touch:result-staged|PASS|controls=3 sub48=0 overlaps=0 (touch.gd convention, wdp=360 vw=1080)
+W5|rstaged|staged-win:R10-result|PASS|rounds hdr cols=837..1011 label_right=1012 gap=1
+W5|rstaged|staged-win:rematch-btn|PASS|
+W5|rstaged|staged-win:rematch-stale-room|PASS|stays on result, toast='لا مباراة منتهية'
+W5|rstaged|staged-loss:open|PASS|
+W5|rstaged|staged-loss:crown-struct|PASS|present=false expected=false (win=false reason=وصل لنقاط الهدف بدومينو)
+W5|rstaged|staged-loss:crown-absent-pixels|PASS|gold_px_above_headline=0 thr=40 slot_h=0
+W5|rstaged|staged-loss:headline|PASS|expected 'انتهت المباراة'
+W5|rstaged|staged-loss:score-values|PASS|screen=[20,35] expected us=20 them=35
+W5|rstaged|staged-loss:rounds-header|PASS|
+W5|rstaged|staged-loss:rounds-count|PASS|rows=3 expected=3
+W5|rstaged|staged-loss:rounds-rows|PASS|all 3 rows match payload
+W5|rstaged|staged-loss:R8|PASS|us_cx=814 them_cx=267 us_score_cols=621..744 them_score_cols=336..462 card=40..1040
+W5|rstaged|staged-winquit:open|PASS|
+W5|rstaged|staged-winquit:crown-struct|PASS|present=false expected=false (win=true reason=انسحاب بوت)
+W5|rstaged|staged-winquit:crown-absent-pixels|PASS|gold_px_above_headline=0 thr=40 slot_h=0
+W5|rstaged|staged-winquit:headline|PASS|expected 'فزت!'
+W5|rstaged|staged-winquit:score-values|PASS|screen=[100,40] expected us=100 them=40
+W5|rstaged|staged-winquit:rounds-header|PASS|
+W5|rstaged|staged-winquit:rounds-count|PASS|rows=3 expected=3
+W5|rstaged|staged-winquit:rounds-rows|PASS|all 3 rows match payload
+W5|rstaged|staged-win4:open|PASS|
+W5|rstaged|staged-win4:crown-struct|PASS|present=true expected=true (win=true reason=وصل لنقاط الهدف بإقفال)
+W5|rstaged|staged-win4:crown-pixels|PASS|gold_px=536 thr=40
+W5|rstaged|staged-win4:headline|PASS|expected 'فزتم!'
+W5|rstaged|staged-win4:score-values|PASS|screen=[25,15] expected us=25 them=15
+W5|rstaged|staged-win4:rounds-header|PASS|
+W5|rstaged|staged-win4:rounds-count|PASS|rows=3 expected=3
+W5|rstaged|staged-win4:rounds-rows|PASS|all 3 rows match payload
+W5|rstaged|staged-evt:open|PASS|
+SCRIPT ERROR: Invalid access to property or key 'name' on a base object of type 'Dictionary'.
+          at: _render (res://scripts/screens/lobby.gd:102)
+W5|rstaged|staged-evt:room-lobby-navigates|PASS|on_evt(room:lobby, status=lobby) -> lobby screen (staged event injection into the real handler)
+W5|rstaged|staged-evt|NOTE|go(replace=true) consumed the result screen; back() landed on home - restaging for home-button test
+W5|rstaged|staged-home:reopen|PASS|
+W5|rstaged|staged:home-btn|PASS|
+W5|rstaged|staged:home-button|PASS|-> home, Net.lobby empty=true
+W5|rstaged|staged:home-clears-lobby|PASS|
+W5 SUMMARY mode=rstaged size=360x640 checks=45 fails=0
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2284)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:604)

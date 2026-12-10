@@ -1,0 +1,94 @@
+[04:03:46] === W8 BATTERY START ===
+[04:03:46] RUN server-run1
+[04:05:06] DONE server-run1 ::       Tests  99 passed (99)
+[04:05:06] SERVER 99/99 at run 1
+[04:05:06] RUN match_regression_pre (qa/match_regression.tscn)
+[04:05:18] DONE match_regression_pre exit=0 :: MATCHREG SUMMARY states=2 failed=0
+[04:05:19] RUN qa (qa/qa.tscn)
+[04:09:58] DONE qa exit=0 :: QA SUMMARY checks=82 fails=0
+[04:09:58] RUN action_states (qa/action_states.tscn)
+[04:10:01] DONE action_states exit=0 :: ACTION_STATES SUMMARY checks=10 fails=0
+[04:10:01] RUN result_sound (qa/result_sound.tscn)
+[04:10:04] DONE result_sound exit=0 :: RESULT_SOUND SUMMARY checks=18 fails=0
+[04:10:04] RUN button_states (qa/button_states.tscn)
+[04:10:25] DONE button_states exit=0 :: BTN_SUMMARY
+[04:10:25] RUN components-360x640 (qa/components.tscn)
+[04:10:37] DONE components-360x640 exit=0 :: COMPONENTS SUMMARY size=360x640 checks=56 fails=0
+[04:10:37] RUN components-412x915 (qa/components.tscn)
+[04:10:49] DONE components-412x915 exit=0 :: COMPONENTS SUMMARY size=412x915 checks=56 fails=0
+[04:10:49] RUN components-1080x1920 (qa/components.tscn)
+[04:11:03] DONE components-1080x1920 exit=0 :: COMPONENTS SUMMARY size=1080x1920 checks=56 fails=0
+[04:11:03] RUN label_probe-360x640 (qa/label_probe.tscn)
+[04:11:42] DONE label_probe-360x640 exit=0 :: RTL SUMMARY size=360x640 cases=21 fails=0
+[04:11:42] RUN label_probe-412x915 (qa/label_probe.tscn)
+[04:12:16] DONE label_probe-412x915 exit=0 :: RTL SUMMARY size=412x915 cases=21 fails=0
+[04:12:16] RUN label_probe-1080x1920 (qa/label_probe.tscn)
+[04:13:24] DONE label_probe-1080x1920 exit=0 :: RTL SUMMARY size=1080x1920 cases=21 fails=0
+[04:13:24] RUN touch-360x640 (qa/touch.tscn)
+[04:13:42] DONE touch-360x640 exit=0 :: TOUCH SUMMARY controls=100 under_48dp_at_360=7 overlaps=0
+[04:13:42] RUN touch-412x915 (qa/touch.tscn)
+[04:14:03] DONE touch-412x915 exit=0 :: TOUCH SUMMARY controls=104 under_48dp_at_360=0 overlaps=0
+[04:14:03] RUN touch-1080x1920 (qa/touch.tscn)
+[04:14:51] DONE touch-1080x1920 exit=0 :: TOUCH SUMMARY controls=100 under_48dp_at_360=0 overlaps=0
+[04:14:51] RUN w3_boot (qa/w3_probe.tscn)
+[04:15:24] DONE w3_boot exit=0 :: W3 SUMMARY mode=boot size=1080x1920 checks=26 fails=0
+[04:15:24] RUN w3_retry (qa/w3_probe.tscn)
+[04:16:36] DONE w3_retry exit=0 :: W3 SUMMARY mode=retry size=1080x1920 checks=8 fails=0
+[04:16:36] RUN w3_login (qa/w3_probe.tscn)
+[04:16:46] DONE w3_login exit=0 :: W3 SUMMARY mode=login size=1080x1920 checks=6 fails=0
+[04:16:46] RUN w3_loginfail (qa/w3_probe.tscn)
+[04:16:52] DONE w3_loginfail exit=0 :: W3 SUMMARY mode=loginfail size=1080x1920 checks=3 fails=0
+[04:16:52] RUN w3_overlap (qa/w3_probe.tscn)
+[04:17:01] DONE w3_overlap exit=0 :: W3 SUMMARY mode=overlap size=1080x1920 checks=5 fails=0
+[04:17:03] w4 guest ready: {"id":"nJJW11mRf0oRF1uA","name":"w8-w4-guest","tag":"443162"
+[04:17:03] RUN w4_create (qa/w4_probe.tscn)
+[04:18:14] DONE w4_create exit=0 :: W4 SUMMARY mode=create size=1080x1920 checks=24 fails=0
+[04:18:14] RUN w4_join (qa/w4_probe.tscn)
+[04:18:40] DONE w4_join exit=0 :: W4 SUMMARY mode=join size=1080x1920 checks=14 fails=0
+[04:18:40] RUN w4_lobby (qa/w4_probe.tscn)
+[04:19:12] DONE w4_lobby exit=1 :: W4 SUMMARY mode=lobby size=1080x1920 checks=25 fails=2
+[04:19:12] RUN w5_rstaged_360x640 (qa/w5_probe.tscn)
+[04:19:21] DONE w5_rstaged_360x640 exit=0 :: W5 SUMMARY mode=rstaged size=360x640 checks=45 fails=0
+[04:19:21] RUN w5_rstaged_412x915 (qa/w5_probe.tscn)
+[04:19:30] DONE w5_rstaged_412x915 exit=0 :: W5 SUMMARY mode=rstaged size=412x915 checks=45 fails=0
+[04:19:30] RUN w5_rstaged_1080x1920 (qa/w5_probe.tscn)
+[04:19:46] DONE w5_rstaged_1080x1920 exit=0 :: W5 SUMMARY mode=rstaged size=1080x1920 checks=45 fails=0
+[04:19:46] RUN w5_rreal (qa/w5_probe.tscn)
+[04:21:01] DONE w5_rreal exit=0 :: W5 SUMMARY mode=rreal size=1080x1920 checks=19 fails=0
+[04:21:01] RUN w5_history (qa/w5_probe.tscn)
+[04:21:17] DONE w5_history exit=1 :: W5 SUMMARY mode=history size=1080x1920 checks=3 fails=1
+[04:21:17] RUN w5_history_empty (qa/w5_probe.tscn)
+[04:21:24] DONE w5_history_empty exit=0 :: W5 SUMMARY mode=history_empty size=1080x1920 checks=3 fails=0
+[04:21:24] RUN w5_stats (qa/w5_probe.tscn)
+[04:21:30] DONE w5_stats exit=0 :: W5 SUMMARY mode=stats size=1080x1920 checks=9 fails=0
+[04:21:30] RUN w5_lb (qa/w5_probe.tscn)
+[04:21:37] DONE w5_lb exit=1 :: W5 SUMMARY mode=lb size=1080x1920 checks=8 fails=1
+[04:21:37] RUN w5_lb_states (qa/w5_probe.tscn)
+[04:21:44] DONE w5_lb_states exit=0 :: W5 SUMMARY mode=lb_states size=1080x1920 checks=6 fails=0
+[04:21:44] RUN w5_lb_empty (qa/w5_probe.tscn)
+[04:21:52] DONE w5_lb_empty exit=0 :: W5 SUMMARY mode=lb_empty size=1080x1920 checks=1 fails=0
+[04:21:54] w6 guest ready: {"id":"3LeO7B3z0VXmLBl6","name":"w8-w6-guest","tag":"836306"
+[04:21:54] RUN w6_prep (qa/w6_probe.tscn)
+[04:22:02] DONE w6_prep exit=0 :: W6 SUMMARY mode=prep size=(1080, 1920) checks=0 fails=0
+[04:22:02] RUN w6_friends (qa/w6_probe.tscn)
+[04:22:26] DONE w6_friends exit=1 :: W6 SUMMARY mode=friends size=(1080, 1920) checks=9 fails=2
+[04:22:26] RUN w6_dm (qa/w6_probe.tscn)
+[04:24:37] DONE w6_dm exit=1 :: W6 SUMMARY mode=dm size=(1080, 1920) checks=14 fails=7
+[04:24:38] RUN w6_blocked (qa/w6_probe.tscn)
+[04:27:42] DONE w6_blocked exit=1 :: W6 SUMMARY mode=blocked size=(1080, 1920) checks=12 fails=5
+[04:27:42] RUN w6_report (qa/w6_probe.tscn)
+[04:27:54] DONE w6_report exit=1 :: W6 SUMMARY mode=report size=(1080, 1920) checks=2 fails=1
+[04:27:54] RUN w7_profile (qa/w7_probe.tscn)
+[04:28:01] DONE w7_profile exit=0 :: W7 SUMMARY mode=profile size=(1080, 1920) checks=19 fails=0
+[04:30:57] DONE w7_profile3 :: W7 SUMMARY mode=profile3 size=(540, 960) checks=8 fails=0
+[04:31:02] DONE w7_rows (same account as profile3) :: W7 SUMMARY mode=rows size=(540, 960) checks=2 fails=0
+[04:31:02] RUN w7_settings (qa/w7_probe.tscn)
+[04:31:09] DONE w7_settings exit=1 :: W7 SUMMARY mode=settings size=(1080, 1920) checks=21 fails=1
+[04:31:13] DONE w7_settings_verify :: W7 SUMMARY mode=settings_verify size=(540, 960) checks=6 fails=0
+[04:31:13] RUN w7_logout (qa/w7_probe.tscn)
+[04:31:20] DONE w7_logout exit=0 :: W7 SUMMARY mode=logout size=(1080, 1920) checks=7 fails=0
+[04:31:21] RUN w7_relogin (qa/w7_probe.tscn)
+[04:31:25] DONE w7_relogin exit=0 :: W7 SUMMARY mode=relogin size=(1080, 1920) checks=2 fails=0
+[04:31:25] RUN match_regression (qa/match_regression.tscn)
+[04:31:36] DONE match_regression exit=0 :: MATCHREG SUMMARY states=2 failed=0
+[04:31:36] === W8 BATTERY END ===

@@ -1,0 +1,3 @@
+lobby attempt3 :: W4 SUMMARY mode=lobby size=540x960 checks=25 fails=1 :: invite=W4|lobby|invite-button-present|FAIL|
+lobby attempt4 :: W4 SUMMARY mode=lobby size=540x960 checks=25 fails=1 :: invite=W4|lobby|invite-button-present|FAIL|
+LOBBY-RETRY-DONE
