@@ -60,8 +60,8 @@ func collect(n: Node, out: Array) -> void:
 				out.append(c)
 		collect(c, out)
 
-func measure(screen: String) -> void:
-	await get_tree().create_timer(0.7).timeout
+func measure(screen: String, fast := false) -> void:
+	await get_tree().create_timer(0.15 if fast else 0.7).timeout
 	var sd := OS.get_environment("FG_SHOTS")
 	if sd != "":
 		DirAccess.make_dir_recursive_absolute(sd)
@@ -106,22 +106,232 @@ func perf(screen: String) -> void:
 	var dc := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 	print("PERF|%s|fps=%d|mem_static=%.1fMB|objects=%d|draw_calls=%d" % [screen, Engine.get_frames_per_second(), mem, obj, dc])
 
-func run() -> void:
-	await wait_until(func(): return main.current_name() == "home", 30)
-	await measure("home")
-	for s in ["profile", "stats", "history", "settings", "blocked", "friends", "join", "create", "leaderboard", "login"]:
-		main.go(s)
-		await measure(s)
-		main.back()
+## W9 — حالات مُجهَّزة قسرًا (لم تصلها تشغيلات T5/W8): ضيف حقيقي ثانٍ
+## (qa/w9_guest.tscn، رمز test-login بملف تجهيز كما في qa.gd الموسّعة) ليكون:
+## صديق حاضر، غرفة عامة في الانضمام، محادثة DM حاضرة، مستخدم محظور حاضر،
+## وردهة بمنظور المضيف مع ضيف (زر الطرد). ومباراة بوت كاملة ليكون: match
+## أثناء اللعب، result بنتيجة حقيقية، وhistory فيه مباراة.
+var w9_dir := "/tmp/w9touch"
+var w9_seq := 0
+var g_pid := 0
+var bid := ""
+var btag := ""
+var bname := ""
+
+func _read(p: String) -> String:
+	if not FileAccess.file_exists(p):
+		return ""
+	return FileAccess.get_file_as_string(p)
+
+func _write(p: String, s: String) -> void:
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	if f:
+		f.store_string(s)
+
+func guest_cmd(cmd: String, timeout := 30.0) -> bool:
+	w9_seq = int(Time.get_unix_time_from_system()) + w9_seq % 1000
+	_write(w9_dir + "/cmd.txt", "%d|%s" % [w9_seq, cmd])
+	return await wait_until(func(): return _read(w9_dir + "/ack.txt").strip_edges() == str(w9_seq), timeout)
+
+func guest_state() -> Dictionary:
+	var out := {}
+	for part in _read(w9_dir + "/state.txt").split("|"):
+		var kv := part.split("=", true, 1)
+		if kv.size() == 2:
+			out[kv[0]] = kv[1]
+	return out
+
+func stage_guest() -> bool:
+	if OS.get_environment("FG_W9_DIR") != "":
+		w9_dir = OS.get_environment("FG_W9_DIR")
+	DirAccess.make_dir_recursive_absolute(w9_dir)
+	for f in ["guest_meta.json", "ack.txt", "state.txt", "cmd.txt", "guest_token.txt"]:
+		var p: String = w9_dir + "/" + f
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+	var req := HTTPRequest.new()
+	add_child(req)
+	var srv := OS.get_environment("FG_SERVER")
+	var err := req.request(srv + "/auth/test-login", PackedStringArray(["content-type: application/json"]), HTTPClient.METHOD_POST, JSON.stringify({"name": "t9g%d" % int(Time.get_unix_time_from_system())}))
+	if err != OK:
+		req.queue_free()
+		return false
+	var r: Array = await req.request_completed
+	req.queue_free()
+	var j = JSON.parse_string((r[3] as PackedByteArray).get_string_from_utf8())
+	if not (j is Dictionary) or str(j.get("token", "")) == "":
+		return false
+	_write(w9_dir + "/guest_token.txt", str(j.token))
+	g_pid = OS.create_process(OS.get_executable_path(), PackedStringArray(["--path", ProjectSettings.globalize_path("res://"), "qa/w9_guest.tscn", "--", w9_dir]))
+	if g_pid <= 0:
+		return false
+	var meta_ok := await wait_until(func(): return FileAccess.file_exists(w9_dir + "/guest_meta.json"), 60)
+	if not meta_ok:
+		return false
+	var gm = JSON.parse_string(_read(w9_dir + "/guest_meta.json"))
+	bid = str(gm.get("id", ""))
+	btag = str(gm.get("tag", ""))
+	bname = str(gm.get("name", ""))
+	await Net.req("friend:add", {"playerTag": btag})
+	await guest_cmd("accept_req:" + str(Net.user.id))
+	var fr = await Net.req("friends")
+	if fr.ok:
+		for f in fr.data.friends:
+			if str(f.id) == bid and str(f.status) == "friend":
+				return true
+	return false
+
+func _has_overlay() -> bool:
+	var m = main.top()
+	if m == null:
+		return false
+	for c in m.get_children():
+		if c is WinOverlay:
+			return true
+	return false
+
+func play_match_measure() -> void:
 	main.reset_to("home")
 	await get_tree().create_timer(0.4).timeout
-	var r = await Net.req("room:create", {"opts": {"name": "t", "system": "draw", "maxPlayers": 2, "isPrivate": true, "turnSeconds": 0, "targetScore": 20, "bots": 1}})
-	Net.lobby = r.data.lobby
-	main.go("lobby")
-	await measure("lobby")
+	main.go("create")
+	await get_tree().create_timer(0.3).timeout
+	var cs = main.top()
+	cs.system_opt = "draw"
+	cs.players = 2
+	cs.bots = 1
+	cs.turn = 0
+	cs.target = 20
+	cs._refresh()
+	await cs._create()
+	await wait_until(func(): return main.current_name() == "lobby", 10)
+	await get_tree().create_timer(0.4).timeout
 	main.top()._start()
 	await wait_until(func(): return main.current_name() == "match", 10)
 	await get_tree().create_timer(1.0).timeout
 	await measure("match")
 	await perf("match")
+	var t0 := Time.get_ticks_msec()
+	while main.current_name() == "match" and Time.get_ticks_msec() - t0 < 180000:
+		if _has_overlay():
+			break
+		var m = main.top()
+		if m != null and m.has_method("_my_turn") and m._my_turn() and not m.busy:
+			var st: Dictionary = m.st
+			var played := false
+			for i in st.yourHand.size():
+				if not m._fits(st.yourHand[i]).is_empty():
+					var sides = m._fits(st.yourHand[i])
+					m._play(st.yourHand[i], sides[0])
+					played = true
+					break
+			if not played:
+				if int(st.boneyardCount) > 0:
+					m._draw()
+				else:
+					m._pass()
+		await get_tree().create_timer(0.05).timeout
+	await wait_until(func(): return _has_overlay(), 15)
+	await get_tree().create_timer(0.8).timeout
+	var ov = null
+	var mm = main.top()
+	if mm != null:
+		for c in mm.get_children():
+			if c is WinOverlay:
+				ov = c
+	if ov != null:
+		ov.result_pressed.emit()
+	await wait_until(func(): return main.current_name() == "result", 10)
+	await measure("result")
 	await Net.req("room:leave", {"code": str(Net.lobby.get("code", ""))})
+	main.reset_to("home")
+	await get_tree().create_timer(0.5).timeout
+
+func run() -> void:
+	# splash: تُقاس عند الإقلاع قبل الانتقال إلى home
+	var got_splash := await wait_until(func(): return main.current_name() == "splash", 15)
+	if got_splash:
+		await measure("splash", true)
+	else:
+		print("TOUCH-MISS|splash|not captured at boot")
+	await wait_until(func(): return main.current_name() == "home", 30)
+	await measure("home")
+	for s in ["leaderboard", "profile", "stats", "settings", "create", "login"]:
+		main.go(s)
+		await measure(s)
+		main.back()
+	var staged := await stage_guest()
+	print("TOUCH STAGE guest=%s" % str(staged))
+	# join: غرفة عامة حاضرة (الضيف أنشأها وينتظر في ردهتها)
+	if staged:
+		await guest_cmd("create_public")
+		await wait_until(func(): return guest_state().get("screen", "") == "lobby", 20)
+	main.go("join")
+	await measure("join")
+	main.back()
+	if staged:
+		await guest_cmd("leave_room")
+	# friends: صديق حاضر في القائمة
+	main.go("friends")
+	await measure("friends")
+	main.back()
+	# dm: محادثة حاضرة (رسالة مني + رسالة واردة حية من الضيف)
+	if staged:
+		main.go("dm", {"userId": bid, "name": bname})
+		await get_tree().create_timer(1.0).timeout
+		var dscr = main.top()
+		if dscr != null and "input" in dscr:
+			dscr.input.text = "رسالة لمس W9 من المضيف"
+			for b in find_btns(dscr):
+				if (b as Button).text == "إرسال":
+					(b as Button).pressed.emit()
+					break
+			await get_tree().create_timer(1.0).timeout
+		await guest_cmd("send_dm:%s|%s|%s" % [str(Net.user.id), str(Net.user.get("displayName", "")), "رسالة لمس W9 من الضيف"])
+		await get_tree().create_timer(1.0).timeout
+		await measure("dm")
+		main.back()
+		await get_tree().create_timer(0.5).timeout
+	# report: هدف حقيقي (الضيف)
+	if staged:
+		main.go("report", {"userId": bid, "name": bname})
+		await measure("report")
+		main.back()
+	# blocked: مستخدم محظور حاضر (صف بفك الحظر)، ثم فكّ لتنظيف التجهيز
+	if staged:
+		await Net.req("block", {"userId": bid})
+		main.go("blocked")
+		await measure("blocked")
+		main.back()
+		await Net.req("unblock", {"userId": bid})
+	# match + result + history: مباراة بوت كاملة
+	await play_match_measure()
+	main.go("history")
+	await measure("history")
+	main.back()
+	# lobby: منظور المضيف مع ضيف حاضر (زر الطرد قابل للوصول)
+	if staged:
+		main.reset_to("home")
+		await get_tree().create_timer(0.4).timeout
+		var r = await Net.req("room:create", {"opts": {"name": "t", "system": "draw", "maxPlayers": 2, "isPrivate": true, "turnSeconds": 0, "targetScore": 20, "bots": 0}})
+		if r.ok:
+			Net.lobby = r.data.lobby
+			main.go("lobby")
+			await get_tree().create_timer(0.5).timeout
+			await guest_cmd("join:" + str(Net.lobby.get("code", "")))
+			await wait_until(func(): return (Net.lobby.get("players", []) as Array).size() >= 2, 20)
+			await get_tree().create_timer(0.8).timeout
+			await measure("lobby")
+			await guest_cmd("leave_room")
+			await Net.req("room:leave", {"code": str(Net.lobby.get("code", ""))})
+		await guest_cmd("quit", 10)
+		await get_tree().create_timer(0.8).timeout
+		if g_pid > 0:
+			OS.kill(g_pid)
+
+func find_btns(n: Node) -> Array:
+	var out := []
+	for c in n.get_children():
+		if c is Button:
+			out.append(c)
+		out.append_array(find_btns(c))
+	return out

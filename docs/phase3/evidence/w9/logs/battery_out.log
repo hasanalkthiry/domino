@@ -1,0 +1,22 @@
+=== W9 BATTERY START ===
+RUN server-run1
+DONE server-run1 ::       Tests  99 passed (99)
+SERVER 99/99 at run 1
+DONE import exit=0
+RUN match_regression_pre (qa/match_regression.tscn)
+DONE match_regression_pre exit=0 :: MATCHREG SUMMARY states=2 failed=0
+RUN qa (qa/qa.tscn)
+DONE qa exit=1 :: QA SUMMARY checks=94 fails=4
+RUN action_states (qa/action_states.tscn)
+DONE action_states exit=0 :: ACTION_STATES SUMMARY checks=10 fails=0
+RUN result_sound (qa/result_sound.tscn)
+DONE result_sound exit=0 :: RESULT_SOUND SUMMARY checks=18 fails=0
+RUN button_states (qa/button_states.tscn)
+DONE button_states exit=0 :: BTN_SUMMARY
+RUN components-360x640 (qa/components.tscn)
+DONE components-360x640 exit=0 :: COMPONENTS SUMMARY size=360x640 checks=56 fails=0
+RUN components-412x915 (qa/components.tscn)
+DONE components-412x915 exit=0 :: COMPONENTS SUMMARY size=412x915 checks=56 fails=0
+RUN components-1080x1920 (qa/components.tscn)
+DONE components-1080x1920 exit=1 :: COMPONENTS SUMMARY size=1080x1920 checks=56 fails=1
+RUN label_probe-1080x1920 (qa/label_probe.tscn)

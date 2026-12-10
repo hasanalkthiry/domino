@@ -1,0 +1,23 @@
+[08:28:14] === W9 BATTERY START ===
+[08:28:14] RUN server-run1
+[08:29:57] DONE server-run1 ::       Tests  99 passed (99)
+[08:29:57] SERVER 99/99 at run 1
+[08:30:07] DONE import exit=0
+[08:30:07] RUN match_regression_pre (qa/match_regression.tscn)
+[08:30:19] DONE match_regression_pre exit=0 :: MATCHREG SUMMARY states=2 failed=0
+[08:30:19] RUN qa (qa/qa.tscn)
+[08:37:24] DONE qa exit=1 :: QA SUMMARY checks=94 fails=4
+[08:37:24] RUN action_states (qa/action_states.tscn)
+[08:37:28] DONE action_states exit=0 :: ACTION_STATES SUMMARY checks=10 fails=0
+[08:37:28] RUN result_sound (qa/result_sound.tscn)
+[08:37:31] DONE result_sound exit=0 :: RESULT_SOUND SUMMARY checks=18 fails=0
+[08:37:31] RUN button_states (qa/button_states.tscn)
+[08:37:53] DONE button_states exit=0 :: BTN_SUMMARY
+[08:37:53] RUN components-360x640 (qa/components.tscn)
+[08:38:06] DONE components-360x640 exit=0 :: COMPONENTS SUMMARY size=360x640 checks=56 fails=0
+[08:38:06] RUN components-412x915 (qa/components.tscn)
+[08:38:18] DONE components-412x915 exit=0 :: COMPONENTS SUMMARY size=412x915 checks=56 fails=0
+[08:38:18] RUN components-1080x1920 (qa/components.tscn)
+[08:38:32] DONE components-1080x1920 exit=1 :: COMPONENTS SUMMARY size=1080x1920 checks=56 fails=1
+[08:38:32] RUN label_probe-1080x1920 (qa/label_probe.tscn)
+NOTE 08:58:10: battery script + devserver killed by /tmp wipe/process reap during label_probe; battery attempt logs preserved in logs/w9 (label_probe attempt aborted at 10 RTL lines, no DONE line). Remaining suites re-run individually under runtime-tracked processes.
