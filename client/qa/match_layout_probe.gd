@@ -61,6 +61,12 @@ func _ready() -> void:
 	var scr = load("res://scripts/screens/match.gd").new()
 	add_child(scr)
 	scr.build(FakeApp.new(), {})
+	# مرحلة 2: FG_SELECTED=<index> يرحّل حالة حجر محدد، FG_BUSY=1 حالة قيد التنفيذ
+	if OS.get_environment("FG_SELECTED") != "":
+		scr.selected = int(OS.get_environment("FG_SELECTED"))
+		scr._render()
+	if OS.get_environment("FG_BUSY") == "1":
+		scr._set_busy(true)
 	for i in 12:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.6).timeout

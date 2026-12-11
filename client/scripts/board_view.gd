@@ -4,8 +4,13 @@ extends Control
 var board: Array = []
 # مرحلة إعادة تصميم شاشة اللعب 1: حجر اللوح 62→72u لوضوح الأطراف واستغلال
 # مساحة الطاولة المستردة من بطاقة الخصم والمؤقت؛ فاصل الأحجار 4→6u.
-var tw := 72.0
+# مرحلة 2: ثوابت نظام المكونات للوح (تطابق BOARD_TILE_W في match.gd).
+const TILE_W := 72.0
 const GAP := 6.0
+const SLOT_GAP := 10.0    # بعد خانة اللعب عن طرف السلسلة
+const SLOT_INSET := 4.0   # حصر الخانة داخل حدود منطقة اللوح
+const SLOT_FRAME := 3.5   # سماكة إطار خانة اللعب (حالة متاح/محدد)
+var tw := TILE_W
 ## آخر حجر وُضع (لحركة الاستقرار W6): يُكتشف بمقارنة اللوح السابق بالجديد.
 var _prev_board: Array = []
 var _placed_tile: Array = []
@@ -26,7 +31,7 @@ func _draw() -> void:
 	for r in _slot_rects:
 		# توهج خلفي عريض ثم خط ذهبي متقطع
 		_draw_dashed_rect(r.grow(6), Color(0.91, 0.74, 0.41, glow_a * 0.5), 10.0)
-		_draw_dashed_rect(r, Color(0.91, 0.74, 0.41, 0.95), 3.5)
+		_draw_dashed_rect(r, Color(0.91, 0.74, 0.41, 0.95), SLOT_FRAME)
 
 func _draw_dashed_rect(r: Rect2, col: Color, w: float) -> void:
 	var dash := 14.0
@@ -151,17 +156,17 @@ func _update_slots() -> void:
 	var last: Control = get_child(get_child_count() - 1)
 	var sw := tw * 2.0
 	var sh := tw
-	var left := Rect2(first.position - Vector2(sw + 10, 0), Vector2(sw, sh))
+	var left := Rect2(first.position - Vector2(sw + SLOT_GAP, 0), Vector2(sw, sh))
 	if left.position.x < 4:
-		left = Rect2(first.position + Vector2(0, -sh - 10), Vector2(sw, sh))
-	var right := Rect2(last.position + Vector2(last.size.x + 10, 0), Vector2(sw, sh))
+		left = Rect2(first.position + Vector2(0, -sh - SLOT_GAP), Vector2(sw, sh))
+	var right := Rect2(last.position + Vector2(last.size.x + SLOT_GAP, 0), Vector2(sw, sh))
 	if right.end.x > size.x - 4:
-		right = Rect2(last.position + Vector2(0, last.size.y + 10), Vector2(sw, sh))
+		right = Rect2(last.position + Vector2(0, last.size.y + SLOT_GAP), Vector2(sw, sh))
 	# مرحلة إعادة التصميم 1: حصر خانتي اللعب داخل حدود منطقة اللوح دائمًا
 	# (كانتا تخرجان أعلى/أسفل المنطقة عند امتلاء الصف الأول/الأخير).
-	left.position.x = clampf(left.position.x, 4.0, maxf(4.0, size.x - sw - 4.0))
-	left.position.y = clampf(left.position.y, 4.0, maxf(4.0, size.y - sh - 4.0))
-	right.position.x = clampf(right.position.x, 4.0, maxf(4.0, size.x - sw - 4.0))
-	right.position.y = clampf(right.position.y, 4.0, maxf(4.0, size.y - sh - 4.0))
+	left.position.x = clampf(left.position.x, SLOT_INSET, maxf(SLOT_INSET, size.x - sw - SLOT_INSET))
+	left.position.y = clampf(left.position.y, SLOT_INSET, maxf(SLOT_INSET, size.y - sh - SLOT_INSET))
+	right.position.x = clampf(right.position.x, SLOT_INSET, maxf(SLOT_INSET, size.x - sw - SLOT_INSET))
+	right.position.y = clampf(right.position.y, SLOT_INSET, maxf(SLOT_INSET, size.y - sh - SLOT_INSET))
 	_slot_rects = [left, right]
 	queue_redraw()
