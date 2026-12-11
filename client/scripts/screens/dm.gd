@@ -33,9 +33,34 @@ func _bubble(text: String, mine: bool) -> void:
 		p.add_theme_stylebox_override("panel", UI.grad_box(Color(0.32, 0.25, 0.10, 0.98), Color(0.20, 0.15, 0.06, 0.98), 28, UI.GOLD, 2))
 	else:
 		p.add_theme_stylebox_override("panel", UI.grad_box(Color(0.11, 0.10, 0.09, 0.98), Color(0.05, 0.05, 0.04, 0.98), 28, Color(1, 1, 1, 0.15), 2))
-	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if mine else Control.SIZE_SHRINK_END
+	# الجانب الفعلي: SHRINK وحده لا يحرّك الفقاعة داخل صف HBox — بلا EXPAND
+	# تُحزم الفقاعة عند جهة البداية مهما كانت قيمة SHRINK، فارتكزت الصادرة
+	# والواردة معًا إلى الحافة اليمنى (قياس Instinct عند 1080×1920: الذهبية
+	# 120u من x=920 والداكنة 264u من x=776 وكلتاهما تنتهي عند x=1040).
+	# SIZE_EXPAND (بلا FILL — فـFILL يمدّ الفقاعة لعرض الصف كاملًا ويهزم
+	# SHRINK، قِيس فعليًا: فقاعة 1000u) يخصّص مساحة الصف الزائدة للفقاعة
+	# وSHRINK يبقيها عند حدّها الأدنى محاذاةً لجهتها: BEGIN = يمين في جذر
+	# RTL (الصادر)، END = يسار (الوارد) — ويُتحقق من حدود المستطيل
+	# الفعلية في اختبار الفقاعات لا من قيم الأعلام.
+	p.size_flags_horizontal = Control.SIZE_EXPAND | (Control.SIZE_SHRINK_BEGIN if mine else Control.SIZE_SHRINK_END)
 	var l := UI.lbl(text, 36, UI.IVORY, HORIZONTAL_ALIGNMENT_RIGHT)
-	l.custom_minimum_size = Vector2(0, 0)
+	# إصلاح مقروئية الفقاعة (موافقة حسن الصريحة 2026-12-10 — فرع منفصل،
+	# خارج W9 المعلّقة): كانت التسمية ذات الالتفاف التلقائي (UI.lbl) بلا
+	# حد أدنى للعرض داخل حاوية تنكمش لمحتواها، فانهار عرض النص إلى ~1u
+	# (فقاعة 57u = حشوة 56 + نص 1) والتفّت الرسائل القصيرة حرفًا حرفًا
+	# في عمود ضيق (قياس Instinct: 23 و29 سطرًا لرسالتين قصيرتين).
+	# الآن: عرض التسمية يستند لقياس النص الفعلي بخط الثيم، بحد أدنى
+	# مقروء وسقف نسبي من عرض الصف المتاح يترك هامشًا (72% شاملًا حشوة
+	# الفقاعة 28+28)، فيبقى القصير بحجمه الطبيعي ويلتف الطويل عند
+	# السقف دون قصّ. الجوانب والألوان والمحاذاة كما هي حرفيًا.
+	var row_w := msgs.size.x if msgs != null and msgs.size.x > 0.0 else get_viewport_rect().size.x - 80.0
+	var cap := maxf(120.0, row_w * 0.72 - 56.0)
+	var font := l.get_theme_font("font")
+	var fsize := l.get_theme_font_size("font_size")
+	var text_w := 0.0
+	for line in text.split("\n"):
+		text_w = maxf(text_w, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x)
+	l.custom_minimum_size = Vector2(clampf(text_w + 2.0, 60.0, cap), 0)
 	p.add_child(l)
 	var h := UI.hbox(0)
 	h.add_child(p)
