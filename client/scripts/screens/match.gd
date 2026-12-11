@@ -51,9 +51,10 @@ func _setup(_a: Dictionary) -> void:
 		m.add_theme_constant_override("margin_" + s, 24)
 	# W8: تكبير الطاولة — هوامش أصغر (أعلى 24 بدل 56 بعد نقل التنبيهات للأسفل)
 	m.add_theme_constant_override("margin_top", 24)
-	m.add_theme_constant_override("margin_bottom", 16)
+	# مرحلة إعادة التصميم 1: مساحة مريحة أسفل يد اللاعب (كانت 16)
+	m.add_theme_constant_override("margin_bottom", 30)
 	add_child(m)
-	var v := UI.vbox(10)
+	var v := UI.vbox(12)
 	m.add_child(v)
 	var top := UI.hbox(12)
 	var ex := UI.btn("خروج", _exit, "secondary", 80)
@@ -72,11 +73,17 @@ func _setup(_a: Dictionary) -> void:
 	players_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	players_row.add_theme_constant_override("separation", 12)
 	v.add_child(players_row)
+	# مرحلة إعادة التصميم 1: مؤقت أفقي صغير ثابت الأبعاد. كان SHRINK_CENTER مع
+	# autowrap على التسمية فينهار عرضه إلى 57u ويتفكك النص العربي حرفًا حرفًا
+	# ويرتفع 462u قاطعًا الشاشة. الآن: حد أدنى صريح 320×78 وautowrap مطفأ.
 	timer_pill = PanelContainer.new()
 	timer_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	timer_pill.custom_minimum_size = Vector2(320, 78)
 	# T6: حبة المؤقت/الدور بتدرج + شريط سفلي داكن (ليست مسطحة بإطار فقط)
-	timer_pill.add_theme_stylebox_override("panel", UI.grad_box(UI.SURFACE_RAISED, UI.SURFACE_DEEP, 20, Color(UI.GOLD, 0.5), 2, Color(0, 0, 0, 0.55)))
+	timer_pill.add_theme_stylebox_override("panel", UI.grad_box(UI.SURFACE_RAISED, UI.SURFACE_DEEP, 39, Color(UI.GOLD, 0.5), 2, Color(0, 0, 0, 0.55)))
 	timer_lbl = UI.lbl("", 40, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
+	timer_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	timer_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	timer_pill.add_child(timer_lbl)
 	v.add_child(timer_pill)
 	# صف الوسط: الخصمان جانبياً (4 لاعبين فقط) يحيطان بالطاولة
@@ -84,7 +91,8 @@ func _setup(_a: Dictionary) -> void:
 	mid_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mid_row.add_theme_constant_override("separation", 12)
 	opp_left = UI.vbox(12)
-	opp_left.custom_minimum_size = Vector2(220, 0)
+	opp_left.custom_minimum_size = Vector2(184, 0)  # مرحلة 1: كان 220 فيخنق الطاولة في الأربعة
+	opp_left.size_flags_horizontal = Control.SIZE_FILL  # بلا EXPAND كان العمود يتمدد لـ336 ويخنق الطاولة
 	opp_left.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	opp_left.visible = false
 	mid_row.add_child(opp_left)
@@ -93,7 +101,8 @@ func _setup(_a: Dictionary) -> void:
 	bc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid_row.add_child(bc)
 	opp_right = UI.vbox(12)
-	opp_right.custom_minimum_size = Vector2(220, 0)
+	opp_right.custom_minimum_size = Vector2(184, 0)
+	opp_right.size_flags_horizontal = Control.SIZE_FILL
 	opp_right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	opp_right.visible = false
 	mid_row.add_child(opp_right)
@@ -111,6 +120,9 @@ func _setup(_a: Dictionary) -> void:
 	bc.add_child(board_scroll)
 	board_flow = BoardViewS.new()
 	board_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# مرحلة إعادة التصميم 1: اللوح يملأ ارتفاع منطقة الطاولة ليوسّط السلسلة
+	# عموديًا؛ عند تجاوز السلسلة للارتفاع يبقى التمرير العمودي كما هو.
+	board_flow.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	board_scroll.add_child(board_flow)
 	var ov := Control.new()
 	ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -151,11 +163,13 @@ func _setup(_a: Dictionary) -> void:
 	ov.add_child(stock_box)
 	var bp := PanelContainer.new()
 	bp.add_theme_stylebox_override("panel", UI.box(Color(0.12, 0.34, 0.25, 0.9), 28, Color(0.84, 0.63, 0.24, 0.45), 2))
-	bp.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	# مرحلة إعادة التصميم 1: شارة النظام أعلى يمين الطاولة بدل أسفلها، حتى لا
+	# تغطي أحجار السلسلة عند امتدادها للصف السفلي.
+	bp.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	bp.offset_left = -250
 	bp.offset_right = -22
-	bp.offset_top = -72
-	bp.offset_bottom = -20
+	bp.offset_top = 18
+	bp.offset_bottom = 70
 	bp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge_lbl = UI.lbl("", 28, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
 	badge_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -182,8 +196,9 @@ func _setup(_a: Dictionary) -> void:
 	act_row = UI.hbox(12)
 	v.add_child(act_row)
 	# يد اللاعب: صف واحد دائماً بتمرير أفقي عند تجاوز العرض، مع سهلين للإشارة للأحجار خارج العرض
+	# مرحلة إعادة التصميم 1: ارتفاع منطقة اليد 340→316 (حجر 288 + هوامش تنفس)
 	var hs_wrap := Control.new()
-	hs_wrap.custom_minimum_size = Vector2(0, 340)
+	hs_wrap.custom_minimum_size = Vector2(0, 316)
 	v.add_child(hs_wrap)
 	hand_scroll = ScrollContainer.new()
 	hand_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -195,7 +210,9 @@ func _setup(_a: Dictionary) -> void:
 	hand_flow.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	hand_flow.alignment = BoxContainer.ALIGNMENT_CENTER
 	hand_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hand_flow.add_theme_constant_override("separation", 8)
+	# مرحلة إعادة التصميم 1: فاصل 8→4 حتى تتسع 7 أحجار بعرض 144 (48dp) في
+	# 1032u المتاحة بالضبط: 7×144 + 6×4 = 1032 دون تمرير.
+	hand_flow.add_theme_constant_override("separation", 4)
 	hand_scroll.add_child(hand_flow)
 	arrow_l = _scroll_arrow("‹", true)
 	arrow_r = _scroll_arrow("›", false)
@@ -319,12 +336,26 @@ func _render() -> void:
 		var same_team: bool = seat != mine and _team_of(seat) == _team_of(mine) and int(rules.get("playerCount", 2)) == 4
 		var nm := str(p.displayName) if seat != mine else "أنت"
 		var avc: Color = UI.GOLD_L if turn else (UI.GREEN if same_team else UI.GOLD)
+		# مرحلة إعادة التصميم 1: أفاتار أصغر (96→76، و64 لبطاقات الجوانب في
+		# الأربعة) ضمن بطاقة خصم أفقية مدمجة بدل العمودية الطويلة.
+		var side_card: bool = four and seat != mine and not same_team
+		var av_sz := 64.0 if side_card else 76.0
 		var av := PanelContainer.new()
-		av.custom_minimum_size = Vector2(96, 96)
+		av.custom_minimum_size = Vector2(av_sz, av_sz)
 		av.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		av.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		# حلقة الدور على الأفاتار: حد ذهبي عريض 8 عند الدور، 3 عادياً
-		av.add_theme_stylebox_override("panel", UI.box(UI.FELT, 48, avc, 8 if turn else 3))
-		av.add_child(UI.lbl(nm.substr(0, 1), 44, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true))
+		# هوامش محتوى UI.box ‏(28+28) كانت تمدد الأفاتار الصغير لبيضاوي — تُصفَّر هنا.
+		var av_box := UI.box(UI.FELT, int(av_sz / 2.0), avc, 8 if turn else 3)
+		av_box.content_margin_left = 0
+		av_box.content_margin_right = 0
+		av_box.content_margin_top = 0
+		av_box.content_margin_bottom = 0
+		av.add_theme_stylebox_override("panel", av_box)
+		var av_lbl := UI.lbl(nm.substr(0, 1), 36, UI.GOLD_L, HORIZONTAL_ALIGNMENT_CENTER, true)
+		av_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		av_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		av.add_child(av_lbl)
 		# حلقة الدور النابضة (W6): حول أفاتار صاحب الدور فقط
 		if turn:
 			var ring := PulseRing.new()
@@ -346,10 +377,12 @@ func _render() -> void:
 			mh.add_child(av)
 			me_row.add_child(mh)
 			continue
-		var c := _opponent_card(p, nm, turn, same_team, cnt, av)
+		var c := _opponent_card(p, nm, turn, same_team, cnt, av, side_card)
 		# 4 لاعبين: الشريك أعلى، والخصمان عمودياً يمين/يسار الطاولة
+		# مرحلة إعادة التصميم 1: كان الشرط seat%2==1 فيضع الخصمين (1 و3)
+		# معًا في عمود واحد ويضيّق الطاولة؛ الآن كل خصم في جهته نسبة لمقعدي.
 		if four and not same_team:
-			if seat % 2 == 1:
+			if seat == (mine + 1) % 4:
 				opp_left.add_child(c)
 				opp_left.visible = true
 			else:
@@ -374,7 +407,10 @@ func _render() -> void:
 	var drawn_new := _last_hand_size >= 0 and hand.size() > _last_hand_size
 	for i in hand.size():
 		var t: Array = hand[i]
-		var tv := TileView.new().setup(int(t[0]), int(t[1]), false, 136.0)
+		# مرحلة إعادة التصميم 1: عرض حجر اليد 136→144u = 48dp كاملة عند 360
+		# (كان 45.3dp)، وتوسيط عمودي داخل منطقة اليد بدل الالتصاق بالأعلى.
+		var tv := TileView.new().setup(int(t[0]), int(t[1]), false, 144.0)
+		tv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var ok := my_turn and not _fits(t).is_empty()
 		tv.dimmed = my_turn and not ok
 		tv.glow = ok
@@ -425,7 +461,13 @@ func _icon_btn(kind: String, cb: Callable, tip: String) -> Button:
 	b.add_theme_stylebox_override("disabled", UI.grad_box(Color(0.12, 0.11, 0.09), Color(0.08, 0.07, 0.06), 72, Color(UI.GOLD, 0.25), 2))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	var ic := ActionIcon.new(kind)
+	# مرحلة إعادة التصميم 1: توحيد الحجم البصري للأيقونة مع أزرار النص —
+	# منطقة اللمس تبقى 144u كاملة، والرسم يُحشى 30u من كل جهة بدل ملء الزر.
 	ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ic.offset_left = 30
+	ic.offset_top = 30
+	ic.offset_right = -30
+	ic.offset_bottom = -30
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(ic)
 	b.pressed.connect(func(): Fx.tap(); cb.call())
@@ -488,11 +530,13 @@ func _actions() -> void:
 		d.disabled = not can_draw
 		d.clip_text = true
 		d.add_theme_font_size_override("font_size", 34)
+		_mark_action_state(d, can_draw)
 		act_row.add_child(d)
 	var p := UI.btn("مرّر الدور", _pass, "secondary", 90)
 	p.disabled = not can_pass
 	p.clip_text = true
 	p.add_theme_font_size_override("font_size", 34)
+	_mark_action_state(p, can_pass)
 	act_row.add_child(p)
 	if selected >= 0 and my_turn:
 		var t: Array = st.yourHand[selected]
@@ -501,6 +545,14 @@ func _actions() -> void:
 			side_row.visible = true
 			side_row.add_child(UI.btn("ضعه يسار اللوح", func(): _play(t, "left", selected), "primary", 90))
 			side_row.add_child(UI.btn("ضعه يمين اللوح", func(): _play(t, "right", selected), "primary", 90))
+
+## مرحلة إعادة التصميم 1: وضوح حالة زر الإجراء — المتاح بإطار ذهبي عريض
+## ونص ذهبي فاتح، والمعطّل يبقى بمظهر secondary المعطّل الباهت. لا اعتماد
+## على اللون وحده: سماكة الإطار تختلف أيضًا (4 مقابل 2 في المعطّل).
+func _mark_action_state(b: Button, enabled: bool) -> void:
+	if enabled:
+		b.add_theme_stylebox_override("normal", UI.grad_box(Color(0.30, 0.23, 0.09), Color(0.16, 0.12, 0.05), 32, UI.GOLD_L, 4))
+		b.add_theme_color_override("font_color", UI.GOLD100)
 
 func _tap_tile(i: int) -> void:
 	Fx.tap()
@@ -553,7 +605,7 @@ func _show_ghost(t: Array, side: String) -> void:
 	if bv == null or bv._slot_rects.is_empty():
 		return
 	var dbl := int(t[0]) == int(t[1])
-	var g := TileView.new().setup(int(t[0]), int(t[1]), not dbl, 62.0)
+	var g := TileView.new().setup(int(t[0]), int(t[1]), not dbl, 72.0)  # يطابق tw في board_view
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	g.modulate.a = 0.6
 	var slot: Rect2 = bv._slot_rects[0] if side == "left" else bv._slot_rects[1]
@@ -661,9 +713,9 @@ func _process(_dt: float) -> void:
 		timer_lbl.add_theme_color_override("font_color", UI.DANGER if danger else UI.GOLD_L)
 		# T6: نفس التدرج في حالة الخطر، بحد أحمر وشريط سفلي داكن
 		if danger:
-			timer_pill.add_theme_stylebox_override("panel", UI.grad_box(Color(0.28, 0.10, 0.06), Color(0.14, 0.06, 0.04), 20, UI.DANGER, 3, Color(0, 0, 0, 0.55)))
+			timer_pill.add_theme_stylebox_override("panel", UI.grad_box(Color(0.28, 0.10, 0.06), Color(0.14, 0.06, 0.04), 39, UI.DANGER, 3, Color(0, 0, 0, 0.55)))
 		else:
-			timer_pill.add_theme_stylebox_override("panel", UI.grad_box(UI.SURFACE_RAISED, UI.SURFACE_DEEP, 20, Color(UI.GOLD, 0.5), 2, Color(0, 0, 0, 0.55)))
+			timer_pill.add_theme_stylebox_override("panel", UI.grad_box(UI.SURFACE_RAISED, UI.SURFACE_DEEP, 39, Color(UI.GOLD, 0.5), 2, Color(0, 0, 0, 0.55)))
 
 func on_evt(e: String, d) -> void:
 	match e:
@@ -688,7 +740,10 @@ func on_evt(e: String, d) -> void:
 
 
 ## بطاقة خصم/شريك: أفاتار + اسم + نقاط + أحجار مصغرة + شارة الفريق + شارة الدور.
-func _opponent_card(p: Dictionary, nm: String, turn: bool, same_team: bool, cnt: String, av: PanelContainer) -> PanelContainer:
+## مرحلة إعادة التصميم 1: البطاقة العلوية أفقية مدمجة (كانت عمودية بارتفاع
+## ~270u وفراغ كبير) — أفاتار | اسم+حالة | نقاط+أحجار+مصغرات، بارتفاع ~124u.
+## بطاقات الجوانب (4 لاعبين، عرض 220u) تبقى عمودية لكن مضغوطة.
+func _opponent_card(p: Dictionary, nm: String, turn: bool, same_team: bool, cnt: String, av: PanelContainer, side_card := false) -> PanelContainer:
 	var avc: Color = UI.GOLD_L if turn else (UI.GREEN if same_team else UI.GOLD)
 	var c := PanelContainer.new()
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -697,25 +752,6 @@ func _opponent_card(p: Dictionary, nm: String, turn: bool, same_team: bool, cnt:
 		c.add_theme_stylebox_override("panel", UI.grad_box(Color(0.24, 0.19, 0.08), Color(0.12, 0.10, 0.05), 26, avc, 3, UI.GOLD600))
 	else:
 		c.add_theme_stylebox_override("panel", UI.grad_box(UI.SURFACE_RAISED, UI.SURFACE_DEEP, 26, avc if same_team else Color(UI.GOLD, 0.2), 3 if turn else 2, Color(0, 0, 0, 0.55)))
-	var cv := UI.vbox(2)
-	c.add_child(cv)
-	cv.add_child(av)
-	var nl := UI.lbl(nm, 28, UI.IVORY, HORIZONTAL_ALIGNMENT_CENTER, true)
-	nl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	nl.clip_text = true
-	cv.add_child(nl)
-	# شارة الفريق (المواصفات §9): درع للفريق، معيّن للخصوم
-	var team_lbl := UI.lbl("🛡 فريقك" if same_team else "◆ خصم", 22, UI.GREEN if same_team else UI.MUTED, HORIZONTAL_ALIGNMENT_CENTER, true)
-	team_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	cv.add_child(team_lbl)
-	if turn:
-		var tc := UI.chip("دوره الآن", 24)
-		tc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		cv.add_child(tc)
-	var sl := UI.lbl("%d نقطة · %s" % [int(p.score), cnt], 22, UI.GOLD_L if p.connected else UI.RED, HORIZONTAL_ALIGNMENT_CENTER)
-	sl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	sl.clip_text = true
-	cv.add_child(sl)
 	var bk := HBoxContainer.new()
 	bk.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	bk.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -725,5 +761,55 @@ func _opponent_card(p: Dictionary, nm: String, turn: bool, same_team: bool, cnt:
 		tv.back = true
 		tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bk.add_child(tv)
-	cv.add_child(bk)
+	# شارة الفريق (المواصفات §9): درع للفريق، معيّن للخصوم
+	var team_txt := "🛡 فريقك" if same_team else "◆ خصم"
+	if turn:
+		team_txt += " · دوره الآن"
+	if side_card:
+		var cv := UI.vbox(4)
+		c.add_child(cv)
+		cv.add_child(av)
+		var nl := UI.lbl(nm, 26, UI.IVORY, HORIZONTAL_ALIGNMENT_CENTER, true)
+		nl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		nl.clip_text = true
+		cv.add_child(nl)
+		var tl := UI.lbl(team_txt, 22, UI.GOLD_L if turn else (UI.GREEN if same_team else UI.MUTED), HORIZONTAL_ALIGNMENT_CENTER, true)
+		tl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		tl.clip_text = true
+		cv.add_child(tl)
+		# سطرا نقاط/أحجار منفصلان: السطر الواحد الطويل كان يفرض عرض العمود
+		# (~300u) ويخنق الطاولة في الأربعة رغم حد العمود الأدنى.
+		var sl := UI.lbl("%d نقطة" % int(p.score), 24, UI.GOLD_L if p.connected else UI.RED, HORIZONTAL_ALIGNMENT_CENTER, true)
+		sl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		sl.clip_text = true
+		cv.add_child(sl)
+		var cl := UI.lbl(cnt, 22, UI.MUTED if p.connected else UI.RED, HORIZONTAL_ALIGNMENT_CENTER)
+		cl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		cl.clip_text = true
+		cv.add_child(cl)
+		cv.add_child(bk)
+		return c
+	var row := UI.hbox(18)
+	c.add_child(row)
+	row.add_child(av)
+	var name_col := UI.vbox(4)
+	name_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var nl2 := UI.lbl(nm, 34, UI.IVORY, HORIZONTAL_ALIGNMENT_LEFT, true)
+	nl2.autowrap_mode = TextServer.AUTOWRAP_OFF
+	nl2.clip_text = true
+	name_col.add_child(nl2)
+	var tl2 := UI.lbl(team_txt, 24, UI.GOLD_L if turn else (UI.GREEN if same_team else UI.MUTED), HORIZONTAL_ALIGNMENT_LEFT, true)
+	tl2.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tl2.clip_text = true
+	name_col.add_child(tl2)
+	row.add_child(name_col)
+	var score_col := UI.vbox(4)
+	score_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var sl2 := UI.lbl("%d نقطة · %s" % [int(p.score), cnt], 28, UI.GOLD_L if p.connected else UI.RED, HORIZONTAL_ALIGNMENT_LEFT, true)
+	sl2.autowrap_mode = TextServer.AUTOWRAP_OFF
+	sl2.clip_text = true
+	score_col.add_child(sl2)
+	score_col.add_child(bk)
+	row.add_child(score_col)
 	return c

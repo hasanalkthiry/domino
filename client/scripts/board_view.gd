@@ -2,7 +2,10 @@ class_name BoardView
 extends Control
 ## لوح الدومينو على شكل ثعبان: الصف الأول يمين، والثاني يسار، وهكذا. الدبل عمودي.
 var board: Array = []
-var tw := 62.0
+# مرحلة إعادة تصميم شاشة اللعب 1: حجر اللوح 62→72u لوضوح الأطراف واستغلال
+# مساحة الطاولة المستردة من بطاقة الخصم والمؤقت؛ فاصل الأحجار 4→6u.
+var tw := 72.0
+const GAP := 6.0
 ## آخر حجر وُضع (لحركة الاستقرار W6): يُكتشف بمقارنة اللوح السابق بالجديد.
 var _prev_board: Array = []
 var _placed_tile: Array = []
@@ -89,15 +92,19 @@ func _relayout() -> void:
 			cur = []
 			cursor = 0.0
 		cur.append(i)
-		cursor += w + 4.0
+		cursor += w + GAP
 	rows.append(cur)
+	# مرحلة إعادة التصميم 1: توسيط السلسلة عموديًا داخل منطقة الطاولة بدل
+	# التصاقها بالأعلى وترك فراغ كبير أسفلها (عندما تتسع المنطقة).
+	var content_h := rows.size() * row_h
+	var y_off := maxf(0.0, (size.y - content_h) / 2.0)
 	for r in rows.size():
 		var rev := r % 2 == 1
 		var total := 0.0
 		for i in rows[r]:
 			var t: Array = board[i].tile
-			total += (tw if int(t[0]) == int(t[1]) else tw * 2.0) + 4.0
-		total -= 4.0
+			total += (tw if int(t[0]) == int(t[1]) else tw * 2.0) + GAP
+		total -= GAP
 		var x := (width - total) / 2.0 if rows.size() == 1 else (width - total if rev else 0.0)
 		# في الصف المعكوس نرسم من اليمين إلى اليسار
 		var ordered: Array = rows[r].duplicate()
@@ -116,7 +123,7 @@ func _relayout() -> void:
 			var tv := TileView.new().setup(a, b, not dbl, tw)
 			tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var h := tw * 2.0 if dbl else tw
-			tv.position = Vector2(cx, r * row_h + (row_h - h) / 2.0)
+			tv.position = Vector2(cx, y_off + r * row_h + (row_h - h) / 2.0)
 			tv.size = tv.custom_minimum_size
 			add_child(tv)
 			# حركة الوضع (W6): سفر 220ms + استقرار spring-lite 80ms — للحجر الجديد فقط
@@ -130,7 +137,7 @@ func _relayout() -> void:
 				ptw.tween_property(tv, "scale", Vector2(1.04, 1.04), 0.04)
 				ptw.tween_property(tv, "scale", Vector2.ONE, 0.08)
 				_placed_tile = []
-			cx += tv.size.x + 4.0
+			cx += tv.size.x + GAP
 	custom_minimum_size.y = rows.size() * row_h
 	_update_slots()
 
@@ -150,5 +157,11 @@ func _update_slots() -> void:
 	var right := Rect2(last.position + Vector2(last.size.x + 10, 0), Vector2(sw, sh))
 	if right.end.x > size.x - 4:
 		right = Rect2(last.position + Vector2(0, last.size.y + 10), Vector2(sw, sh))
+	# مرحلة إعادة التصميم 1: حصر خانتي اللعب داخل حدود منطقة اللوح دائمًا
+	# (كانتا تخرجان أعلى/أسفل المنطقة عند امتلاء الصف الأول/الأخير).
+	left.position.x = clampf(left.position.x, 4.0, maxf(4.0, size.x - sw - 4.0))
+	left.position.y = clampf(left.position.y, 4.0, maxf(4.0, size.y - sh - 4.0))
+	right.position.x = clampf(right.position.x, 4.0, maxf(4.0, size.x - sw - 4.0))
+	right.position.y = clampf(right.position.y, 4.0, maxf(4.0, size.y - sh - 4.0))
 	_slot_rects = [left, right]
 	queue_redraw()
