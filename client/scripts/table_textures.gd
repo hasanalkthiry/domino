@@ -10,6 +10,7 @@ static var _felt: Texture2D
 static var _wood_h: Texture2D
 static var _wood_v: Texture2D
 static var _vignette: Texture2D
+static var _light_pool: Texture2D
 
 static func felt() -> Texture2D:
 	if _felt == null:
@@ -42,3 +43,21 @@ static func vignette() -> Texture2D:
 		gt.height = 512
 		_vignette = gt
 	return _vignette
+
+## مرحلة 3: بركة ضوء دافئة محسوبة فوق الجوخ (مركز علوي)، توليد إجرائي
+## بلا أصول جديدة — تعزز عمق القماش الأخضر دون مساس بوضوح الأحجار.
+static func light_pool() -> Texture2D:
+	if _light_pool == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1.0, 0.90, 0.66, 0.20))
+		g.set_color(1, Color(1.0, 0.90, 0.66, 0.0))
+		g.add_point(0.55, Color(1.0, 0.88, 0.62, 0.07))
+		var gt := GradientTexture2D.new()
+		gt.gradient = g
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.38)
+		gt.fill_to = Vector2(1.0, 0.38)
+		gt.width = 512
+		gt.height = 512
+		_light_pool = gt
+	return _light_pool

@@ -724,11 +724,83 @@ func _show_ghost(t: Array, side: String) -> void:
 	if bv == null or bv._slot_rects.is_empty():
 		return
 	var dbl := int(t[0]) == int(t[1])
-	var g := TileView.new().setup(int(t[0]), int(t[1]), not dbl, BOARD_TILE_W)  # يطابق tw في board_view
+	# مرحلة 3: الشبح بمقاس حجر اللوح الفعلي واتجاه خانة الطرف (الدبل عرضي عليها)
+	var slot0: Rect2 = bv._slot_rects[0] if side == "left" else bv._slot_rects[1]
+	# إصلاح تحقق مرحلة 3: ترتيب نصفَي الشبح — القيمة المطابقة مواجهة لطرف
+	# السلسلة دائماً (يمين/يسار، أفقي/عمودي، وبما يشمل خانة منعطفة):
+	# اتجاه الابتعاد عن حجر الطرف يحدد أي نصف يقابله. رسم فقط؛ ترتيب
+	# الحجر في الطلب والقواعد دون أي تغيير.
+	var end_rect: Rect2 = bv._tile_rects[0] if side == "left" else bv._tile_rects[bv._tile_rects.size() - 1]
+	var horiz := (slot0.size.x >= slot0.size.y) != dbl
+	var match_v := int(st.get("leftEnd" if side == "left" else "rightEnd", t[0]))
+	var other_v := int(t[1]) if int(t[0]) == match_v else int(t[0])
+	var away := slot0.get_center() - end_rect.get_center()
+	var axis := Vector2.RIGHT if horiz else Vector2.DOWN
+	var va := match_v if away.dot(axis) >= 0.0 else other_v
+	var vb := other_v if va == match_v else match_v
+	var g := TileView.new().setup(va, vb, horiz, bv.tw)
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	g.modulate.a = 0.6
 	var slot: Rect2 = bv._slot_rects[0] if side == "left" else bv._slot_rects[1]
-	g.position = slot.get_center() - g.size / 2.0
+	# إصلاح تحقق مرحلة 3: موضع الشبح داخل حدود اللوح بالكامل وبلا تداخل
+	# مع الأحجار أو الشارة أو المخزون — بحث أقرب موضع صالح لمركز الخانة
+	# (كل الفروع: عادي/دبل × يسار/يمين) بدل إزاحة قد تخرجه من الحد.
+	var reserved: Array[Rect2] = []
+	var badge := badge_lbl.get_parent() as Control
+	if badge != null:
+		reserved.append(Rect2(badge.global_position - bv.global_position, badge.size))
+	if stock_box.visible:
+		reserved.append(Rect2(stock_box.global_position - bv.global_position, stock_box.size))
+	# بحث بمقاس كامل أولاً قرب الخانة؛ فإن لم يتسع (دبل عرضي عند حد سفلي
+	# مزدحم) صُغّر الشبح تدريجياً حتى 50% بدل نقله بعيداً عن الطرف.
+	var base_size := g.size
+	var placed := false
+	for sc in [1.0, 0.9, 0.8, 0.7, 0.6, 0.5]:
+		g.pivot_offset = Vector2.ZERO
+		g.scale = Vector2(sc, sc)
+		var gsz: Vector2 = base_size * float(sc)
+		var pref := slot.get_center() - gsz / 2.0
+		var lo := Vector2(4, 4)
+		var hi := bv.size - gsz - Vector2(4, 4)
+		pref.x = clampf(pref.x, lo.x, maxf(lo.x, hi.x))
+		pref.y = clampf(pref.y, lo.y, maxf(lo.y, hi.y))
+		var cands: Array[Vector2] = [pref]
+		var gy := lo.y
+		while gy <= hi.y:
+			var gx := lo.x
+			while gx <= hi.x:
+				if Vector2(gx, gy).distance_to(pref) <= bv.tw * 2.0:
+					cands.append(Vector2(gx, gy))
+				gx += 6.0
+			gy += 6.0
+		cands.sort_custom(func(a: Vector2, b: Vector2) -> bool:
+			return a.distance_squared_to(pref) < b.distance_squared_to(pref))
+		for pos in cands:
+			var gr := Rect2(pos, gsz)
+			var hit := false
+			for r in bv._tile_rects:
+				if gr.intersects(r):
+					hit = true
+					break
+			if not hit:
+				for r in reserved:
+					if gr.intersects(r):
+						hit = true
+						break
+			if not hit:
+				g.position = pos
+				placed = true
+				break
+		if placed:
+			break
+	if not placed:
+		# حل أخير موثق: أصغر مقاس محصور داخل الحدود عند مركز الخانة
+		g.pivot_offset = Vector2.ZERO
+		g.scale = Vector2(0.5, 0.5)
+		var gsz2: Vector2 = base_size * 0.5
+		g.position = Vector2(
+			clampf(slot.get_center().x - gsz2.x / 2.0, 4.0, maxf(4.0, bv.size.x - gsz2.x - 4.0)),
+			clampf(slot.get_center().y - gsz2.y / 2.0, 4.0, maxf(4.0, bv.size.y - gsz2.y - 4.0)))
 	bv.add_child(g)
 	_ghost = g
 

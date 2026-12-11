@@ -78,7 +78,17 @@ static func _face(w: int, h: int, rad: int, kind: String) -> ImageTexture:
 		else:
 			c = mid.lerp(bot, pow((t - 0.30) / 0.70, 1.25))
 		for x in range(w):
-			img.set_pixel(x, y, c)
+			# مرحلة 3: عاج طبيعي — عروق دقيقة حتمية ولمعة قطرية محسوبة
+			# (ضوء علوي-يسرى موحد). التعتيم يخفف اللمعة ولا يمس تباين النقاط.
+			var grain := sin(float(x) * 0.55 + sin(float(y) * 0.21) * 2.4) * 0.006
+			var hash_n := fposmod(sin(float(x * 37 + y * 91)) * 43758.5453, 1.0) - 0.5
+			var diag := (float(x) / float(maxi(1, w)) + float(y) / float(maxi(1, h))) * 0.5
+			var sheen := exp(-pow((diag - 0.30) * 3.2, 2.0)) * (0.05 if kind == "dim" else 0.11)
+			var cc := c
+			cc.r = clampf(cc.r + grain + hash_n * 0.010 + sheen, 0.0, 1.0)
+			cc.g = clampf(cc.g + grain * 0.8 + hash_n * 0.009 + sheen * 0.96, 0.0, 1.0)
+			cc.b = clampf(cc.b + grain * 0.5 + hash_n * 0.007 + sheen * 0.82, 0.0, 1.0)
+			img.set_pixel(x, y, cc)
 	# شطبة: صفّان علويان فاتحان، صفّان سفليان داكنان، وعمودان جانبيان خفيفا التعتيم
 	for x in range(w):
 		for i in range(mini(2, h)):
@@ -179,6 +189,8 @@ static func _box(rad: int, bg_col: Color, border_col: Color, bw: int, shadow_col
 	s.set_border_width_all(bw)
 	s.shadow_color = shadow_col
 	s.shadow_size = shadow_sz
+	# مرحلة 3: ظل تماس مزاح سفلياً-يمنى (ضوء علوي-يسرى) لعمق محسوب
+	s.shadow_offset = Vector2(3, 6)
 	_box_cache[key] = s
 	return s
 

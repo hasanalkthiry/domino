@@ -67,6 +67,13 @@ func _ready() -> void:
 		scr._render()
 	if OS.get_environment("FG_BUSY") == "1":
 		scr._set_busy(true)
+	# مرحلة 3: FG_DIM=1 إضاءة خافتة (تعتيم شامل) لفحص وضوح النقاط
+	if OS.get_environment("FG_DIM") == "1":
+		var dim := ColorRect.new()
+		dim.color = Color(0.02, 0.03, 0.05, 0.45)
+		dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(dim)
 	for i in 12:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.6).timeout
