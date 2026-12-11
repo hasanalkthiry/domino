@@ -244,7 +244,12 @@ func _pips(rc: Rect2, n: int) -> void:
 	for idx in PIPS[n]:
 		var cx: int = idx % 3
 		var cy: int = idx / 3
-		var p := c + Vector2((cx - 1) * step, (cy - 1) * step)
+		# تصحيح بصري (مالك، مرحلة 3): نمط نقاط النصف يدور مع الحجر —
+		# أفقياً تُدار المواضع 90° عكس عقارب الساعة (النصف الأول يساراً
+		# كما كان أعلى عمودياً)، فيظهر الدوران في 2/3/6. مواضع فقط.
+		var off := Vector2((cy - 1) * step, -(cx - 1) * step) if horizontal \
+			else Vector2((cx - 1) * step, (cy - 1) * step)
+		var p := c + off
 		draw_texture_rect(tex, Rect2(p - Vector2(rad, rad), Vector2(rad * 2, rad * 2)), false)
 
 func _gui_input(ev: InputEvent) -> void:
